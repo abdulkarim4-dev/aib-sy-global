@@ -1938,7 +1938,40 @@ def get_inventory_product_images(product_id:int, s:Session=Depends(db), u:User=D
     product=s.get(InventoryProduct,product_id)
     if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
         raise HTTPException(404,"القطعة غير موجودة في مخزون حسابك")
-    return {"images":product.images or [],"count":len(product.images or [])}
+    # Return only lightweight image references; never transfer all stored Base64 blobs here.
+    return {"images":[{"index":i} for i,image_data in enumerate(product.images or []) if isinstance(image_data,str)],"count":len(product.images or [])}
+
+@app.get("/inventory/products/{product_id}/images/{image_index}")
+def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=False,s:Session=Depends(db),u:User=Depends(require_permission("inventory","view"))):
+    product=s.get(InventoryProduct,product_id)
+    if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
+        raise HTTPException(404,"القطعة غير موجودة في مخزون حسابك")
+    images=product.images or []
+    if image_index<0 or image_index>=len(images):
+        raise HTTPException(404,"الصورة غير موجودة")
+    image_data=images[image_index]
+    if not isinstance(image_data,str) or "," not in image_data:
+        raise HTTPException(404,"الصورة غير صالحة")
+    header,encoded=image_data.split(",",1)
+    media_type={"data:image/jpeg;base64":"image/jpeg","data:image/png;base64":"image/png","data:image/webp;base64":"image/webp"}.get(header)
+    if not media_type:
+        raise HTTPException(404,"صيغة الصورة غير مدعومة")
+    try:
+        raw=base64.b64decode(encoded,validate=True)
+        if thumbnail:
+            with Image.open(io.BytesIO(raw)) as source:
+                image=ImageOps.exif_transpose(source).convert("RGB")
+                image.thumbnail((420,420),Image.Resampling.LANCZOS)
+                output=io.BytesIO()
+                image.save(output,format="JPEG",quality=58,optimize=True)
+                raw=output.getvalue()
+                media_type="image/jpeg"
+    except (binascii.Error,ValueError):
+        raise HTTPException(404,"بيانات الصورة غير صالحة")
+    except Exception as exc:
+        logging.warning("Inventory image thumbnail failed for product %s image %s: %s",product_id,image_index,exc)
+        raise HTTPException(404,"تعذر تجهيز معاينة الصورة")
+    return Response(content=raw,media_type=media_type,headers={"Cache-Control":"private, max-age=300","Vary":"Authorization"})
 
 @app.get("/public/products/{product_id}/image/{image_index}")
 def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db)):
