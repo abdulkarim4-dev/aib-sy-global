@@ -2085,6 +2085,55 @@ def update_inventory_product_images(product_id:int, p:InventoryImagesPayload, re
     return {"ok":True,"count":len(normalized_images)}
 
 
+
+class InventoryImagesAppendPayload(BaseModel):
+    images: list[str] = Field(default_factory=list, min_length=1, max_length=20)
+
+@app.post("/inventory/products/{product_id}/images/add")
+def append_inventory_product_images(product_id:int,p:InventoryImagesAppendPayload,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("inventory","edit"))):
+    product=s.query(InventoryProduct).filter(InventoryProduct.id==product_id).with_for_update().first()
+    if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
+        raise HTTPException(404,"المنتج غير موجود في مخزون حسابك")
+    current=list(product.images or [])
+    if len(current)+len(p.images)>20:
+        raise HTTPException(413,"الحد الأقصى 20 صورة لكل منتج")
+    additions=[]
+    for image_data in p.images:
+        if not isinstance(image_data,str) or "," not in image_data:
+            raise HTTPException(400,"صيغة إحدى الصور غير صالحة")
+        header,encoded=image_data.split(",",1)
+        if header!="data:image/jpeg;base64":
+            raise HTTPException(400,"يجب تجهيز الصور بصيغة JPEG قبل رفعها")
+        try:
+            raw=base64.b64decode(encoded,validate=True)
+        except (binascii.Error,ValueError):
+            raise HTTPException(400,"بيانات إحدى الصور غير صالحة")
+        if not raw or len(raw)>4*1024*1024:
+            raise HTTPException(413,"يجب ألا يتجاوز حجم الصورة الواحدة 4 ميغابايت بعد الضغط")
+        additions.append(image_data)
+    product.images=current+additions
+    audit(s,u,"inventory_images_appended","inventory_product",product.id,{"sku":product.sku,"added":len(additions),"image_count":len(product.images)},request)
+    s.commit()
+    _public_products_cache["value"].clear()
+    _public_products_cache["at"].clear()
+    return {"ok":True,"count":len(product.images),"added":len(additions)}
+
+@app.delete("/inventory/products/{product_id}/images/{image_index}")
+def delete_inventory_product_image(product_id:int,image_index:int,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("inventory","edit"))):
+    product=s.query(InventoryProduct).filter(InventoryProduct.id==product_id).with_for_update().first()
+    if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
+        raise HTTPException(404,"المنتج غير موجود في مخزون حسابك")
+    images=list(product.images or [])
+    if image_index<0 or image_index>=len(images):
+        raise HTTPException(404,"الصورة غير موجودة")
+    images.pop(image_index)
+    product.images=images
+    audit(s,u,"inventory_image_deleted","inventory_product",product.id,{"sku":product.sku,"deleted_index":image_index,"image_count":len(images)},request)
+    s.commit()
+    _public_products_cache["value"].clear()
+    _public_products_cache["at"].clear()
+    return {"ok":True,"count":len(images)}
+
 VEHICLE_CONTRACT_CATEGORIES={"cars","trucks","heavy","agri","motorcycles","forklifts"}
 def inventory_vehicle_seller_snapshot(s:Session,item:dict,fallback_user:User)->dict:
     sku=str(item.get("sku") or "").strip().upper()
