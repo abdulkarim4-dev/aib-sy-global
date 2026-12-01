@@ -1950,27 +1950,54 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
     if image_index<0 or image_index>=len(images):
         raise HTTPException(404,"الصورة غير موجودة")
     image_data=images[image_index]
-    if not isinstance(image_data,str) or "," not in image_data:
+    if not isinstance(image_data,str) or not image_data.strip():
         raise HTTPException(404,"الصورة غير صالحة")
-    header,encoded=image_data.split(",",1)
-    media_type={"data:image/jpeg;base64":"image/jpeg","data:image/png;base64":"image/png","data:image/webp;base64":"image/webp"}.get(header)
-    if not media_type:
-        raise HTTPException(404,"صيغة الصورة غير مدعومة")
     try:
+        # Support legacy image MIME labels and Base64 values without a data URL.
+        payload=image_data.strip()
+        if payload.lower().startswith("data:"):
+            if "," not in payload:
+                raise ValueError("Malformed data URL")
+            header,encoded=payload.split(",",1)
+            if ";base64" not in header.lower():
+                raise ValueError("Non-Base64 image data URL")
+        else:
+            encoded=payload
+        encoded=re.sub(r"\\s+","",encoded)
+        encoded += "="*((4-len(encoded)%4)%4)
         raw=base64.b64decode(encoded,validate=True)
-        if thumbnail:
-            with Image.open(io.BytesIO(raw)) as source:
-                image=ImageOps.exif_transpose(source).convert("RGB")
+        if not raw:
+            raise ValueError("Empty image")
+        with Image.open(io.BytesIO(raw)) as source:
+            image_format=(source.format or "").upper()
+            media_types={"JPEG":"image/jpeg","JPG":"image/jpeg","PNG":"image/png","WEBP":"image/webp","GIF":"image/gif","BMP":"image/bmp","TIFF":"image/tiff","AVIF":"image/avif","HEIF":"image/heif","HEIC":"image/heic"}
+            media_type=media_types.get(image_format)
+            if not media_type:
+                raise ValueError("Unsupported image encoding")
+            if thumbnail:
+                image=ImageOps.exif_transpose(source)
+                try:
+                    image.seek(0)
+                except Exception:
+                    pass
+                if image.mode not in ("RGB","L"):
+                    rgba=image.convert("RGBA")
+                    background=Image.new("RGBA",rgba.size,(255,255,255,255))
+                    background.alpha_composite(rgba)
+                    image=background.convert("RGB")
+                else:
+                    image=image.convert("RGB")
                 image.thumbnail((420,420),Image.Resampling.LANCZOS)
                 output=io.BytesIO()
-                image.save(output,format="JPEG",quality=58,optimize=True)
+                image.save(output,format="JPEG",quality=62,optimize=True)
                 raw=output.getvalue()
                 media_type="image/jpeg"
-    except (binascii.Error,ValueError):
-        raise HTTPException(404,"بيانات الصورة غير صالحة")
+    except (binascii.Error,ValueError) as exc:
+        logging.warning("Inventory image decode failed for product %s image %s: %s",product_id,image_index,exc)
+        raise HTTPException(422,"ملف الصورة المخزن تالف أو بصيغة غير مدعومة")
     except Exception as exc:
-        logging.warning("Inventory image thumbnail failed for product %s image %s: %s",product_id,image_index,exc)
-        raise HTTPException(404,"تعذر تجهيز معاينة الصورة")
+        logging.warning("Inventory image processing failed for product %s image %s: %s",product_id,image_index,exc)
+        raise HTTPException(422,"تعذر قراءة الصورة المخزنة أو تجهيز معاينتها")
     return Response(content=raw,media_type=media_type,headers={"Cache-Control":"private, max-age=300","Vary":"Authorization"})
 
 @app.get("/public/products/{product_id}/image/{image_index}")
