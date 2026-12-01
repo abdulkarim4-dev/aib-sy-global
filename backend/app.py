@@ -1963,7 +1963,7 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
                 raise ValueError("Non-Base64 image data URL")
         else:
             encoded=payload
-        encoded=re.sub(r"\\s+","",encoded)
+        encoded=re.sub(r"\s+","",encoded)
         encoded += "="*((4-len(encoded)%4)%4)
         raw=base64.b64decode(encoded,validate=True)
         if not raw:
