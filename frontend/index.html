@@ -610,6 +610,8 @@ async function aibQueueInventoryImages(productId,images,accessToken){
  if(!reg)throw new Error('المتصفح لا يدعم خدمة الرفع الخلفي. أعد المحاولة والتطبيق مفتوح.');
  if(!('sync' in reg))throw new Error('المتصفح لا يدعم المزامنة الخلفية. أعد المحاولة والتطبيق مفتوح.');
  await reg.sync.register('aib-inventory-image-upload');
+ const worker=reg.active||reg.waiting||reg.installing;
+ if(worker)worker.postMessage({type:'AIB_START_UPLOAD_QUEUE'});
 }
 async function clearAibInventoryQueue(){
  try{const db=await aibQueueDb();await new Promise((resolve,reject)=>{const tx=db.transaction('jobs','readwrite');tx.objectStore('jobs').clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){console.warn('Could not clear AIB upload queue',e)}
