@@ -10,6 +10,7 @@ self.addEventListener('message',event=>{if(event.data?.type==='AIB_CLEAR_UPLOAD_
 self.addEventListener('sync',event=>{if(event.tag===SYNC_TAG)event.waitUntil(processQueue())});
 async function processQueue(){
  let jobs=await getJobs();if(!jobs.length)return;
+ let failed=0;
  await notify('مجموعة AIB','بدأ رفع '+jobs.length+' صورة إلى المخزون.','aib-upload-progress');
  while(jobs.length){
   const job=jobs[0];
@@ -18,6 +19,7 @@ async function processQueue(){
    if(!response.ok){
     let detail='HTTP '+response.status;try{const data=await response.json();detail=data.detail||detail}catch(e){}
     if(response.status>=500||response.status===429)throw new Error(detail);
+    failed++;
     await deleteJob(job.id);
     await notify('تعذر رفع صورة إلى AIB',detail+' — افتح التطبيق وسجّل الدخول ثم أعد المحاولة.','aib-upload-error');
    }else{
@@ -31,6 +33,7 @@ async function processQueue(){
   }
   jobs=await getJobs();
  }
- await notify('اكتمل رفع صور AIB','تم رفع جميع الصور المحفوظة في طابور المخزون بنجاح.','aib-upload-complete');
+ if(failed)await notify('انتهى رفع صور AIB مع أخطاء','نجح رفع الصور المتاحة، وتعذر رفع '+failed+' صورة. افتح التطبيق وأعد محاولة الصور المتعذرة.','aib-upload-error');
+ else await notify('اكتمل رفع صور AIB','تم رفع جميع الصور المحفوظة في طابور المخزون بنجاح.','aib-upload-complete');
 }
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const client of all){if('focus' in client){await client.focus();return client.navigate('/accounting')}}return self.clients.openWindow('/accounting')})())});
