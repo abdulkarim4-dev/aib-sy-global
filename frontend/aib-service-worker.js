@@ -5,9 +5,14 @@ function openQueueDb(){return new Promise((resolve,reject)=>{const req=indexedDB
 async function getJobs(){const db=await openQueueDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>a.createdAt-b.createdAt));req.onerror=()=>reject(req.error)})}finally{db.close()}}
 async function deleteJob(id){const db=await openQueueDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
 async function clearJobs(){const db=await openQueueDb();try{await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
-async function notify(title,body,tag='aib-upload-progress'){try{await self.registration.showNotification(title,{body,tag,icon:'/aib-logo.png',badge:'/aib-logo.png',renotify:false,data:{url:'/accounting'}})}catch(e){}}
-self.addEventListener('message',event=>{if(event.data?.type==='AIB_CLEAR_UPLOAD_QUEUE')event.waitUntil(clearJobs())});
-self.addEventListener('sync',event=>{if(event.tag===SYNC_TAG)event.waitUntil(processQueue())});
+async function notify(title,body,tag='aib-upload-progress'){try{await self.registration.showNotification(title,{body,tag,icon:'/aib-logo.png',badge:'/aib-logo.png',renotify:true,silent:false,vibrate:[160,90,160],timestamp:Date.now(),data:{url:'/accounting'}})}catch(e){}}
+let activeQueueRun=null;
+function runQueueOnce(){if(activeQueueRun)return activeQueueRun;activeQueueRun=processQueue().finally(()=>{activeQueueRun=null});return activeQueueRun}
+self.addEventListener('message',event=>{
+ if(event.data?.type==='AIB_CLEAR_UPLOAD_QUEUE')event.waitUntil(clearJobs());
+ if(event.data?.type==='AIB_START_UPLOAD_QUEUE')event.waitUntil(runQueueOnce());
+});
+self.addEventListener('sync',event=>{if(event.tag===SYNC_TAG)event.waitUntil(runQueueOnce())});
 async function processQueue(){
  let jobs=await getJobs();if(!jobs.length)return;
  let failed=0;
@@ -25,7 +30,7 @@ async function processQueue(){
    }else{
     await deleteJob(job.id);
     const remaining=(await getJobs()).length;
-    await notify('جاري رفع الصور إلى AIB','تم رفع صورة '+job.index+' من '+job.total+'. المتبقي في الطابور: '+remaining+'.','aib-upload-progress');
+    await notify('AIB — جاري رفع الصور','تم رفع الصورة '+job.index+' من '+job.total+'. المتبقي الآن: '+remaining+'.','aib-upload-progress');
    }
   }catch(error){
    await notify('توقف رفع صور AIB مؤقتاً','سيعيد Android المحاولة عند توفر الشبكة والسماح بالنشاط في الخلفية.','aib-upload-paused');
