@@ -4322,6 +4322,22 @@ def public_store_asset(filename: str):
     )
 
 
+@app.get("/service-worker.js", include_in_schema=False)
+def aib_service_worker():
+    return FileResponse(
+        FRONTEND_DIR / "aib-service-worker.js",
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Service-Worker-Allowed": "/"},
+    )
+
+@app.get("/aib-manifest.webmanifest", include_in_schema=False)
+def aib_manifest():
+    return FileResponse(
+        FRONTEND_DIR / "aib-manifest.webmanifest",
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
 @app.get("/customer-i18n.js", include_in_schema=False)
 def customer_i18n_script():
     return FileResponse(
