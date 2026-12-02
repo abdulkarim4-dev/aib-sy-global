@@ -1652,7 +1652,7 @@ def latest_store_catalog_data(s:Session)->tuple[dict,dict]:
             if not isinstance(item,dict): continue
             sku=str(item.get("sku") or "").strip().upper()
             if not sku: continue
-            if record.section in {"purchase","carPurchase"} and sku not in latest_prices:
+            if record.section in {"purchase","carPurchase","deposit"} and sku not in latest_prices:
                 price=record_item_landed_unit_cost(record,item)
                 if price>0:
                     latest_prices[sku]={"purchase_price":round(price,2),"sale_price":round(price*1.35,2),"currency":record.currency or "USD"}
@@ -3250,7 +3250,7 @@ def store_latest_prices(s:Session):
     # User-entered prices are final selling prices and must not receive the legacy 35% markup.
     for product in s.scalars(select(InventoryProduct).where(InventoryProduct.active.is_(True),InventoryProduct.sale_price.is_not(None))).all():
         prices[product.sku]={"sale_price":round(float(product.sale_price or 0),2),"currency":product.sale_currency or "USD"}
-    records=s.scalars(select(Record).where(Record.section.in_(["purchase","carPurchase"]),Record.deleted.is_(False)).order_by(Record.created_at.desc(),Record.id.desc())).all()
+    records=s.scalars(select(Record).where(Record.section.in_(["purchase","carPurchase","deposit"]),Record.deleted.is_(False)).order_by(Record.created_at.desc(),Record.id.desc())).all()
     for record in records:
         for item in (record.data or {}).get("items",[]):
             if not isinstance(item,dict): continue
