@@ -18,7 +18,7 @@ import pillow_heif
 pillow_heif.register_heif_opener()
 from pwdlib import PasswordHash
 from sqlalchemy import create_engine, String, Boolean, DateTime, Integer, ForeignKey, JSON, Text, Numeric, UniqueConstraint, select, func, text, or_, case
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session, defer
 from webauthn import generate_registration_options, verify_registration_response, generate_authentication_options, verify_authentication_response
 from webauthn.helpers import options_to_json
 from webauthn.helpers.structs import AuthenticatorSelectionCriteria, UserVerificationRequirement, ResidentKeyRequirement, PublicKeyCredentialDescriptor, AuthenticatorTransport
@@ -1749,7 +1749,13 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
     if q:
         term=f"%{q.strip()}%"
         query=query.where(or_(InventoryProduct.sku.ilike(term),InventoryProduct.name.ilike(term),InventoryProduct.model.ilike(term)))
-    rows=s.scalars(query.order_by(InventoryProduct.sku).limit(300)).all()
+    rows_with_counts=s.execute(
+        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"))
+        .options(defer(InventoryProduct.images))
+        .order_by(InventoryProduct.sku).limit(300)
+    ).all()
+    rows=[row[0] for row in rows_with_counts]
+    image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
     # Only show products referenced by at least one non-deleted invoice record.
     # A product whose only invoice was deleted is hidden as well; no rows or
     # stock values are deleted or modified by this display filter.
@@ -1779,7 +1785,7 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
     invoiced_skus=visibility_cached
     rows=[p for p in rows if (u.role=="owner" and p.owner_user_id is None and (str(p.sku or "").strip().upper() in invoiced_skus or _owner_product_has_stock(p))) or (u.role!="owner" and p.owner_user_id==u.id)]
     store_categories,latest_purchase=latest_store_catalog_data(s)
-    return [{"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","owner_user_id":p.owner_user_id,"condition":p.condition or "new","is_store_visible":bool(p.is_store_visible),"opening_quantity":float(p.opening_quantity or 0),"store_family":p.store_family,"store_category":p.store_category,"owned_stock":float(p.owned_stock or 0),**({"consigned_stock":float(p.consigned_stock or 0)} if u.role=="owner" else {}),"image_count":len(p.images or []),"shipping_included":bool(p.shipping_included),"video_url":p.video_url or "",**store_categories.get(p.sku,{}),"vehicle_details":(p.vehicle_details or store_categories.get(p.sku,{}).get("vehicle_details") or {}),**latest_purchase.get(p.sku,{"purchase_price":0,"sale_price":0,"currency":"—"}),"sale_price":round(float(latest_purchase[p.sku]["purchase_price"])*(1+float(p.profit_margin if p.profit_margin is not None else 35)/100),2) if p.sku in latest_purchase and latest_purchase[p.sku].get("purchase_price") else (float(p.sale_price) if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("sale_price")),**({"profit_margin":float(p.profit_margin or 35)} if u.role=="owner" else {}),"sale_currency":p.sale_currency if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("currency","")} for p in rows]
+    return [{"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","owner_user_id":p.owner_user_id,"condition":p.condition or "new","is_store_visible":bool(p.is_store_visible),"opening_quantity":float(p.opening_quantity or 0),"store_family":p.store_family,"store_category":p.store_category,"owned_stock":float(p.owned_stock or 0),**({"consigned_stock":float(p.consigned_stock or 0)} if u.role=="owner" else {}),"image_count":image_counts.get(p.id,0),"shipping_included":bool(p.shipping_included),"video_url":p.video_url or "",**store_categories.get(p.sku,{}),"vehicle_details":(p.vehicle_details or store_categories.get(p.sku,{}).get("vehicle_details") or {}),**latest_purchase.get(p.sku,{"purchase_price":0,"sale_price":0,"currency":"—"}),"sale_price":round(float(latest_purchase[p.sku]["purchase_price"])*(1+float(p.profit_margin if p.profit_margin is not None else 35)/100),2) if p.sku in latest_purchase and latest_purchase[p.sku].get("purchase_price") else (float(p.sale_price) if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("sale_price")),**({"profit_margin":float(p.profit_margin or 35)} if u.role=="owner" else {}),"sale_currency":p.sale_currency if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("currency","")} for p in rows]
 
 class InventoryProductUpdate(BaseModel):
     name: str=Field(min_length=2,max_length=240)
@@ -1942,21 +1948,37 @@ def convert_inventory_image(p:InventoryImageConvertPayload, u:User=Depends(requi
 
 @app.get("/inventory/products/{product_id}/images")
 def get_inventory_product_images(product_id:int, s:Session=Depends(db), u:User=Depends(require_permission("inventory","view"))):
-    product=s.get(InventoryProduct,product_id)
-    if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
+    sql="""
+        SELECT COALESCE(jsonb_array_length(images),0)
+        FROM inventory_products
+        WHERE id=:product_id AND active IS TRUE
+    """
+    params={"product_id":product_id}
+    if u.role!="owner":
+        sql+=" AND owner_user_id=:owner_user_id"
+        params["owner_user_id"]=u.id
+    count=s.execute(text(sql),params).scalar_one_or_none()
+    if count is None:
         raise HTTPException(404,"القطعة غير موجودة في مخزون حسابك")
-    # Return only lightweight image references; never transfer all stored Base64 blobs here.
-    return {"images":[{"index":i} for i,image_data in enumerate(product.images or []) if isinstance(image_data,str)],"count":len(product.images or [])}
+    count=int(count or 0)
+    return {"images":[{"index":i} for i in range(count)],"count":count}
 
 @app.get("/inventory/products/{product_id}/images/{image_index}")
 def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=False,s:Session=Depends(db),u:User=Depends(require_permission("inventory","view"))):
-    product=s.get(InventoryProduct,product_id)
-    if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
-        raise HTTPException(404,"القطعة غير موجودة في مخزون حسابك")
-    images=product.images or []
-    if image_index<0 or image_index>=len(images):
+    if image_index<0:
         raise HTTPException(404,"الصورة غير موجودة")
-    image_data=images[image_index]
+    sql="""
+        SELECT images ->> :image_index
+        FROM inventory_products
+        WHERE id=:product_id AND active IS TRUE
+    """
+    params={"product_id":product_id,"image_index":image_index}
+    if u.role!="owner":
+        sql+=" AND owner_user_id=:owner_user_id"
+        params["owner_user_id"]=u.id
+    image_data=s.execute(text(sql),params).scalar_one_or_none()
+    if image_data is None:
+        raise HTTPException(404,"الصورة غير موجودة")
     if not isinstance(image_data,str) or not image_data.strip():
         raise HTTPException(404,"الصورة غير صالحة")
     try:
@@ -2009,13 +2031,15 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
 
 @app.get("/public/products/{product_id}/image/{image_index}")
 def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db)):
-    product=s.get(InventoryProduct,product_id)
-    if not product or not product.active or not product.is_store_visible:
+    if image_index<0:
         raise HTTPException(404,"الصورة غير موجودة")
-    images=product.images or []
-    if image_index<0 or image_index>=len(images):
+    image_data=s.execute(text("""
+        SELECT images ->> :image_index
+        FROM inventory_products
+        WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE
+    """),{"product_id":product_id,"image_index":image_index}).scalar_one_or_none()
+    if image_data is None:
         raise HTTPException(404,"الصورة غير موجودة")
-    image_data=images[image_index]
     if not isinstance(image_data,str) or "," not in image_data:
         raise HTTPException(404,"الصورة غير صالحة")
     header,encoded=image_data.split(",",1)
@@ -2125,11 +2149,19 @@ class InventoryImagesAppendPayload(BaseModel):
 
 @app.post("/inventory/products/{product_id}/images/add")
 def append_inventory_product_images(product_id:int,p:InventoryImagesAppendPayload,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("inventory","edit"))):
-    product=s.query(InventoryProduct).filter(InventoryProduct.id==product_id).with_for_update().first()
-    if not product or not product.active or (u.role!="owner" and product.owner_user_id!=u.id):
+    lock_sql="SELECT id, sku FROM inventory_products WHERE id=:product_id AND active IS TRUE"
+    lock_params={"product_id":product_id}
+    if u.role!="owner":
+        lock_sql+=" AND owner_user_id=:owner_user_id"
+        lock_params["owner_user_id"]=u.id
+    locked=s.execute(text(lock_sql+" FOR UPDATE"),lock_params).first()
+    if not locked:
         raise HTTPException(404,"المنتج غير موجود في مخزون حسابك")
-    current=list(product.images or [])
-    if len(current)+len(p.images)>20:
+    current_count=int(s.execute(
+        text("SELECT COALESCE(jsonb_array_length(images),0) FROM inventory_products WHERE id=:product_id"),
+        {"product_id":product_id}
+    ).scalar_one() or 0)
+    if current_count+len(p.images)>20:
         raise HTTPException(413,"الحد الأقصى 20 صورة لكل منتج")
     additions=[]
     for image_data in p.images:
@@ -2145,12 +2177,17 @@ def append_inventory_product_images(product_id:int,p:InventoryImagesAppendPayloa
         if not raw or len(raw)>4*1024*1024:
             raise HTTPException(413,"يجب ألا يتجاوز حجم الصورة الواحدة 4 ميغابايت بعد الضغط")
         additions.append(image_data)
-    product.images=current+additions
-    audit(s,u,"inventory_images_appended","inventory_product",product.id,{"sku":product.sku,"added":len(additions),"image_count":len(product.images)},request)
+    new_count=int(s.execute(text("""
+        UPDATE inventory_products
+        SET images=COALESCE(images,'[]'::jsonb) || CAST(:new_images AS jsonb)
+        WHERE id=:product_id
+        RETURNING jsonb_array_length(images)
+    """),{"product_id":product_id,"new_images":json.dumps(additions,ensure_ascii=False)}).scalar_one())
+    audit(s,u,"inventory_images_appended","inventory_product",product_id,{"sku":locked.sku,"added":len(additions),"image_count":new_count},request)
     s.commit()
     _public_products_cache["value"].clear()
     _public_products_cache["at"].clear()
-    return {"ok":True,"count":len(product.images),"added":len(additions)}
+    return {"ok":True,"count":new_count,"added":len(additions)}
 
 @app.delete("/inventory/products/{product_id}/images/{image_index}")
 def delete_inventory_product_image(product_id:int,image_index:int,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("inventory","edit"))):
@@ -4121,7 +4158,13 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         InventoryProduct.active.is_(True),
         InventoryProduct.is_store_visible.is_(True)
     )
-    rows=s.scalars(query.order_by(InventoryProduct.sku).limit(1500)).all()
+    rows_with_counts=s.execute(
+        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"))
+        .options(defer(InventoryProduct.images))
+        .order_by(InventoryProduct.sku).limit(1500)
+    ).all()
+    rows=[row[0] for row in rows_with_counts]
+    image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
     query_ms=(time.perf_counter()-query_started)*1000
     # Match the inventory page's visibility rule exactly: employee-owned products
     # belong to that employee's inventory; legacy/owner products are visible only
@@ -4286,7 +4329,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
-        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}?v={int(now*1000)}" for i in range(len(p.images or []))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
+        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}?v={int(now*1000)}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
     # Bound memory and retain only a short freshness window so stock/price edits appear quickly.
     if len(_public_products_cache["value"])>=_PUBLIC_PRODUCTS_CACHE_MAX:
         _public_products_cache["value"].clear();_public_products_cache["at"].clear()
