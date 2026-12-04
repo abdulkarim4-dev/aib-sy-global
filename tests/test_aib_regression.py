@@ -139,14 +139,18 @@ class AIBRegressionTests(unittest.TestCase):
         raw = b"image-bytes-for-route-test"
         encoded = base64.b64encode(raw).decode("ascii")
         product = SimpleNamespace(active=True, is_store_visible=True, images=[f"data:image/png;base64,{encoded}"])
-        fake_session = SimpleNamespace(get=lambda model, product_id: product)
+        fake_session = SimpleNamespace(execute=lambda statement, params: SimpleNamespace(
+            scalar_one_or_none=lambda: product.images[params["image_index"]] if 0 <= params["image_index"] < len(product.images) else None
+        ))
         response = aib.get_public_product_image(101, 0, fake_session)
         self.assertEqual(response.media_type, "image/png")
         self.assertEqual(response.body, raw)
 
     def test_public_product_image_handler_rejects_invalid_index(self):
         product = SimpleNamespace(active=True, is_store_visible=True, images=["data:image/png;base64,aW1hZ2U="])
-        fake_session = SimpleNamespace(get=lambda model, product_id: product)
+        fake_session = SimpleNamespace(execute=lambda statement, params: SimpleNamespace(
+            scalar_one_or_none=lambda: product.images[params["image_index"]] if 0 <= params["image_index"] < len(product.images) else None
+        ))
         with self.assertRaises(aib.HTTPException) as caught:
             aib.get_public_product_image(101, 1, fake_session)
         self.assertEqual(caught.exception.status_code, 404)
