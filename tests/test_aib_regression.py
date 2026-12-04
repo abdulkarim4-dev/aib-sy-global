@@ -14,6 +14,14 @@ import app as aib
 
 
 class AIBRegressionTests(unittest.TestCase):
+    def test_owner_created_stock_is_visible_before_first_invoice(self):
+        product = SimpleNamespace(owned_stock=1, opening_quantity=1)
+        self.assertTrue(aib._owner_product_has_stock(product))
+
+    def test_owner_product_without_stock_does_not_bypass_invoice_visibility(self):
+        product = SimpleNamespace(owned_stock=0, opening_quantity=0)
+        self.assertFalse(aib._owner_product_has_stock(product))
+
     def test_store_registration_requires_recipient_phone_and_shipping_address(self):
         address = {
             "country": "تركيا",
