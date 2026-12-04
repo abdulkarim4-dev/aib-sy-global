@@ -1611,6 +1611,13 @@ _store_catalog_cache={"at":0.0,"value":None}
 _public_products_cache={"at":{},"value":{}}
 _public_products_visibility_cache={"at":0.0,"value":None}
 _PUBLIC_PRODUCTS_CACHE_TTL=20
+
+def _owner_product_has_stock(product)->bool:
+    """Treat explicitly stocked owner products as valid even before their first invoice."""
+    try:
+        return float(getattr(product,"owned_stock",0) or 0)>0 or float(getattr(product,"opening_quantity",0) or 0)>0
+    except (TypeError,ValueError):
+        return False
 _PUBLIC_PRODUCTS_CACHE_MAX=120
 
 def record_item_landed_unit_cost(record:Record,item:dict)->float:
@@ -1770,7 +1777,7 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
         _public_products_visibility_cache["value"]=visibility_cached
         _public_products_visibility_cache["at"]=visibility_now
     invoiced_skus=visibility_cached
-    rows=[p for p in rows if (u.role=="owner" and p.owner_user_id is None and str(p.sku or "").strip().upper() in invoiced_skus) or (u.role!="owner" and p.owner_user_id==u.id)]
+    rows=[p for p in rows if (u.role=="owner" and p.owner_user_id is None and (str(p.sku or "").strip().upper() in invoiced_skus or _owner_product_has_stock(p))) or (u.role!="owner" and p.owner_user_id==u.id)]
     store_categories,latest_purchase=latest_store_catalog_data(s)
     return [{"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","owner_user_id":p.owner_user_id,"condition":p.condition or "new","is_store_visible":bool(p.is_store_visible),"opening_quantity":float(p.opening_quantity or 0),"store_family":p.store_family,"store_category":p.store_category,"owned_stock":float(p.owned_stock or 0),**({"consigned_stock":float(p.consigned_stock or 0)} if u.role=="owner" else {}),"image_count":len(p.images or []),"shipping_included":bool(p.shipping_included),"video_url":p.video_url or "",**store_categories.get(p.sku,{}),"vehicle_details":(p.vehicle_details or store_categories.get(p.sku,{}).get("vehicle_details") or {}),**latest_purchase.get(p.sku,{"purchase_price":0,"sale_price":0,"currency":"—"}),"sale_price":round(float(latest_purchase[p.sku]["purchase_price"])*(1+float(p.profit_margin if p.profit_margin is not None else 35)/100),2) if p.sku in latest_purchase and latest_purchase[p.sku].get("purchase_price") else (float(p.sale_price) if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("sale_price")),**({"profit_margin":float(p.profit_margin or 35)} if u.role=="owner" else {}),"sale_currency":p.sale_currency if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("currency","")} for p in rows]
 
@@ -4139,6 +4146,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
     rows=[
         p for p in rows
         if p.owner_user_id is not None
+        or _owner_product_has_stock(p)
         or str(p.sku or "").strip().upper() in invoiced_skus
     ]
     visibility_ms=(time.perf_counter()-query_started)*1000-query_ms
