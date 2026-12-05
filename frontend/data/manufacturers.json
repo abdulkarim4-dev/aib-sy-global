@@ -1,5 +1,5 @@
 {
-  "version": "2026.11.27-forklift",
+  "version": "2026.12.05-harvesters",
   "manufacturers": [
     {
       "name": "212",
@@ -47,7 +47,8 @@
       "name": "AGCO",
       "key": "agco",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -798,7 +799,8 @@
       "name": "CaseIH",
       "key": "caseih",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -843,7 +845,8 @@
       "name": "Challenger",
       "key": "challenger",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -924,7 +927,8 @@
       "name": "Claas",
       "key": "claas",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -1146,7 +1150,8 @@
       "name": "Deere",
       "key": "deere",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -1209,7 +1214,8 @@
       "name": "Deutz-Fahr",
       "key": "deutz_fahr",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -1507,7 +1513,8 @@
       "name": "Fendt",
       "key": "fendt",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -2233,7 +2240,8 @@
       "name": "Iseki",
       "key": "iseki",
       "families": [
-        "agri"
+        "agri",
+        "harvester"
       ]
     },
     {
@@ -2559,7 +2567,8 @@
       "key": "kubota",
       "families": [
         "agri",
-        "heavy"
+        "heavy",
+        "harvester"
       ]
     },
     {
@@ -2940,7 +2949,8 @@
       "key": "massey_ferguson",
       "families": [
         "agri",
-        "heavy"
+        "heavy",
+        "harvester"
       ]
     },
     {
@@ -3306,7 +3316,8 @@
       "key": "new_holland",
       "families": [
         "agri",
-        "heavy"
+        "heavy",
+        "harvester"
       ]
     },
     {
@@ -5142,7 +5153,8 @@
       "key": "yanmar",
       "families": [
         "agri",
-        "heavy"
+        "heavy",
+        "harvester"
       ]
     },
     {
@@ -5269,7 +5281,8 @@
       "name": "Zoomlion",
       "key": "zoomlion",
       "families": [
-        "heavy"
+        "heavy",
+        "harvester"
       ]
     },
     {
@@ -5501,6 +5514,55 @@
       "key": "kalmar",
       "families": [
         "forklift"
+      ]
+    },
+    {
+      "name": "Sampo Rosenlew",
+      "key": "sampo_rosenlew",
+      "families": [
+        "harvester"
+      ]
+    },
+    {
+      "name": "Rostselmash",
+      "key": "rostselmash",
+      "families": [
+        "harvester"
+      ]
+    },
+    {
+      "name": "Laverda",
+      "key": "laverda",
+      "families": [
+        "harvester"
+      ]
+    },
+    {
+      "name": "Gleaner",
+      "key": "gleaner",
+      "families": [
+        "harvester"
+      ]
+    },
+    {
+      "name": "Lovol",
+      "key": "lovol",
+      "families": [
+        "harvester"
+      ]
+    },
+    {
+      "name": "FM World",
+      "key": "fm_world",
+      "families": [
+        "harvester"
+      ]
+    },
+    {
+      "name": "MacDon",
+      "key": "macdon",
+      "families": [
+        "harvester"
       ]
     }
   ]
