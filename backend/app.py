@@ -4280,7 +4280,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
     for p in rows:
         name=(p.name+" "+(p.model or "")).lower()
         heavy_terms=["حفار","حفارة","excavator","تركس","لودر","loader","كاتربلر","caterpillar","volvo ec","hyundai r","بلدوزر","جرافة"]
-        agri_terms=["زراعي","زراعية","جرار","تركتور","tractor","combine","حصادة","حصادات","harvester"]
+        harvester_terms=["حصادة","حصادات","harvester","combine"]
+        agri_terms=["زراعي","زراعية","جرار","تركتور","tractor"]
         truck_terms=["شاحنة","truck","fh","scania","قاطر","رأس قاطر","مرسيدس اكتروس","actros","volvo fh"]
         car_terms=["سيارة","سياحية","sedan","bmw","mercedes","hyundai","kia","toyota","volkswagen","audi","škoda","skoda","نيسان","هوندا"]
         engine_terms=["محرك","مكينة","engine","motor"]
@@ -4291,7 +4292,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         is_part=any(x in name for x in part_terms)
         car_engine_model_prefixes=("N20","N47","N57","N63","B47","B48","B57","B58","M47","M54","M57","M62","S63")
         is_known_car_engine=any((p.model or "").strip().upper().startswith(prefix) for prefix in car_engine_model_prefixes)
-        if any(x in name for x in agri_terms): family="agri"
+        if any(x in name for x in harvester_terms): family="harvester"
+        elif any(x in name for x in agri_terms): family="agri"
         elif any(x in name for x in heavy_terms): family="heavy"
         elif any(x in name for x in truck_terms): family="truck"
         elif any(x in name for x in car_terms) or is_known_car_engine: family="car"
@@ -4306,6 +4308,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         elif family=="car": cat="cars"
         elif family=="truck": cat="trucks"
         elif family=="heavy": cat="heavy"
+        elif family=="harvester": cat="harvesters"
         else: cat="agri"
         explicit_category=store_categories.get(p.sku,{})
         if p.store_family and p.store_category:
