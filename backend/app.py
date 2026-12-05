@@ -4402,7 +4402,10 @@ def customer_i18n_script():
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(FRONTEND_DIR / "store.html")
+    return FileResponse(
+        FRONTEND_DIR / "store.html",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
+    )
 
 @app.get("/shop", include_in_schema=False)
 def shop_page():
@@ -4425,12 +4428,15 @@ def public_reference_data(filename: str):
     return FileResponse(
         path,
         media_type="application/json",
-        headers={"Cache-Control": "public, max-age=86400"},
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
 @app.get("/accounting", include_in_schema=False)
 def accounting_app():
-    return FileResponse(FRONTEND_DIR / "index.html")
+    return FileResponse(
+        FRONTEND_DIR / "index.html",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
+    )
 
 @app.get("/sham_cash_qr.png", include_in_schema=False)
 def sham_cash_qr():
