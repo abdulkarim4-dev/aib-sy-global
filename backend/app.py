@@ -1192,7 +1192,7 @@ def manufacturer_scope_tokens()->set[str]:
     except Exception:
         return set()
 
-USER_BUSINESS_SCOPES={"fuel:gasoline","fuel:diesel","fuel:electric","fuel:hybrid","fuel:cng","fuel:lpg","fuel:other","condition:new","condition:used","car","truck","heavy","agri","motorcycle","forklift","special","cars","car_parts","car_engines","car_engine_parts","trucks","truck_parts","truck_engines","truck_engine_parts","heavy_parts","heavy_engines","heavy_engine_parts","agri_parts","agri_engines","agri_engine_parts","motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts","forklifts","forklift_parts","forklift_engines","forklift_engine_parts","trailer","trailers","car_trailers","caravans","cargo_trailers","flatbed_trailers","equipment_trailers","tanker_trailers","dump_trailers","livestock_trailers","other_trailers","generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}
+USER_BUSINESS_SCOPES={"fuel:gasoline","fuel:diesel","fuel:electric","fuel:hybrid","fuel:cng","fuel:lpg","fuel:other","condition:new","condition:used","car","truck","heavy","agri","harvester","motorcycle","forklift","special","cars","car_parts","car_engines","car_engine_parts","trucks","truck_parts","truck_engines","truck_engine_parts","heavy_parts","heavy_engines","heavy_engine_parts","agri_parts","agri_engines","agri_engine_parts","harvesters","harvester_parts","harvester_engines","harvester_headers","motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts","forklifts","forklift_parts","forklift_engines","forklift_engine_parts","trailer","trailers","car_trailers","caravans","cargo_trailers","flatbed_trailers","equipment_trailers","tanker_trailers","dump_trailers","livestock_trailers","other_trailers","generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}
 class UserCreate(BaseModel):
     username:str=Field(min_length=3,max_length=80)
     full_name:str=Field(min_length=2,max_length=160)
@@ -1548,7 +1548,7 @@ def prepare_record_inventory(s:Session, section:str, raw_data:dict, allow_legacy
         item["sku"]=sku
         family=str(item.get("store_family") or "").strip()
         category=str(item.get("store_category") or "").strip()
-        allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
+        allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
         if section in {"purchase","deposit"} and name and (not family or not category):
             raise HTTPException(400,"يجب اختيار القسم الرئيسي والقسم الفرعي للمنتج عند الشراء أو وضع الأمانة")
         if family or category:
@@ -1649,7 +1649,7 @@ def latest_store_catalog_data(s:Session)->tuple[dict,dict]:
         return cached
     latest_categories={}
     latest_prices={}
-    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
+    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
     rows=s.scalars(select(Record).where(
         Record.deleted.is_(False),
         Record.section.in_(["purchase","carPurchase","deposit"])
@@ -4317,8 +4317,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         if category:
             # Preserve legacy landing-page filters while supporting exact shop subcategories.
             legacy_groups = {
-                "parts": {"car_parts", "car_engine_parts", "truck_parts", "truck_engine_parts", "heavy_parts", "heavy_engine_parts", "agri_parts", "agri_engine_parts"},
-                "engines": {"car_engines", "car_engine_parts", "truck_engines", "truck_engine_parts", "heavy_engines", "heavy_engine_parts", "agri_engines", "agri_engine_parts"},
+                "parts": {"car_parts", "car_engine_parts", "truck_parts", "truck_engine_parts", "heavy_parts", "heavy_engine_parts", "agri_parts", "agri_engine_parts", "harvester_parts", "harvester_headers"},
+                "engines": {"car_engines", "car_engine_parts", "truck_engines", "truck_engine_parts", "heavy_engines", "heavy_engine_parts", "agri_engines", "agri_engine_parts", "harvester_engines"},
                 "heavy": {"heavy", "heavy_parts", "heavy_engines", "heavy_engine_parts"},
             }
             if category in legacy_groups:
