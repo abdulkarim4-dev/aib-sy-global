@@ -2544,6 +2544,10 @@ def apply_approved_change(request_id:int,p:ApprovedChangeApplyPayload,request:Re
     s.commit()
     return {"ok":True,"status":"completed"}
 class CashPayload(BaseModel): box_name:str; movement:str; amount:float=Field(gt=0); currency:str="USD"; description:str=""; verification_token:Optional[str]=None
+class CashMoveUpdatePayload(BaseModel):
+    amount: float = Field(gt=0, le=9999999999999999)
+    description: str = Field(default="", max_length=4000)
+
 class CashTransferPayload(BaseModel):
     source_box:str
     destination_box:str
@@ -2602,6 +2606,42 @@ def ensure_cash_reversal_safe(s:Session, moves:list[CashMove]):
         balance=sum((1 if x.movement in ("deposit","transfer_in") else -1)*float(x.amount) for x in rows)
         if round(balance,2)<0:
             raise HTTPException(400,f"لا يمكن إلغاء أو حذف هذه العملية لأن ذلك سيجعل رصيد {box_name} بالسالب ({balance:.2f} {currency})")
+
+@app.put("/cash-movements/{move_id}")
+def update_cash_movement(move_id:int,p:CashMoveUpdatePayload,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("cash","edit"))):
+    if u.role!="owner":
+        raise HTTPException(403,"تعديل حركات الصندوق متاح للمالك فقط")
+    move=s.scalar(select(CashMove).where(CashMove.id==move_id).with_for_update())
+    if not move or move.voided:
+        raise HTTPException(404,"حركة الصندوق غير موجودة أو ملغاة")
+    if move.movement not in {"deposit","withdrawal"} or move.transfer_group:
+        raise HTTPException(403,"لا يمكن تعديل التحويلات بين الصناديق")
+    if is_sale_cash_move(s,move):
+        raise HTTPException(403,"لا يمكن تعديل حركة مرتبطة بمبيعات أو فاتورة")
+    if is_purchase_cash_move(s,move):
+        raise HTTPException(403,"لا يمكن تعديل حركة مرتبطة بمشتريات أو فاتورة")
+    s.execute(select(func.pg_advisory_xact_lock(func.hashtext(move.box_name),func.hashtext(move.currency))))
+    other_rows=s.scalars(select(CashMove).where(
+        CashMove.box_name==move.box_name,
+        CashMove.currency==move.currency,
+        CashMove.voided.is_(False),
+        CashMove.id!=move.id
+    )).all()
+    other_balance=sum((1 if x.movement in ("deposit","transfer_in") else -1)*float(x.amount) for x in other_rows)
+    direction=1 if move.movement=="deposit" else -1
+    updated_balance=other_balance+(direction*float(p.amount))
+    if round(updated_balance,2)<0:
+        raise HTTPException(400,f"لا يمكن حفظ المبلغ الجديد لأنه سيجعل رصيد {move.box_name} بالسالب. الرصيد المتاح للتعديل: {max(0,other_balance):.2f} {move.currency}")
+    before={"amount":float(move.amount),"description":move.description or ""}
+    move.amount=p.amount
+    move.description=p.description.strip()
+    audit(s,u,"cash_movement_updated","cash",move.id,{
+        "box":move.box_name,"movement":move.movement,"currency":move.currency,
+        "before":before,"after":{"amount":float(move.amount),"description":move.description},
+        "balance_after":round(updated_balance,2)
+    },request)
+    s.commit()
+    return {"ok":True,"id":move.id,"amount":float(move.amount),"description":move.description,"balance":round(updated_balance,2)}
 
 @app.post("/cash-movements")
 def cash_move(p:CashPayload,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("cash","create"))):
