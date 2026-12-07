@@ -2889,6 +2889,53 @@ def audit_log(s:Session=Depends(db),_:User=Depends(manager)):
     return [{"id":e.id,"user_id":e.user_id,"username":usr.username if usr else "—","user_name":usr.full_name if usr else "—","action":e.action,"entity":e.entity,"entity_id":e.entity_id,"details":e.details,"ip_address":e.ip_address,"created_at":e.created_at} for e,usr in rows]
 
 # Manager-only direct changes. Employees must use the approval workflow above.
+def sync_fully_paid_invoice_cash_move(s:Session, record:Record, old_data:dict, new_data:dict, new_currency:str, user:User, request:Request):
+    """Keep the linked withdrawal and its payment aligned when a fully-paid purchase invoice total changes."""
+    if record.section not in {"purchase","carPurchase","deposit"} or new_currency != record.currency:
+        return None
+    old_total=round(float((old_data or {}).get("amount",(old_data or {}).get("price",(old_data or {}).get("sale",0))) or 0),2)
+    new_total=round(float((new_data or {}).get("amount",(new_data or {}).get("price",(new_data or {}).get("sale",0))) or 0),2)
+    if old_total<=0 or new_total<=0 or old_total==new_total:
+        return None
+    payments=s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==record.id).with_for_update()).all()
+    if len(payments)!=1:
+        return None
+    payment=payments[0]
+    if round(float(payment.amount),2)!=old_total:
+        return None
+    moves=s.scalars(select(CashMove).where(
+        CashMove.record_id==record.id,
+        CashMove.box_name==payment.cash_box,
+        CashMove.movement=="withdrawal",
+        CashMove.currency==record.currency,
+        CashMove.voided.is_(False),
+        CashMove.amount==payment.amount
+    ).with_for_update()).all()
+    if len(moves)!=1:
+        return None
+    move=moves[0]
+    s.execute(select(func.pg_advisory_xact_lock(func.hashtext(move.box_name),func.hashtext(move.currency))))
+    other_rows=s.scalars(select(CashMove).where(
+        CashMove.box_name==move.box_name,
+        CashMove.currency==move.currency,
+        CashMove.voided.is_(False),
+        CashMove.id!=move.id
+    )).all()
+    other_balance=sum((1 if x.movement in ("deposit","transfer_in") else -1)*float(x.amount) for x in other_rows)
+    resulting_balance=round(other_balance-new_total,2)
+    if resulting_balance<0:
+        raise HTTPException(400,f"لا يمكن تحديث تكلفة الفاتورة لأن رصيد {move.box_name} سيصبح سالباً. الرصيد المتاح بعد استبعاد السحب الحالي: {max(0,other_balance):.2f} {move.currency}")
+    before={"payment_amount":float(payment.amount),"cash_move_amount":float(move.amount)}
+    payment.amount=new_total
+    move.amount=new_total
+    move.description=invoice_cash_description(record,"صرف")
+    audit(s,user,"purchase_invoice_cash_amount_synced","record",record.id,{
+        "invoice_no":record.invoice_no,"before":before,
+        "after":{"payment_amount":new_total,"cash_move_amount":new_total},
+        "cash_move_id":move.id,"balance_after":resulting_balance
+    },request)
+    return {"payment_id":payment.id,"cash_move_id":move.id,"amount":new_total}
+
 class RecordUpdate(BaseModel):
     data: dict
     invoice_no: Optional[str] = None
@@ -2908,6 +2955,7 @@ def update_record(record_id:int, p:RecordUpdate, request:Request, s:Session=Depe
     if p.currency!=r.currency and s.scalar(select(func.count(InvoicePayment.id)).where(InvoicePayment.record_id==r.id)):
         raise HTTPException(409,"لا يمكن تغيير عملة الفاتورة بعد تسجيل دفعات؛ احذف الدفعات أو سوّها أولاً")
     ensure_total_covers_payments(s,r.id,p.data)
+    sync_fully_paid_invoice_cash_move(s,r,dict(r.data or {}),p.data,p.currency,u,request)
     updated_data=prepare_record_inventory(s,r.section,p.data,allow_legacy=True,user=u)
     if isinstance(r.data,dict) and r.data.get("outside_store_sale"):
         old_commission=r.data.get("owner_commission") or {}
