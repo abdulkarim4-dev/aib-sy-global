@@ -5099,7 +5099,10 @@ def cash_profit_report(s:Session=Depends(db),u:User=Depends(manager)):
         items=data.get("items") if isinstance(data.get("items"),list) else []
         sale_expenses=data.get("sale_expenses_total",data.get("direct_sale_expenses",data.get("selling_expenses",0)))
         if isinstance(sale_expenses,dict):
-            expense_total=sum(max(0.0,float(v or 0)) for v in sale_expenses.values() if isinstance(v,(int,float,str)) and str(v or "").strip())
+            expense_total=0.0
+            for value in sale_expenses.values():
+                try: expense_total+=max(0.0,float(value or 0))
+                except (TypeError,ValueError): pass
         else:
             try:
                 expense_total=max(0.0,float(sale_expenses or 0))
@@ -5128,7 +5131,7 @@ def cash_profit_report(s:Session=Depends(db),u:User=Depends(manager)):
             candidates=[x for x in history.get(sku,[]) if x["date"]<=rec.created_at and x["currency"]==currency]
             if candidates:
                 cost=float(candidates[-1]["cost"])
-            elif product.sale_price is not None and (product.sale_currency or currency)==currency:
+            elif product.sale_price is not None and float(product.sale_price)>0 and (product.sale_currency or currency)==currency:
                 margin=max(0.0,float(product.profit_margin or 0))
                 cost=float(product.sale_price)/(1+(margin/100)) if margin>0 else float(product.sale_price)
             expense_share=round(expense_total*(revenue/max(0.01,sum(
