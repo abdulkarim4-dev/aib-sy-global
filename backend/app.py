@@ -5059,3 +5059,97 @@ def gemini_accounting_chat(payload: GeminiChatPayload, s: Session = Depends(db),
     )
     reply = _gemini_reply(payload.message, payload.history, system_prompt)
     return {"reply": reply, "orders": orders}
+
+@app.get("/cash-profit-report")
+def cash_profit_report(s:Session=Depends(db),u:User=Depends(manager)):
+    """Owner-only net-profit report for sales of products owned by the company."""
+    products={str(p.sku or "").strip().upper():p for p in s.scalars(
+        select(InventoryProduct).where(InventoryProduct.active.is_(True),InventoryProduct.owner_user_id.is_(None))
+    ).all()}
+    history={}
+    records=s.scalars(select(Record).where(
+        Record.deleted.is_(False),
+        Record.section.in_(["purchase","carPurchase","directSale"])
+    ).order_by(Record.created_at.asc(),Record.id.asc())).all()
+    for rec in records:
+        if rec.section not in {"purchase","carPurchase"}:
+            continue
+        data=rec.data if isinstance(rec.data,dict) else {}
+        for item in data.get("items",[]) if isinstance(data.get("items"),list) else []:
+            if not isinstance(item,dict):
+                continue
+            sku=str(item.get("sku") or "").strip().upper()
+            if not sku or sku not in products:
+                continue
+            unit_cost=record_item_landed_unit_cost(rec,item)
+            if unit_cost>0:
+                history.setdefault(sku,[]).append({
+                    "date":rec.created_at,
+                    "cost":unit_cost,
+                    "currency":rec.currency or "USD"
+                })
+    out=[]
+    for rec in records:
+        if rec.section!="directSale":
+            continue
+        data=rec.data if isinstance(rec.data,dict) else {}
+        if data.get("outside_store_sale"):
+            continue
+        currency=rec.currency if rec.currency in {"USD","SYP"} else "USD"
+        items=data.get("items") if isinstance(data.get("items"),list) else []
+        sale_expenses=data.get("sale_expenses_total",data.get("direct_sale_expenses",data.get("selling_expenses",0)))
+        if isinstance(sale_expenses,dict):
+            expense_total=sum(max(0.0,float(v or 0)) for v in sale_expenses.values() if isinstance(v,(int,float,str)) and str(v or "").strip())
+        else:
+            try:
+                expense_total=max(0.0,float(sale_expenses or 0))
+            except (TypeError,ValueError):
+                expense_total=0.0
+        lines=[]
+        for item in items:
+            if not isinstance(item,dict):
+                continue
+            sku=str(item.get("sku") or "").strip().upper()
+            product=products.get(sku)
+            if not product:
+                continue
+            if "owned_quantity" in item:
+                quantity=max(0.0,float(item.get("owned_quantity") or 0))
+            else:
+                quantity=max(0.0,float(item.get("quantity") or 0))
+            if quantity<=0:
+                continue
+            try:
+                unit_price=max(0.0,float(item.get("price",item.get("unit_price",0)) or 0))
+            except (TypeError,ValueError):
+                unit_price=0.0
+            revenue=round(quantity*unit_price,2)
+            cost=None
+            candidates=[x for x in history.get(sku,[]) if x["date"]<=rec.created_at and x["currency"]==currency]
+            if candidates:
+                cost=float(candidates[-1]["cost"])
+            elif product.sale_price is not None and (product.sale_currency or currency)==currency:
+                margin=max(0.0,float(product.profit_margin or 0))
+                cost=float(product.sale_price)/(1+(margin/100)) if margin>0 else float(product.sale_price)
+            expense_share=round(expense_total*(revenue/max(0.01,sum(
+                max(0.0,float(x.get("quantity") or 0))*max(0.0,float(x.get("price",x.get("unit_price",0)) or 0))
+                for x in items if isinstance(x,dict)
+            ))),2) if expense_total else 0.0
+            cost_known=cost is not None and cost>=0
+            cost_total=round(quantity*cost,2) if cost_known else None
+            out.append({
+                "record_id":rec.id,
+                "invoice_no":rec.invoice_no or str(rec.id),
+                "created_at":rec.created_at.isoformat() if rec.created_at else "",
+                "product_name":str(item.get("description") or item.get("model") or product.name),
+                "sku":sku,
+                "quantity":quantity,
+                "currency":currency,
+                "revenue":revenue,
+                "cost_known":cost_known,
+                "cost_total":cost_total,
+                "expense_share":expense_share,
+                "net_profit":round(revenue-cost_total-expense_share,2) if cost_known else None
+            })
+    return out
+
