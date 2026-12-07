@@ -2940,6 +2940,7 @@ class RecordUpdate(BaseModel):
     data: dict
     invoice_no: Optional[str] = None
     currency: str = "USD"
+    section: Optional[str] = None
 
 @app.patch("/records/{record_id}")
 def update_record(record_id:int, p:RecordUpdate, request:Request, s:Session=Depends(db), u:User=Depends(require_permission("invoices","edit"))):
@@ -2954,19 +2955,43 @@ def update_record(record_id:int, p:RecordUpdate, request:Request, s:Session=Depe
             raise HTTPException(403,"لا يمكن تعديل عملية البيع خارج المتجر بعد تسجيلها؛ راجع المالك")
     if p.currency!=r.currency and s.scalar(select(func.count(InvoicePayment.id)).where(InvoicePayment.record_id==r.id)):
         raise HTTPException(409,"لا يمكن تغيير عملة الفاتورة بعد تسجيل دفعات؛ احذف الدفعات أو سوّها أولاً")
+    allowed_sections={"deposit","purchase","consignSale","directSale","repair","carPurchase","carSale"}
+    new_section=p.section or r.section
+    if new_section not in allowed_sections: raise HTTPException(400,"قسم الفاتورة غير معروف")
+    if new_section!=r.section and u.role!="owner": raise HTTPException(403,"تغيير مسار الفاتورة متاح للمالك فقط")
+    old_section=r.section
     ensure_total_covers_payments(s,r.id,p.data)
     sync_fully_paid_invoice_cash_move(s,r,dict(r.data or {}),p.data,p.currency,u,request)
-    updated_data=prepare_record_inventory(s,r.section,p.data,allow_legacy=True,user=u)
+    updated_data=prepare_record_inventory(s,new_section,p.data,allow_legacy=True,user=u)
+    if new_section!=old_section:
+        old_movement="withdrawal" if old_section in {"purchase","carPurchase","deposit"} else "deposit"
+        new_movement="withdrawal" if new_section in {"purchase","carPurchase","deposit"} else "deposit"
+        payments=s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==r.id).with_for_update()).all()
+        for payment in payments:
+            moves=s.scalars(select(CashMove).where(CashMove.record_id==r.id,CashMove.box_name==payment.cash_box,CashMove.currency==r.currency,CashMove.movement==old_movement,CashMove.amount==payment.amount,CashMove.voided.is_(False)).with_for_update()).all()
+            if len(moves)>1:
+                raise HTTPException(409,"تعذر تغيير مسار الفاتورة لوجود أكثر من حركة صندوق مطابقة للدفعة. راجع حركات الصندوق أولاً.")
+            if moves:
+                move=moves[0]
+                if old_movement!=new_movement and new_movement=="withdrawal":
+                    s.execute(text("SELECT pg_advisory_xact_lock(hashtext(:box),hashtext(:currency))"),{"box":move.box_name,"currency":move.currency})
+                    other=s.scalars(select(CashMove).where(CashMove.box_name==move.box_name,CashMove.currency==move.currency,CashMove.voided.is_(False),CashMove.id!=move.id)).all()
+                    balance=sum((1 if x.movement in ("deposit","transfer_in") else -1)*float(x.amount) for x in other)
+                    if round(balance-float(move.amount),2)<0:
+                        raise HTTPException(400,f"لا يمكن تحويل مسار الفاتورة إلى {new_section} لأن رصيد {move.box_name} غير كافٍ لتسجيل السحب.")
+                move.movement=new_movement
+                move.description=invoice_cash_description(r,"صرف" if new_movement=="withdrawal" else "قبض")
+
     if isinstance(r.data,dict) and r.data.get("outside_store_sale"):
         old_commission=r.data.get("owner_commission") or {}
         items=updated_data.get("items") if isinstance(updated_data.get("items"),list) else []
         base=round(sum(max(0.0,float(x.get("quantity") or 0))*max(0.0,float(x.get("price") or 0)) for x in items if isinstance(x,dict)),2)
         updated_data["outside_store_sale"]=True
         updated_data["owner_commission"]={"rate":0.015,"base_amount":base,"amount":round(base*0.015,2),"currency":p.currency,"status":"pending","paid_at":None,"paid_by":None,"note":""}
-    r.data=updated_data; r.invoice_no=p.invoice_no; r.currency=p.currency; r.updated_at=datetime.now(timezone.utc)
+    r.data=updated_data; r.section=new_section; r.invoice_no=p.invoice_no; r.currency=p.currency; r.updated_at=datetime.now(timezone.utc)
     recalculate_inventory(s)
-    audit(s,u,"record_updated","record",r.id,{"section":r.section,"invoice_no":r.invoice_no},request); s.commit()
-    if r.section in {"purchase","carPurchase","deposit","directSale","consignSale"}:
+    audit(s,u,"record_updated","record",r.id,{"old_section":old_section,"section":r.section,"invoice_no":r.invoice_no},request); s.commit()
+    if old_section in {"purchase","carPurchase","deposit","directSale","consignSale"} or r.section in {"purchase","carPurchase","deposit","directSale","consignSale"}:
         _store_catalog_cache["value"]=None
         _store_catalog_cache["at"]=0
         _public_products_cache["value"].clear()
