@@ -2964,6 +2964,7 @@ def update_record(record_id:int, p:RecordUpdate, request:Request, s:Session=Depe
     sync_fully_paid_invoice_cash_move(s,r,dict(r.data or {}),p.data,p.currency,u,request)
     updated_data=prepare_record_inventory(s,new_section,p.data,allow_legacy=True,user=u)
     if new_section!=old_section:
+        r.section=new_section
         old_movement="withdrawal" if old_section in {"purchase","carPurchase","deposit"} else "deposit"
         new_movement="withdrawal" if new_section in {"purchase","carPurchase","deposit"} else "deposit"
         payments=s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==r.id).with_for_update()).all()
