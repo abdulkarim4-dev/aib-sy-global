@@ -5131,9 +5131,10 @@ def cash_profit_report(s:Session=Depends(db),u:User=Depends(manager)):
             candidates=[x for x in history.get(sku,[]) if x["date"]<=rec.created_at and x["currency"]==currency]
             if candidates:
                 cost=float(candidates[-1]["cost"])
-            elif product.sale_price is not None and float(product.sale_price)>0 and (product.sale_currency or currency)==currency:
-                margin=max(0.0,float(product.profit_margin or 0))
-                cost=float(product.sale_price)/(1+(margin/100)) if margin>0 else float(product.sale_price)
+            else:
+                # Owner-added inventory without a matching purchase invoice has no recorded capital cost.
+                # Treat its cost as zero so the full sale value contributes to profit.
+                cost=0.0
             expense_share=round(expense_total*(revenue/max(0.01,sum(
                 max(0.0,float(x.get("quantity") or 0))*max(0.0,float(x.get("price",x.get("unit_price",0)) or 0))
                 for x in items if isinstance(x,dict)
