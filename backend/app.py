@@ -3923,8 +3923,13 @@ def create_online_order(p:OnlineOrderPayload,s:Session=Depends(db),customer:Stor
         if currency and currency!=price["currency"]: raise HTTPException(409,"لا يمكن جمع عملات مختلفة في طلب واحد")
         currency=price["currency"];unit=float(price["sale_price"]);total+=unit*qty
         catalog=store_categories.get(product.sku,{})
-        if catalog.get("store_category") in {"cars","trucks","heavy","agri","motorcycles","forklifts"}: has_full_vehicle=True
-        lines.append({"product_id":product.id,"sku":product.sku,"description":product.name,"model":product.model or "","quantity":qty,"price":unit,"store_family":catalog.get("store_family",""),"store_category":catalog.get("store_category",""),"vehicle_details":catalog.get("vehicle_details",{})})
+        # The inventory product's explicitly selected category is authoritative.
+        # Historical invoice metadata may contain a vehicle family even for an ordinary part.
+        resolved_category=str(product.store_category or catalog.get("store_category") or "").strip()
+        resolved_family=str(product.store_family or catalog.get("store_family") or "").strip()
+        resolved_vehicle_details=product.vehicle_details or catalog.get("vehicle_details",{})
+        if resolved_category in {"cars","trucks","heavy","agri","motorcycles","forklifts"}: has_full_vehicle=True
+        lines.append({"product_id":product.id,"sku":product.sku,"description":product.name,"model":product.model or "","quantity":qty,"price":unit,"store_family":resolved_family,"store_category":resolved_category,"vehicle_details":resolved_vehicle_details})
     if not lines: raise HTTPException(400,"السلة فارغة")
     if p.contract_identity and not has_full_vehicle: raise HTTPException(400,"بيانات العقد متاحة فقط عند شراء مركبة كاملة")
     identity_input=p.contract_identity if p.contract_identity is not None else (customer.contract_identity or {})
