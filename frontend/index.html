@@ -164,35 +164,56 @@ input[type=checkbox]{accent-color:#2586c7}
  .hero{box-shadow:var(--aib-shadow)!important}
 }
 </style><style id="aib-global-transparent-notifications">
-/* Global AIB notification glass layer: intentionally overrides every earlier theme rule */
+/* AIB dialogs: enforce the clean white card theme across all app themes */
 .aib-dialog{
- background:rgba(7,13,20,.28)!important;
- -webkit-backdrop-filter:blur(3px)!important;
- backdrop-filter:blur(3px)!important;
+ background:rgba(20,27,34,.48)!important;
+ -webkit-backdrop-filter:blur(2px)!important;
+ backdrop-filter:blur(2px)!important;
 }
 .aib-dialog .aib-dialog-card,
 #aibDialog .aib-dialog-card{
- background:rgba(17,31,44,.48)!important;
- background-color:rgba(17,31,44,.48)!important;
- -webkit-backdrop-filter:blur(22px) saturate(155%)!important;
- backdrop-filter:blur(22px) saturate(155%)!important;
- border:1px solid rgba(100,185,235,.72)!important;
- box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.2)!important;
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:none!important;
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+ border:1px solid #e1e6eb!important;
+ box-shadow:0 18px 55px rgba(0,0,0,.2)!important;
 }
-.notice,.notice.error,.notice.good,
-.alert,.alert-success,.alert-danger,.alert-warning,.alert-info,
-.toast,.toast-message,.notification,.app-notification,.snackbar,
-[role="alert"],[role="status"]{
- background:rgba(20,39,55,.58)!important;
- background-color:rgba(20,39,55,.58)!important;
- -webkit-backdrop-filter:blur(16px) saturate(150%)!important;
- backdrop-filter:blur(16px) saturate(150%)!important;
- border:1px solid rgba(115,174,211,.55)!important;
- box-shadow:0 10px 30px rgba(0,0,0,.16)!important;
+.aib-dialog .aib-dialog-title,
+#aibDialog .aib-dialog-title{
+ color:#171b20!important;
+ text-shadow:none!important;
 }
-.aib-dialog-title{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.65)!important}
-.aib-dialog-message{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.65)!important}
-.aib-dialog-input{background:rgba(8,19,29,.78)!important;color:#fff!important}
+.aib-dialog .aib-dialog-message,
+#aibDialog .aib-dialog-message{
+ color:#343b43!important;
+ text-shadow:none!important;
+}
+.aib-dialog .aib-dialog-input,
+#aibDialog .aib-dialog-input{
+ background:#f8fafc!important;
+ background-color:#f8fafc!important;
+ color:#171b20!important;
+ border-color:#d5dce3!important;
+}
+.aib-dialog .aib-dialog-input::placeholder,
+#aibDialog .aib-dialog-input::placeholder{color:#78838e!important}
+.aib-dialog .aib-dialog-actions .aib-confirm-main,
+#aibDialog .aib-dialog-actions .aib-confirm-main{
+ background:#1876ad!important;
+ background-image:none!important;
+ color:#fff!important;
+ border:1px solid #176b9c!important;
+ text-shadow:none!important;
+}
+.aib-dialog .aib-dialog-actions .aib-confirm-danger,
+#aibDialog .aib-dialog-actions .aib-confirm-danger{
+ background:#b83f3a!important;
+ background-image:none!important;
+ color:#fff!important;
+ border:1px solid #a93430!important;
+}
 </style>
 
 <style id="aib-biometric-compact-style">
