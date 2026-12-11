@@ -3321,10 +3321,10 @@ def require_strong_store_password(value:str):
         raise HTTPException(400,"يجب أن تتكون كلمة المرور من 8 خانات على الأقل، وتتضمن حرفاً كبيراً وحرفاً صغيراً ورقماً")
 
 class StoreRegisterPayload(BaseModel):
-    full_name: str = Field(min_length=2, max_length=160)
-    phone_country_code: str = Field(min_length=2, max_length=8)
-    phone_number: str = Field(min_length=5, max_length=32)
-    shipping_address_data: dict[str,str]
+    full_name: str = Field(default="", max_length=160)
+    phone_country_code: str = Field(default="", max_length=8)
+    phone_number: str = Field(default="", max_length=32)
+    shipping_address_data: Optional[dict[str,str]] = None
     email: str = Field(min_length=5, max_length=254)
     password: str = Field(min_length=8, max_length=256)
 class StoreLoginPayload(BaseModel):
@@ -3441,22 +3441,23 @@ def store_latest_prices(s:Session):
 @app.post("/store/auth/register")
 def store_register(p:StoreRegisterPayload, request:Request, s:Session=Depends(db)):
     require_strong_store_password(p.password)
+    # Recipient details and shipping address are collected at checkout, not signup.
     recipient_name=p.full_name.strip()
     phone_country_code=p.phone_country_code.strip()
     raw_phone=p.phone_number.strip()
-    if raw_phone.startswith("+"):
-        full_phone=_store_phone_e164("",raw_phone)
-        if not full_phone.startswith(phone_country_code):
-            raise HTTPException(400,"اختر رمز الدولة المطابق لرقم الهاتف أو أدخل الرقم المحلي دون الرمز")
-        phone_number=full_phone[len(phone_country_code):]
-    else:
-        phone_number="".join(ch for ch in raw_phone if ch.isdigit())
-    if len(recipient_name)<2 or not re.fullmatch(r"\+[1-9]\d{0,3}",phone_country_code) or not 5 <= len(phone_number) <= 15:
-        raise HTTPException(400,"أدخل اسم المستلم ورقم هاتف صحيحاً مع اختيار رمز الدولة")
-    _store_phone_e164(phone_country_code,phone_number)
+    phone_number=""
+    if raw_phone:
+        if raw_phone.startswith("+"):
+            full_phone=_store_phone_e164("",raw_phone)
+            if not phone_country_code or not full_phone.startswith(phone_country_code):
+                raise HTTPException(400,"اختر رمز الدولة المطابق لرقم الهاتف أو أدخل الرقم المحلي دون الرمز")
+            phone_number=full_phone[len(phone_country_code):]
+        else:
+            phone_number="".join(ch for ch in raw_phone if ch.isdigit())
+        if len(recipient_name)<2 or not re.fullmatch(r"\+[1-9]\d{0,3}",phone_country_code) or not 5 <= len(phone_number) <= 15:
+            raise HTTPException(400,"أدخل اسم المستلم ورقم هاتف صحيحاً مع اختيار رمز الدولة")
+        _store_phone_e164(phone_country_code,phone_number)
     address_data=_store_address_data(p.shipping_address_data)
-    if not _store_address_complete(address_data):
-        raise HTTPException(400,"يجب إدخال عنوان الشحن كاملاً قبل إنشاء الحساب")
     email=p.email.strip().lower()
     if "@" not in email or "." not in email.rsplit("@",1)[-1]:
         raise HTTPException(400,"يرجى إدخال بريد إلكتروني صحيح")
@@ -3465,7 +3466,7 @@ def store_register(p:StoreRegisterPayload, request:Request, s:Session=Depends(db
         raise HTTPException(409,"هذا البريد مسجل مسبقاً. سجّل الدخول بدلاً من إنشاء حساب جديد")
     now=datetime.now(timezone.utc)
     if not customer:
-        customer=StoreCustomer(email=email,full_name=recipient_name,phone_country_code=phone_country_code,phone_number=phone_number,password_hash=password_hash.hash(p.password),cart=[],active=False)
+        customer=StoreCustomer(email=email,full_name=recipient_name,phone_country_code=phone_country_code or "+963",phone_number=phone_number,password_hash=password_hash.hash(p.password),cart=[],active=False)
         s.add(customer);s.flush()
     else:
         customer.full_name=recipient_name
@@ -3886,8 +3887,6 @@ def get_store_cart(s:Session=Depends(db), customer:StoreCustomer=Depends(current
 
 @app.put("/store/cart")
 def save_store_cart(p:StoreCartPayload, request:Request, s:Session=Depends(db), customer:StoreCustomer=Depends(current_store_customer)):
-    if not _store_address_complete(customer.shipping_address_data):
-        raise HTTPException(400,"يجب تحديث عنوان الشحن في حسابك قبل استخدام سلة المتجر")
     cleaned=[];seen=set()
     for item in p.items:
         if item.product_id in seen: continue
@@ -3926,10 +3925,14 @@ def create_online_order(p:OnlineOrderPayload,s:Session=Depends(db),customer:Stor
     except HTTPException: raise
     except Exception: raise HTTPException(400,"ملف إثبات الدفع غير صالح")
     if not raw or len(raw)>5*1024*1024: raise HTTPException(413,"الحد الأقصى لإثبات الدفع 5 ميغابايت")
-    if not customer.full_name.strip() or not customer.phone_country_code.startswith("+") or not 5 <= len("".join(ch for ch in customer.phone_number if ch.isdigit())) <= 15:
-        raise HTTPException(400,"أكمل اسم المستلم ورقم هاتفه في إعدادات حسابك قبل إتمام الشراء")
+    recipient_name=(p.first_name.strip()+" "+p.last_name.strip()).strip()
+    recipient_phone="".join(ch for ch in p.phone_number if ch.isdigit())
+    if len(recipient_name)<3 or not p.phone_country_code.startswith("+") or not 5 <= len(recipient_phone) <= 15:
+        raise HTTPException(400,"أدخل اسم المستلم ورقم هاتف صحيحاً قبل إتمام الشراء")
+    _store_phone_e164(p.phone_country_code,p.phone_number)
     if not _store_address_complete(customer.shipping_address_data):
-        raise HTTPException(400,"يجب تحديث عنوان الشحن في حسابك قبل إتمام الشراء")
+        raise HTTPException(400,"أدخل عنوان الشحن كاملاً قبل إتمام الشراء")
+    customer.full_name=recipient_name
     customer.shipping_address=_store_address_text(customer.shipping_address_data)
     prices=store_latest_prices(s);store_categories=latest_inventory_store_categories(s);lines=[];currency=None;total=0;seen=set();has_full_vehicle=False
     for entry in p.items:
