@@ -4624,6 +4624,49 @@ button:focus-visible,a:focus-visible{
 @media(max-width:360px){.products-section .compact-product .purchase-control{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)!important}}
 </style>
 
+
+<style id="aib-category-selector-final-override">
+/* Direct override for the two category controls in the storefront */
+html body main.wrap section.catalog-tools .search-options{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:14px!important;padding:18px!important;margin:16px 0 0!important;
+ background:#fff!important;border:1px solid #d8e2e9!important;
+ border-radius:16px!important;box-shadow:0 7px 22px rgba(27,49,65,.09)!important;
+}
+html body main.wrap section.catalog-tools .search-options label{
+ display:flex!important;flex-direction:column!important;gap:8px!important;
+ color:#263b4a!important;font:700 13px Tahoma,Arial,sans-serif!important;
+ min-width:0!important;
+}
+html body main.wrap section.catalog-tools .search-options select{
+ display:block!important;width:100%!important;min-width:0!important;height:52px!important;
+ box-sizing:border-box!important;padding:0 14px!important;
+ border:1.5px solid #cbd9e2!important;border-radius:12px!important;
+ background:#f8fafc!important;color:#1c3445!important;
+ font:700 13px Tahoma,Arial,sans-serif!important;
+ box-shadow:inset 0 1px 2px rgba(20,40,55,.03)!important;
+ outline:none!important;
+}
+html body main.wrap section.catalog-tools .search-options select:focus{
+ border-color:#287ca9!important;background:#fff!important;
+ box-shadow:0 0 0 4px rgba(40,124,169,.14)!important;
+}
+html body main.wrap section.catalog-tools .search-options select:disabled{
+ background:#edf1f4!important;color:#9aa7b0!important;opacity:1!important;
+}
+html body main.wrap section.catalog-tools .search-options option{
+ background:#fff!important;color:#203746!important;font-weight:600!important;
+}
+@media(max-width:600px){
+ html body main.wrap section.catalog-tools .search-options{
+  grid-template-columns:1fr!important;gap:12px!important;padding:14px!important;
+ }
+ html body main.wrap section.catalog-tools .search-options select{
+  height:50px!important;font-size:13px!important;
+ }
+}
+</style>
+
 </body></html>
 
 <style id="aib-gemini-premium-store-refresh">
