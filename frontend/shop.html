@@ -4667,6 +4667,78 @@ html body main.wrap section.catalog-tools .search-options option{
 }
 </style>
 
+
+<style id="aib-main-category-picker-style">
+#searchGroup.aib-native-category-select{display:none!important}
+.aib-main-category-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 14px;border:1px solid #d5dee6;border-radius:12px;background:linear-gradient(180deg,#fff,#f7f9fb);color:#202b35;font:700 13px Tahoma,Arial,sans-serif;text-align:right;cursor:pointer;box-shadow:0 2px 7px rgba(20,40,55,.05)}
+.aib-main-category-trigger:after{content:"⌄";font-size:21px;color:#287fb5;line-height:1}
+.aib-category-modal{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,18,27,.62);backdrop-filter:blur(5px)}
+.aib-category-modal[hidden]{display:none!important}
+.aib-category-dialog{width:min(560px,100%);max-height:min(78vh,720px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce4eb;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.28);direction:rtl}
+.aib-category-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid #e8edf1;background:linear-gradient(135deg,#fff,#f5f8fa)}
+.aib-category-modal-head strong{font:800 17px Tahoma,Arial,sans-serif;color:#202a33}
+.aib-category-modal-head span{display:block;margin-top:5px;color:#71808d;font:12px Tahoma,Arial,sans-serif}
+.aib-category-modal-close{width:36px;height:36px;border:1px solid #dce3e9;border-radius:10px;background:#fff;color:#40505d;font-size:22px;cursor:pointer}
+.aib-category-modal-search{margin:14px 16px 8px;padding:12px 14px;border:1px solid #dce4eb;border-radius:11px;background:#f7f9fb;color:#202a33;font:13px Tahoma,Arial,sans-serif;outline:none}
+.aib-category-modal-search:focus{border-color:#368bc1;box-shadow:0 0 0 3px rgba(54,139,193,.12)}
+.aib-category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:8px 16px 18px;overflow:auto}
+.aib-category-option{display:flex;align-items:center;gap:10px;min-height:58px;padding:12px;border:1px solid #e1e7ec;border-radius:12px;background:#fff;color:#263440;text-align:right;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.aib-category-option:before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#aab8c3}
+.aib-category-option:hover{border-color:#8ebbd8;background:#f4f9fc}
+.aib-category-option[aria-selected="true"]{border-color:#3188bd;background:#edf6fb;color:#155d88;box-shadow:inset 0 0 0 1px rgba(49,136,189,.12)}
+.aib-category-option[aria-selected="true"]:before{background:#3188bd;box-shadow:0 0 0 4px rgba(49,136,189,.13)}
+.aib-category-option[hidden]{display:none!important}
+@media(max-width:520px){.aib-category-modal{align-items:flex-end;padding:0}.aib-category-dialog{width:100%;max-height:82vh;border-radius:20px 20px 0 0}.aib-category-modal-head{padding:16px}.aib-category-options{grid-template-columns:1fr;gap:8px;padding:8px 14px calc(18px + env(safe-area-inset-bottom))}.aib-category-option{min-height:52px}}
+</style>
+<script id="aib-main-category-picker">
+(()=>{
+ const init=()=>{
+  const select=document.getElementById('searchGroup');
+  if(!select||select.dataset.customPickerReady)return;
+  select.dataset.customPickerReady='1';
+  const label=select.closest('label');
+  if(!label)return;
+  select.classList.add('aib-native-category-select');
+  const trigger=document.createElement('button');
+  trigger.type='button';trigger.className='aib-main-category-trigger';
+  trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
+  const currentLabel=()=>select.selectedOptions[0]?.textContent?.trim()||'كل الأقسام الرئيسية';
+  trigger.textContent=currentLabel();
+  select.insertAdjacentElement('afterend',trigger);
+  const overlay=document.createElement('div');
+  overlay.className='aib-category-modal';overlay.hidden=true;
+  overlay.innerHTML='<section class="aib-category-dialog" role="dialog" aria-modal="true" aria-labelledby="aibCategoryTitle"><header class="aib-category-modal-head"><div><strong id="aibCategoryTitle">اختر القسم الرئيسي</strong><span>حدد القسم لعرض أقسامه الفرعية</span></div><button type="button" class="aib-category-modal-close" aria-label="إغلاق">×</button></header><input class="aib-category-modal-search" type="search" placeholder="ابحث عن قسم..." aria-label="ابحث عن قسم"><div class="aib-category-options" role="listbox" aria-label="الأقسام الرئيسية"></div></section>';
+  document.body.appendChild(overlay);
+  const list=overlay.querySelector('.aib-category-options'),search=overlay.querySelector('.aib-category-modal-search');
+  const close=()=>{overlay.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus()};
+  const render=()=>{
+   list.replaceChildren();
+   [...select.options].forEach(option=>{
+    const item=document.createElement('button');item.type='button';item.className='aib-category-option';
+    item.textContent=option.textContent;item.dataset.value=option.value;
+    item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.value===select.value));
+    item.hidden=!!search.value.trim()&&!option.textContent.toLocaleLowerCase('ar').includes(search.value.trim().toLocaleLowerCase('ar'));
+    item.addEventListener('click',()=>{
+     select.value=option.value;
+     select.dispatchEvent(new Event('change',{bubbles:true}));
+     trigger.textContent=currentLabel();
+     render();close();
+    });
+    list.appendChild(item);
+   });
+  };
+  const open=()=>{render();search.value='';render();overlay.hidden=false;trigger.setAttribute('aria-expanded','true');search.focus()};
+  trigger.addEventListener('click',open);
+  overlay.querySelector('.aib-category-modal-close').addEventListener('click',close);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  search.addEventListener('input',render);
+  select.addEventListener('change',()=>{trigger.textContent=currentLabel();if(!overlay.hidden)render()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close()});
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 </body></html>
 
 <style id="aib-gemini-premium-store-refresh">
