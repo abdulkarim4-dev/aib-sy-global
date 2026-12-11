@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.05-harvesters",
+  "version": "2026.12.11-harvester-catalog",
   "manufacturers": [
     {
       "name": "212",
@@ -2408,7 +2408,8 @@
       "key": "john_deere",
       "families": [
         "agri",
-        "heavy"
+        "heavy",
+        "harvester"
       ]
     },
     {
