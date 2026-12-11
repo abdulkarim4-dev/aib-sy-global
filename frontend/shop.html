@@ -2220,6 +2220,54 @@ input:focus,select:focus,textarea:focus{
 }
 </style>
 
+
+<style id="aib-category-selector-premium">
+/* AIB category selector — visual-only styling */
+.catalog-tools .search-options{
+  position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;margin-top:16px;padding:18px;
+  background:linear-gradient(145deg,#fff 0%,#f7fafc 100%)!important;
+  border:1px solid #dce5eb!important;border-radius:16px!important;
+  box-shadow:0 8px 22px rgba(27,54,73,.07)!important;
+}
+.catalog-tools .search-options:before{
+  content:"تصفّح حسب القسم";grid-column:1/-1;display:block;
+  color:#203746;font-size:14px;font-weight:800;letter-spacing:.1px;
+  padding:0 0 11px;border-bottom:1px solid #e8edf1;
+}
+.catalog-tools .search-options label{
+  display:grid;gap:8px;min-width:0;color:#526575!important;
+  font-size:12px!important;font-weight:700;line-height:1.5;
+}
+.catalog-tools .search-options select{
+  appearance:none;-webkit-appearance:none;width:100%;min-height:48px;
+  padding:12px 40px 12px 13px!important;border:1px solid #d5e0e7!important;
+  border-radius:11px!important;background-color:#fff!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b7486' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:left 13px center!important;
+  color:#203746!important;font:700 13px Tahoma,Arial,sans-serif!important;
+  box-shadow:0 2px 5px rgba(25,49,65,.035)!important;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.catalog-tools .search-options select:focus{
+  outline:none!important;border-color:#4b91b8!important;
+  box-shadow:0 0 0 3px rgba(48,126,169,.13)!important;
+}
+.catalog-tools .search-options select:disabled{
+  background-color:#f1f4f6!important;color:#9aa8b2!important;cursor:not-allowed;
+}
+.catalog-tools .search-options option{background:#fff!important;color:#203746!important}
+@media(max-width:600px){
+  .catalog-tools .search-options{grid-template-columns:1fr 1fr;gap:10px;padding:13px;border-radius:14px!important}
+  .catalog-tools .search-options:before{font-size:13px;padding-bottom:9px}
+  .catalog-tools .search-options label{font-size:11px!important}
+  .catalog-tools .search-options select{min-height:46px;padding:10px 31px 10px 9px!important;background-position:left 9px center!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .catalog-tools .search-options select{transition:none!important}
+}
+</style>
+
 </head><body><header class="wrap top"><button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false">
  <span></span><span></span><span></span>
 </button><div class="brand"><a class="brand-logo-link" href="/shop" aria-label="العودة إلى الصفحة الرئيسية للمتجر"><img src="/aib-logo.png?v=20261113-aib2" alt="AIB" width="145" height="58" decoding="async" fetchpriority="high"></a><div><b>AIB GROUP</b><small>المتجر الإلكتروني الرسمي</small></div></div><button class="store-account-button" id="storeAccountButton" type="button" onclick="openStoreAuth()" aria-label="حساب العميل">جارٍ التحقق من الحساب…</button><button class="cart-open" type="button" onclick="openCart()" aria-label="فتح سلة التسوق">🛒 <span>سلة التسوق</span><b id="cartCount">0</b></button></header>
