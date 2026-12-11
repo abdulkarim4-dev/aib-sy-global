@@ -4669,7 +4669,7 @@ html body main.wrap section.catalog-tools .search-options option{
 
 
 <style id="aib-main-category-picker-style">
-#searchGroup.aib-native-category-select{display:none!important}
+#searchGroup.aib-native-category-select,#searchSubcategory.aib-native-category-select{display:none!important}
 .aib-main-category-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 14px;border:1px solid #d5dee6;border-radius:12px;background:linear-gradient(180deg,#fff,#f7f9fb);color:#202b35;font:700 13px Tahoma,Arial,sans-serif;text-align:right;cursor:pointer;box-shadow:0 2px 7px rgba(20,40,55,.05)}
 .aib-main-category-trigger:after{content:"⌄";font-size:21px;color:#287fb5;line-height:1}
 .aib-category-modal{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(9,18,27,.62);backdrop-filter:blur(5px)}
@@ -4692,8 +4692,8 @@ html body main.wrap section.catalog-tools .search-options option{
 </style>
 <script id="aib-main-category-picker">
 (()=>{
- const init=()=>{
-  const select=document.getElementById('searchGroup');
+ const setup=(id,config)=>{
+  const select=document.getElementById(id);
   if(!select||select.dataset.customPickerReady)return;
   select.dataset.customPickerReady='1';
   const label=select.closest('label');
@@ -4702,12 +4702,13 @@ html body main.wrap section.catalog-tools .search-options option{
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='aib-main-category-trigger';
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');
-  const currentLabel=()=>select.selectedOptions[0]?.textContent?.trim()||'كل الأقسام الرئيسية';
+  const currentLabel=()=>select.selectedOptions[0]?.textContent?.trim()||config.empty;
   trigger.textContent=currentLabel();
   select.insertAdjacentElement('afterend',trigger);
   const overlay=document.createElement('div');
   overlay.className='aib-category-modal';overlay.hidden=true;
-  overlay.innerHTML='<section class="aib-category-dialog" role="dialog" aria-modal="true" aria-labelledby="aibCategoryTitle"><header class="aib-category-modal-head"><div><strong id="aibCategoryTitle">اختر القسم الرئيسي</strong><span>حدد القسم لعرض أقسامه الفرعية</span></div><button type="button" class="aib-category-modal-close" aria-label="إغلاق">×</button></header><input class="aib-category-modal-search" type="search" placeholder="ابحث عن قسم..." aria-label="ابحث عن قسم"><div class="aib-category-options" role="listbox" aria-label="الأقسام الرئيسية"></div></section>';
+  const titleId=id+'-picker-title';
+  overlay.innerHTML='<section class="aib-category-dialog" role="dialog" aria-modal="true" aria-labelledby="'+titleId+'"><header class="aib-category-modal-head"><div><strong id="'+titleId+'">'+config.title+'</strong><span>'+config.subtitle+'</span></div><button type="button" class="aib-category-modal-close" aria-label="إغلاق">×</button></header><input class="aib-category-modal-search" type="search" placeholder="'+config.placeholder+'" aria-label="'+config.placeholder+'"><div class="aib-category-options" role="listbox" aria-label="'+config.listLabel+'"></div></section>';
   document.body.appendChild(overlay);
   const list=overlay.querySelector('.aib-category-options'),search=overlay.querySelector('.aib-category-modal-search');
   const close=()=>{overlay.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus()};
@@ -4721,19 +4722,24 @@ html body main.wrap section.catalog-tools .search-options option{
     item.addEventListener('click',()=>{
      select.value=option.value;
      select.dispatchEvent(new Event('change',{bubbles:true}));
-     trigger.textContent=currentLabel();
-     render();close();
+     sync();render();close();
     });
     list.appendChild(item);
    });
   };
-  const open=()=>{render();search.value='';render();overlay.hidden=false;trigger.setAttribute('aria-expanded','true');search.focus()};
+  const sync=()=>{trigger.textContent=currentLabel();if(!overlay.hidden)render()};
+  const open=()=>{search.value='';render();overlay.hidden=false;trigger.setAttribute('aria-expanded','true');search.focus()};
   trigger.addEventListener('click',open);
   overlay.querySelector('.aib-category-modal-close').addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
   search.addEventListener('input',render);
-  select.addEventListener('change',()=>{trigger.textContent=currentLabel();if(!overlay.hidden)render()});
+  select.addEventListener('change',sync);
+  if(window.MutationObserver)new MutationObserver(sync).observe(select,{childList:true,subtree:true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close()});
+ };
+ const init=()=>{
+  setup('searchGroup',{title:'اختر القسم الرئيسي',subtitle:'حدد القسم لعرض أقسامه الفرعية',placeholder:'ابحث عن قسم رئيسي...',listLabel:'الأقسام الرئيسية',empty:'كل الأقسام الرئيسية'});
+  setup('searchSubcategory',{title:'اختر القسم الفرعي',subtitle:'اختر القسم الفرعي الذي تريد البحث ضمنه',placeholder:'ابحث عن قسم فرعي...',listLabel:'الأقسام الفرعية',empty:'جميع الأقسام الفرعية'});
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
