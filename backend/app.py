@@ -4751,7 +4751,7 @@ def _store_inventory_search(s: Session, message: str) -> list[dict]:
         "truck_engine_parts":"قطع محركات شاحنات","heavy_parts":"قطع غيار معدات ثقيلة",
         "heavy_engines":"محركات معدات ثقيلة","heavy_engine_parts":"قطع محركات معدات ثقيلة",
         "agri_parts":"قطع غيار جرارات معدات زراعية","agri_engines":"محركات جرارات",
-        "agri_engine_parts":"قطع محركات جرارات","generators":"مولدات كهربائية",
+        "agri_engine_parts":"قطع محركات جرارات","harvesters":"حصادات زراعية كاملة","harvester_parts":"قطع غيار الحصادات الزراعية","harvester_engines":"محركات وناقلات حركة الحصادات","harvester_headers":"رؤوس ووحدات الحصاد","generators":"مولدات كهربائية",
         "water_pumps":"مضخات مياه","hydraulic_compressors":"ضواغط هيدروليك",
         "road_equipment":"معدات طرق","special_parts":"قطع غيار متنوعة",
         "special_engines":"محركات متنوعة","parts":"قطع غيار","engines":"محركات"
