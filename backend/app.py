@@ -2448,14 +2448,34 @@ def update_invoice_payment(record_id:int,payment_id:int,p:PaymentUpdatePayload,r
     if round(paid-float(x.amount)+p.amount,2)>round(total,2): raise HTTPException(400,"مجموع الدفعات بعد التعديل يتجاوز إجمالي الفاتورة")
     changed=(round(float(x.amount),2)!=round(p.amount,2) or x.method!=p.method or x.cash_box!=p.cash_box or (p.paid_at and x.paid_at!=p.paid_at))
     if not changed: return {"ok":True,"unchanged":True}
-    reverse_payment_cash_move(s,r,x,u,"تعديل")
+    # Edit the existing cash movement in place. Do not create a reversal + replacement pair.
     movement="withdrawal" if r.section in {"purchase","carPurchase","deposit"} else "deposit"
-    if movement=="withdrawal": ensure_cash_balance(s,p.cash_box,r.currency,p.amount)
-    s.add(CashMove(box_name=p.cash_box,movement=movement,amount=p.amount,currency=r.currency,description=invoice_cash_description(r,f"تسجيل بديل للدفعة {x.id}"),created_by=u.id,record_id=r.id))
+    cash_move=s.scalar(select(CashMove).where(
+        CashMove.record_id==r.id,
+        CashMove.box_name==x.cash_box,
+        CashMove.movement==movement,
+        CashMove.currency==r.currency,
+        CashMove.amount==x.amount,
+        CashMove.voided.is_(False)
+    ).order_by(CashMove.id).with_for_update())
+    if not cash_move:
+        raise HTTPException(409,"تعذر العثور على حركة الصندوق الأصلية لهذه الدفعة؛ لم يتم إنشاء حركة بديلة حتى لا يتكرر القيد")
+    if movement=="withdrawal":
+        s.execute(select(func.pg_advisory_xact_lock(func.hashtext(x.cash_box),func.hashtext(r.currency))))
+        other_rows=s.scalars(select(CashMove).where(
+            CashMove.box_name==x.cash_box,CashMove.currency==r.currency,
+            CashMove.voided.is_(False),CashMove.id!=cash_move.id
+        )).all()
+        balance=sum((1 if m.movement in ("deposit","transfer_in") else -1)*float(m.amount) for m in other_rows)
+        if round(balance,2)<round(float(p.amount),2):
+            raise HTTPException(400,f"رصيد الصندوق غير كافٍ بعد تعديل الدفعة. المتاح: {balance:.2f} {r.currency}")
+    cash_move.box_name=p.cash_box
+    cash_move.amount=p.amount
+    cash_move.description=invoice_cash_description(r,"قبض" if movement=="deposit" else "صرف")
     old={"amount":float(x.amount),"method":x.method,"cash_box":x.cash_box,"paid_at":str(x.paid_at)}
     x.amount=p.amount; x.method=p.method; x.cash_box=p.cash_box
     if p.paid_at: x.paid_at=p.paid_at
-    audit(s,u,"invoice_payment_updated","invoice_payment",x.id,{"record_id":record_id,"old":old,"new":{"amount":p.amount,"method":p.method,"cash_box":p.cash_box,"paid_at":str(x.paid_at)},"cash_adjustment":"automatic_reversal_and_replacement"},request)
+    audit(s,u,"invoice_payment_updated","invoice_payment",x.id,{"record_id":record_id,"old":old,"new":{"amount":p.amount,"method":p.method,"cash_box":p.cash_box,"paid_at":str(x.paid_at)},"cash_adjustment":"original_cash_movement_updated_in_place"},request)
     s.commit()
     return {"ok":True,"id":x.id}
 
