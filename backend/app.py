@@ -3399,10 +3399,10 @@ def _store_address_text(value: Optional[dict]) -> str:
 def store_customer_token(customer:StoreCustomer):
     # Store sessions have a bounded lifetime and are held only in an HttpOnly cookie.
     now=datetime.now(timezone.utc)
-    return jwt.encode({"sub":str(customer.id),"typ":"store_customer","iat":now,"exp":now+timedelta(days=30)},settings.jwt_secret,algorithm="HS256")
+    return jwt.encode({"sub":str(customer.id),"typ":"store_customer","iat":now,"exp":now+timedelta(days=365)},settings.jwt_secret,algorithm="HS256")
 
 def set_store_session(response:Response, customer:StoreCustomer):
-    response.set_cookie(key="aib_store_session",value=store_customer_token(customer),max_age=30*24*60*60,httponly=True,secure=True,samesite="lax",path="/")
+    response.set_cookie(key="aib_store_session",value=store_customer_token(customer),max_age=365*24*60*60,httponly=True,secure=True,samesite="lax",path="/")
 
 def clear_store_session(response:Response):
     response.delete_cookie("aib_store_session",path="/",secure=True,httponly=True,samesite="lax")
