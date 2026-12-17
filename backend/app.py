@@ -1796,6 +1796,7 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
         .order_by(InventoryProduct.sku).limit(300)
     ).all()
     rows=[row[0] for row in rows_with_counts]
+    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG db_rows=%d query=%s category=%s group=%s",len(rows),bool(q),category or "-",group or "-")
     image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
     image_paths={row[0].id:(row[2] if isinstance(row[2],list) else []) for row in rows_with_counts}
     # Only show products referenced by at least one non-deleted invoice record.
@@ -4381,6 +4382,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
         elapsed_ms=(time.perf_counter()-started)*1000
         if response is not None:
             response.headers["X-AIB-Search-Cache"]="HIT"
+            response.headers["X-AIB-Product-Count"]=str(len(cached))
             response.headers["Server-Timing"]=f"total;dur={elapsed_ms:.2f}"
         logging.getLogger("aib.search").info(
             "public_products_search cache=hit category=%s query_length=%d results=%d total_ms=%.2f",
@@ -4576,6 +4578,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
     total_ms=(time.perf_counter()-started)*1000
     if response is not None:
         response.headers["X-AIB-Search-Cache"]="MISS"
+        response.headers["X-AIB-Product-Count"]=str(len(out))
+    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG output_rows=%d",len(out))
         response.headers["Server-Timing"]=(
             f"products_db;dur={query_ms:.2f}, "
             f"visibility;dur={visibility_ms:.2f}, "
