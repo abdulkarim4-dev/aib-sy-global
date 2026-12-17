@@ -4368,6 +4368,9 @@ def _public_search_like_pattern(value: str) -> str:
 
 @app.get("/public/products")
 def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Optional[str]=None, response:Response=None, s:Session=Depends(db)):
+    if response is not None:
+        response.headers['Cache-Control']='no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma']='no-cache'
     import time
     started=time.perf_counter()
     q = _normalize_public_search_query(q)
