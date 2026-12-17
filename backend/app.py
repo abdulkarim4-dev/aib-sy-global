@@ -60,13 +60,20 @@ def _image_data_to_bytes(image_data:str):
     if media_type not in {"image/jpeg","image/png","image/webp"}: raise ValueError("Unsupported image type")
     raw=base64.b64decode(encoded,validate=True)
     if not raw or len(raw)>4*1024*1024: raise ValueError("Image size is outside Storage limits")
-    return raw,media_type
+    # Create a web-optimized derivative; the original Base64 remains untouched in PostgreSQL.
+    with Image.open(io.BytesIO(raw)) as source:
+        image=ImageOps.exif_transpose(source).convert("RGB")
+        image.thumbnail((1400,1400),Image.Resampling.LANCZOS)
+        output=io.BytesIO()
+        image.save(output,format="WEBP",quality=78,method=5)
+        raw=output.getvalue()
+    if not raw or len(raw)>4*1024*1024: raise ValueError("Optimized image exceeds Storage limit")
+    return raw,"image/webp"
 
 def _upload_product_image_to_storage(product_id:int,image_index:int,image_data:str)->str:
     raw,media_type=_image_data_to_bytes(image_data); base,key=_supabase_storage_config()
-    ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[media_type]
-    path=f"products/{product_id}/{image_index}.{ext}"
-    req=UrlRequest(f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}/{path}",data=raw,headers={"apikey":key,"Authorization":f"Bearer {key}","Content-Type":media_type,"x-upsert":"true"},method="POST")
+    path=f"products/{product_id}/{image_index}.webp"
+    req=UrlRequest(f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}/{path}",data=raw,headers={"apikey":key,"Authorization":f"Bearer {key}","Content-Type":media_type,"x-upsert":"true","cache-control":"31536000"},method="POST")
     with urlopen(req,timeout=25) as response:
         if response.status not in (200,201): raise RuntimeError(f"Storage upload HTTP {response.status}")
     return path
@@ -250,6 +257,7 @@ class InventoryProduct(Base):
     active: Mapped[bool]=mapped_column(Boolean, default=True)
     is_store_visible: Mapped[bool]=mapped_column(Boolean, default=True, nullable=False)
     images: Mapped[list]=mapped_column(JSON, default=list, nullable=False)
+    image_storage_paths: Mapped[list]=mapped_column(JSON, default=list, nullable=False)
     shipping_included: Mapped[bool]=mapped_column(Boolean, default=False, nullable=False)
     video_url: Mapped[Optional[str]]=mapped_column(Text, nullable=True)
     owner_user_id: Mapped[Optional[int]]=mapped_column(ForeignKey("users.id"), nullable=True, index=True)
@@ -1783,12 +1791,13 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
         term=f"%{q.strip()}%"
         query=query.where(or_(InventoryProduct.sku.ilike(term),InventoryProduct.name.ilike(term),InventoryProduct.model.ilike(term)))
     rows_with_counts=s.execute(
-        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"))
+        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"),InventoryProduct.image_storage_paths)
         .options(defer(InventoryProduct.images))
         .order_by(InventoryProduct.sku).limit(300)
     ).all()
     rows=[row[0] for row in rows_with_counts]
     image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
+    image_paths={row[0].id:(row[2] if isinstance(row[2],list) else []) for row in rows_with_counts}
     # Only show products referenced by at least one non-deleted invoice record.
     # A product whose only invoice was deleted is hidden as well; no rows or
     # stock values are deleted or modified by this display filter.
@@ -4557,7 +4566,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
-        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
+        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[_storage_public_url(path) if path else f"/public/products/{p.id}/image/{i}" for i,path in enumerate((image_paths.get(p.id,[]) + [None]*image_counts.get(p.id,0))[:image_counts.get(p.id,0)])],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
     # Bound memory and retain only a short freshness window so stock/price edits appear quickly.
     if len(_public_products_cache["value"])>=_PUBLIC_PRODUCTS_CACHE_MAX:
         _public_products_cache["value"].clear();_public_products_cache["at"].clear()
