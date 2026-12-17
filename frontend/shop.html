@@ -4681,8 +4681,6 @@ html body main.wrap section.catalog-tools .search-options option{
 .aib-category-modal-head strong{font:800 17px Tahoma,Arial,sans-serif;color:#202a33}
 .aib-category-modal-head span{display:block;margin-top:5px;color:#71808d;font:12px Tahoma,Arial,sans-serif}
 .aib-category-modal-close{width:36px;height:36px;border:1px solid #dce3e9;border-radius:10px;background:#fff;color:#40505d;font-size:22px;cursor:pointer}
-.aib-category-modal-search{margin:14px 16px 8px;padding:12px 14px;border:1px solid #dce4eb;border-radius:11px;background:#f7f9fb;color:#202a33;font:13px Tahoma,Arial,sans-serif;outline:none}
-.aib-category-modal-search:focus{border-color:#368bc1;box-shadow:0 0 0 3px rgba(54,139,193,.12)}
 .aib-category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:8px 16px 18px;overflow:auto}
 .aib-category-option{display:flex;align-items:center;gap:10px;min-height:58px;padding:12px;border:1px solid #e1e7ec;border-radius:12px;background:#fff;color:#263440;text-align:right;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .aib-category-option:before{content:"";flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#aab8c3}
@@ -4710,9 +4708,9 @@ html body main.wrap section.catalog-tools .search-options option{
   const overlay=document.createElement('div');
   overlay.className='aib-category-modal';overlay.hidden=true;
   const titleId=id+'-picker-title';
-  overlay.innerHTML='<section class="aib-category-dialog" role="dialog" aria-modal="true" aria-labelledby="'+titleId+'"><header class="aib-category-modal-head"><div><strong id="'+titleId+'">'+config.title+'</strong><span>'+config.subtitle+'</span></div><button type="button" class="aib-category-modal-close" aria-label="إغلاق">×</button></header><input class="aib-category-modal-search" type="search" placeholder="'+config.placeholder+'" aria-label="'+config.placeholder+'"><div class="aib-category-options" role="listbox" aria-label="'+config.listLabel+'"></div></section>';
+  overlay.innerHTML='<section class="aib-category-dialog" role="dialog" aria-modal="true" aria-labelledby="'+titleId+'"><header class="aib-category-modal-head"><div><strong id="'+titleId+'">'+config.title+'</strong><span>'+config.subtitle+'</span></div><button type="button" class="aib-category-modal-close" aria-label="إغلاق">×</button></header><div class="aib-category-options" role="listbox" aria-label="'+config.listLabel+'"></div></section>';
   document.body.appendChild(overlay);
-  const list=overlay.querySelector('.aib-category-options'),search=overlay.querySelector('.aib-category-modal-search');
+  const list=overlay.querySelector('.aib-category-options');
   const close=()=>{overlay.hidden=true;trigger.setAttribute('aria-expanded','false');trigger.focus()};
   const render=()=>{
    list.replaceChildren();
@@ -4720,7 +4718,7 @@ html body main.wrap section.catalog-tools .search-options option{
     const item=document.createElement('button');item.type='button';item.className='aib-category-option';
     item.textContent=option.textContent;item.dataset.value=option.value;
     item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.value===select.value));
-    item.hidden=!!search.value.trim()&&!option.textContent.toLocaleLowerCase('ar').includes(search.value.trim().toLocaleLowerCase('ar'));
+    
     item.addEventListener('click',()=>{
      select.value=option.value;
      select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -4730,7 +4728,7 @@ html body main.wrap section.catalog-tools .search-options option{
    });
   };
   const sync=()=>{trigger.textContent=currentLabel();if(!overlay.hidden)render()};
-  const open=()=>{search.value='';render();overlay.hidden=false;trigger.setAttribute('aria-expanded','true');search.focus()};
+  const open=()=>{render();overlay.hidden=false;trigger.setAttribute('aria-expanded','true');overlay.querySelector('.aib-category-modal-close').focus()};
   trigger.addEventListener('click',open);
   overlay.querySelector('.aib-category-modal-close').addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
