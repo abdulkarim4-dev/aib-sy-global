@@ -4732,7 +4732,6 @@ html body main.wrap section.catalog-tools .search-options option{
   trigger.addEventListener('click',open);
   overlay.querySelector('.aib-category-modal-close').addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
-  search.addEventListener('input',render);
   select.addEventListener('change',sync);
   if(window.MutationObserver)new MutationObserver(sync).observe(select,{childList:true,subtree:true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close()});
