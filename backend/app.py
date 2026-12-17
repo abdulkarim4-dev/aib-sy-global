@@ -1796,7 +1796,7 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
         .order_by(InventoryProduct.sku).limit(300)
     ).all()
     rows=[row[0] for row in rows_with_counts]
-    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG db_rows=%d query=%s category=%s group=%s",len(rows),bool(q),category or "-",group or "-")
+    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG inventory_rows=%d query=%s",len(rows),bool(q))
     image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
     image_paths={row[0].id:(row[2] if isinstance(row[2],list) else []) for row in rows_with_counts}
     # Only show products referenced by at least one non-deleted invoice record.
@@ -4499,6 +4499,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
             ranked.append((score,matched,product))
         ranked.sort(key=lambda item:(item[0],item[1],item[2].sku),reverse=True)
         rows=[item[2] for item in ranked[:60]]
+    group_aliases={"car":"cars","truck":"trucks","harvesters":"harvester","motorcycles":"motorcycle","forklifts":"forklift","trailers":"trailer","generator":"special","generators":"special"}
+    group=group_aliases.get((group or "").strip().lower(),group)
     group_categories = {
         "cars": {"cars", "car_parts", "car_engines", "car_engine_parts"},
         "trucks": {"trucks", "truck_parts", "truck_engines", "truck_engine_parts"},
@@ -4564,7 +4566,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
             elif cat != category:
                 # Exact shop subcategories do not duplicate their products into parent categories.
                 continue
-        if group and cat not in group_categories.get(group, set()):
+        # Ignore unknown/legacy group aliases instead of filtering the entire public catalogue to zero.
+        if group and group in group_categories and cat not in group_categories[group]:
             continue
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
