@@ -4407,32 +4407,9 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
         for row in rows_with_counts
     }
     query_ms=(time.perf_counter()-query_started)*1000
-    # Match the inventory page's visibility rule exactly: employee-owned products
-    # belong to that employee's inventory; legacy/owner products are visible only
-    # when referenced by a non-deleted invoice. This prevents stale/orphaned
-    # catalog rows from appearing in the public storefront.
-    invoiced_skus={
-        str(value).strip().upper()
-        for value in s.execute(text("""
-            SELECT DISTINCT UPPER(BTRIM(item->>'sku'))
-            FROM records AS r
-            CROSS JOIN LATERAL jsonb_array_elements(
-                CASE
-                    WHEN jsonb_typeof(CAST(r.data AS JSONB)->'items')='array'
-                    THEN CAST(r.data AS JSONB)->'items'
-                    ELSE '[]'::jsonb
-                END
-            ) AS item
-            WHERE r.deleted IS FALSE
-              AND NULLIF(BTRIM(item->>'sku'),'') IS NOT NULL
-        """)).scalars().all()
-    }
-    rows=[
-        p for p in rows
-        if p.owner_user_id is not None
-        or _owner_product_has_stock(p)
-        or str(p.sku or "").strip().upper() in invoiced_skus
-    ]
+    # The active + store-visible flags are the publication controls.
+    # Do not hide owner products merely because they have not yet appeared on an invoice:
+    # a published listing must remain visible before its first sale.
     visibility_ms=(time.perf_counter()-query_started)*1000-query_ms
 
     # Understand colloquial requests and common names customers use instead of catalogue labels.
