@@ -4579,12 +4579,12 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
     if response is not None:
         response.headers["X-AIB-Search-Cache"]="MISS"
         response.headers["X-AIB-Product-Count"]=str(len(out))
-    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG output_rows=%d",len(out))
         response.headers["Server-Timing"]=(
             f"products_db;dur={query_ms:.2f}, "
             f"visibility;dur={visibility_ms:.2f}, "
             f"catalog;dur={catalog_ms:.2f}, total;dur={total_ms:.2f}"
         )
+    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG output_rows=%d",len(out))
     logging.getLogger("aib.search").info(
         "public_products_search cache=miss category=%s query_length=%d results=%d "
         "products_db_ms=%.2f visibility_ms=%.2f catalog_ms=%.2f total_ms=%.2f",
