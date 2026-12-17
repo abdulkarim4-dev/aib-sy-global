@@ -44,6 +44,39 @@ class Settings(BaseSettings):
     google_redirect_uri: str = "https://aib-sy-global.onrender.com/store/auth/google/callback"
     class Config: env_file = ".env"
 settings = Settings()
+
+# Supabase Storage integration. Base64 database images remain untouched as fallback.
+SUPABASE_IMAGE_BUCKET = "aib-product-images"
+def _supabase_storage_config():
+    base=(os.getenv("SUPABASE_URL") or "").rstrip("/")
+    key=os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    if not base or not key: raise RuntimeError("Supabase Storage credentials are not configured")
+    return base,key
+
+def _image_data_to_bytes(image_data:str):
+    if not isinstance(image_data,str) or "," not in image_data: raise ValueError("Invalid image data")
+    header,encoded=image_data.split(",",1)
+    media_type=header.removeprefix("data:").removesuffix(";base64").lower()
+    if media_type not in {"image/jpeg","image/png","image/webp"}: raise ValueError("Unsupported image type")
+    raw=base64.b64decode(encoded,validate=True)
+    if not raw or len(raw)>4*1024*1024: raise ValueError("Image size is outside Storage limits")
+    return raw,media_type
+
+def _upload_product_image_to_storage(product_id:int,image_index:int,image_data:str)->str:
+    raw,media_type=_image_data_to_bytes(image_data); base,key=_supabase_storage_config()
+    ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[media_type]
+    path=f"products/{product_id}/{image_index}.{ext}"
+    req=UrlRequest(f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}/{path}",data=raw,headers={"apikey":key,"Authorization":f"Bearer {key}","Content-Type":media_type,"x-upsert":"true"},method="POST")
+    with urlopen(req,timeout=25) as response:
+        if response.status not in (200,201): raise RuntimeError(f"Storage upload HTTP {response.status}")
+    return path
+
+def _storage_public_url(path:str)->str:
+    base,_=_supabase_storage_config()
+    from urllib.parse import quote
+    safe_path="/".join(quote(part,safe="") for part in str(path).split("/") if part)
+    return f"{base}/storage/v1/object/public/{SUPABASE_IMAGE_BUCKET}/{safe_path}"
+
 engine = create_engine(settings.database_url, pool_pre_ping=True, pool_size=3, max_overflow=1, pool_timeout=20, pool_recycle=1800)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 class Base(DeclarativeBase): pass
@@ -1976,7 +2009,11 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
     if u.role!="owner":
         sql+=" AND owner_user_id=:owner_user_id"
         params["owner_user_id"]=u.id
-    image_data=s.execute(text(sql),params).scalar_one_or_none()
+    image_row=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE"),params).first()
+    storage_path=(image_row[1] if image_row else None); image_data=(image_row[0] if image_row else None)
+    if storage_path and not thumbnail:
+        try: return RedirectResponse(_storage_public_url(storage_path),status_code=307)
+        except Exception as exc: logging.warning("Storage redirect failed for product %s: %s",product_id,exc)
     if image_data is None:
         raise HTTPException(404,"الصورة غير موجودة")
     if not isinstance(image_data,str) or not image_data.strip():
@@ -2033,11 +2070,11 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
 def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db)):
     if image_index<0:
         raise HTTPException(404,"الصورة غير موجودة")
-    image_data=s.execute(text("""
-        SELECT images ->> :image_index
-        FROM inventory_products
-        WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE
-    """),{"product_id":product_id,"image_index":image_index}).scalar_one_or_none()
+    image_row=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE"),{"product_id":product_id,"image_index":image_index}).first()
+    storage_path=(image_row[1] if image_row else None); image_data=(image_row[0] if image_row else None)
+    if storage_path:
+        try: return RedirectResponse(_storage_public_url(storage_path),status_code=307)
+        except Exception as exc: logging.warning("Public Storage redirect failed for product %s: %s",product_id,exc)
     if image_data is None:
         raise HTTPException(404,"الصورة غير موجودة")
     if not isinstance(image_data,str) or "," not in image_data:
@@ -2051,6 +2088,30 @@ def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db
     except (binascii.Error,ValueError):
         raise HTTPException(404,"بيانات الصورة غير صالحة")
     return Response(content=raw,media_type=media_type,headers={"Cache-Control":"public, max-age=60"})
+
+
+
+@app.post("/inventory/storage/migrate-images")
+def migrate_inventory_images_to_storage(limit:int=5,s:Session=Depends(db),u:User=Depends(current_user)):
+    if u.role!="owner": raise HTTPException(403,"هذه العملية متاحة للمالك فقط")
+    if limit<1 or limit>10: raise HTTPException(400,"الدفعة يجب أن تكون بين 1 و10 منتجات")
+    try: _supabase_storage_config()
+    except Exception: raise HTTPException(503,"إعدادات Supabase Storage غير مكتملة")
+    rows=s.execute(text("""SELECT id,images,COALESCE(image_storage_paths,'[]'::jsonb) AS paths FROM inventory_products WHERE active IS TRUE AND jsonb_array_length(COALESCE(images,'[]'::jsonb))>0 AND jsonb_array_length(COALESCE(image_storage_paths,'[]'::jsonb))<jsonb_array_length(COALESCE(images,'[]'::jsonb)) ORDER BY id LIMIT :limit"""),{"limit":limit}).mappings().all()
+    uploaded=0; failed=0; processed=0
+    for row in rows:
+        product_id=int(row["id"]); images=row["images"] or []; paths=row["paths"] or []
+        if not isinstance(paths,list): paths=[]
+        paths=paths[:len(images)]+[None]*max(0,len(images)-len(paths)); changed=False
+        for index,image_data in enumerate(images):
+            if paths[index]: continue
+            try: paths[index]=_upload_product_image_to_storage(product_id,index,image_data); uploaded+=1; changed=True
+            except Exception as exc: failed+=1; logging.warning("Storage migration failed for product %s image %s: %s",product_id,index,exc)
+        if changed: s.execute(text("UPDATE inventory_products SET image_storage_paths=CAST(:paths AS jsonb) WHERE id=:product_id"),{"paths":json.dumps(paths),"product_id":product_id})
+        processed+=1
+    s.commit()
+    remaining=int(s.execute(text("SELECT count(*) FROM inventory_products WHERE active IS TRUE AND jsonb_array_length(COALESCE(images,'[]'::jsonb))>jsonb_array_length(COALESCE(image_storage_paths,'[]'::jsonb))")).scalar_one() or 0)
+    return {"ok":True,"products_processed":processed,"images_uploaded":uploaded,"images_failed":failed,"products_remaining":remaining,"batch_limit":limit}
 
 class InventoryShippingPayload(BaseModel):
     included: bool = False
@@ -2136,6 +2197,12 @@ def update_inventory_product_images(product_id:int, p:InventoryImagesPayload, re
         normalized_images.append(image_data)
     if total_bytes>80*1024*1024: raise HTTPException(413,"الحجم الإجمالي للصور يتجاوز 80 ميغابايت (20 صورة × 4 ميغابايت)")
     product.images=normalized_images
+    storage_paths=[]
+    for image_index,image_data in enumerate(normalized_images):
+        try: storage_paths.append(_upload_product_image_to_storage(product.id,image_index,image_data))
+        except Exception as exc:
+            logging.warning("Storage upload failed for product %s image %s; Base64 fallback retained: %s",product.id,image_index,exc); storage_paths.append(None)
+    s.execute(text("UPDATE inventory_products SET image_storage_paths=CAST(:paths AS jsonb) WHERE id=:product_id"),{"paths":json.dumps(storage_paths),"product_id":product.id})
     audit(s,u,"inventory_images_updated","inventory_product",product.id,{"sku":product.sku,"image_count":len(normalized_images)},request)
     s.commit()
     _public_products_cache["value"].clear()
@@ -2183,6 +2250,14 @@ def append_inventory_product_images(product_id:int,p:InventoryImagesAppendPayloa
         WHERE id=:product_id
         RETURNING jsonb_array_length(images)
     """),{"product_id":product_id,"new_images":json.dumps(additions,ensure_ascii=False)}).scalar_one())
+    current_paths=s.execute(text("SELECT COALESCE(image_storage_paths,'[]'::jsonb) FROM inventory_products WHERE id=:product_id"),{"product_id":product_id}).scalar_one()
+    if not isinstance(current_paths,list): current_paths=[]
+    current_paths=current_paths[:current_count]+[None]*max(0,current_count-len(current_paths))
+    for offset,image_data in enumerate(additions):
+        try: current_paths.append(_upload_product_image_to_storage(product_id,current_count+offset,image_data))
+        except Exception as exc:
+            logging.warning("Storage append upload failed for product %s image %s; Base64 fallback retained: %s",product_id,current_count+offset,exc); current_paths.append(None)
+    s.execute(text("UPDATE inventory_products SET image_storage_paths=CAST(:paths AS jsonb) WHERE id=:product_id"),{"paths":json.dumps(current_paths),"product_id":product_id})
     audit(s,u,"inventory_images_appended","inventory_product",product_id,{"sku":locked.sku,"added":len(additions),"image_count":new_count},request)
     s.commit()
     _public_products_cache["value"].clear()
