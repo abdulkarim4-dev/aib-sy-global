@@ -4367,11 +4367,11 @@ def _public_search_like_pattern(value: str) -> str:
 
 
 @app.get("/public/products")
-def public_products(q:Optional[str]=None, category:Optional[str]=None, response:Response=None, s:Session=Depends(db)):
+def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Optional[str]=None, response:Response=None, s:Session=Depends(db)):
     import time
     started=time.perf_counter()
     q = _normalize_public_search_query(q)
-    cache_key=((q or "").strip().casefold(),(category or "").strip().casefold())
+    cache_key=((q or "").strip().casefold(),(category or "").strip().casefold(),(group or "").strip().casefold())
     now=time.monotonic()
     cached=_public_products_cache["value"].get(cache_key)
     if cached is not None and now-_public_products_cache["at"].get(cache_key,0)<_PUBLIC_PRODUCTS_CACHE_TTL:
@@ -4517,6 +4517,18 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
             ranked.append((score,matched,product))
         ranked.sort(key=lambda item:(item[0],item[1],item[2].sku),reverse=True)
         rows=[item[2] for item in ranked[:60]]
+    group_categories = {
+        "cars": {"cars", "car_parts", "car_engines", "car_engine_parts"},
+        "trucks": {"trucks", "truck_parts", "truck_engines", "truck_engine_parts"},
+        "heavy": {"heavy", "heavy_parts", "heavy_engines", "heavy_engine_parts"},
+        "agri": {"agri", "agri_parts", "agri_engines", "agri_engine_parts"},
+        "harvester": {"harvesters", "harvester_parts", "harvester_engines", "harvester_headers"},
+        "motorcycle": {"motorcycles", "motorcycle_parts", "motorcycle_engines", "motorcycle_engine_parts"},
+        "forklift": {"forklifts", "forklift_parts", "forklift_engines", "forklift_engine_parts"},
+        "trailer": {"trailers", "car_trailers", "caravans", "cargo_trailers", "flatbed_trailers", "equipment_trailers", "tanker_trailers", "dump_trailers", "livestock_trailers", "other_trailers"},
+        "special": {"generators", "hydraulic_compressors", "water_pumps", "road_equipment", "special_parts", "special_engines"},
+        "other": {"parts", "engines"},
+    }
     out=[]
     for p in rows:
         name=(p.name+" "+(p.model or "")).lower()
@@ -4570,6 +4582,8 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
             elif cat != category:
                 # Exact shop subcategories do not duplicate their products into parent categories.
                 continue
+        if group and cat not in group_categories.get(group, set()):
+            continue
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
