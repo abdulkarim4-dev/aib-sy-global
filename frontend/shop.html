@@ -4947,3 +4947,59 @@ html body .aib-gemini-voice-status{
  .products-section .compact-product h3{min-height:2.5em!important;max-height:2.5em!important;font-size:11px!important}
 }
 </style>
+
+
+<style id="aib-white-category-picker-final">
+/* AIB: unify primary and secondary category controls in the approved white style */
+html body .aib-main-category-trigger{
+  min-height:58px!important;
+  padding:14px 18px!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  color:#1c3445!important;
+  font:700 15px Tahoma,Arial,sans-serif!important;
+  box-shadow:0 5px 16px rgba(18,39,55,.12)!important;
+  outline:0!important;
+}
+html body .aib-main-category-trigger:after{
+  color:#f07824!important;
+  font-size:25px!important;
+}
+html body .aib-main-category-trigger:focus,
+html body .aib-main-category-trigger:focus-visible{
+  border:0!important;
+  outline:2px solid rgba(240,120,36,.35)!important;
+  outline-offset:2px!important;
+  box-shadow:0 5px 16px rgba(18,39,55,.12)!important;
+}
+html body .aib-category-option{
+  min-height:58px!important;
+  padding:14px 16px!important;
+  border:0!important;
+  border-bottom:1px solid #edf0f3!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  color:#1c3445!important;
+  box-shadow:0 2px 8px rgba(18,39,55,.07)!important;
+  font:700 14px Tahoma,Arial,sans-serif!important;
+}
+html body .aib-category-option:before{
+  background:#f07824!important;
+}
+html body .aib-category-option:hover,
+html body .aib-category-option[aria-selected="true"]{
+  border:0!important;
+  background:#fff7f0!important;
+  color:#1c3445!important;
+  box-shadow:inset -3px 0 0 #f07824,0 2px 8px rgba(18,39,55,.07)!important;
+}
+html body .aib-category-option[aria-selected="true"]:before{
+  background:#f07824!important;
+  box-shadow:0 0 0 4px rgba(240,120,36,.14)!important;
+}
+@media(max-width:520px){
+  html body .aib-main-category-trigger{min-height:54px!important;padding:12px 15px!important;font-size:14px!important}
+  html body .aib-category-option{min-height:54px!important;font-size:13px!important}
+}
+</style>
