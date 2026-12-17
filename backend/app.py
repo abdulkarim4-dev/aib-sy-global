@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     google_redirect_uri: str = "https://aib-sy-global.onrender.com/store/auth/google/callback"
     class Config: env_file = ".env"
 settings = Settings()
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+engine = create_engine(settings.database_url, pool_pre_ping=True, pool_size=3, max_overflow=1, pool_timeout=20, pool_recycle=1800)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 class Base(DeclarativeBase): pass
 
@@ -4474,7 +4474,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
-        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}?v={int(now*1000)}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
+        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
     # Bound memory and retain only a short freshness window so stock/price edits appear quickly.
     if len(_public_products_cache["value"])>=_PUBLIC_PRODUCTS_CACHE_MAX:
         _public_products_cache["value"].clear();_public_products_cache["at"].clear()
