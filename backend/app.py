@@ -4393,12 +4393,19 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         InventoryProduct.is_store_visible.is_(True)
     )
     rows_with_counts=s.execute(
-        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"))
+        query.add_columns(
+            func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"),
+            InventoryProduct.image_storage_paths.label("image_paths"),
+        )
         .options(defer(InventoryProduct.images))
         .order_by(InventoryProduct.sku).limit(1500)
     ).all()
     rows=[row[0] for row in rows_with_counts]
     image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
+    image_paths={
+        row[0].id:(row[2] if isinstance(row[2],list) else [])
+        for row in rows_with_counts
+    }
     query_ms=(time.perf_counter()-query_started)*1000
     # Match the inventory page's visibility rule exactly: employee-owned products
     # belong to that employee's inventory; legacy/owner products are visible only
