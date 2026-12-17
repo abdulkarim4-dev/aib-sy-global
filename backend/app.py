@@ -1796,7 +1796,6 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
         .order_by(InventoryProduct.sku).limit(300)
     ).all()
     rows=[row[0] for row in rows_with_counts]
-    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG inventory_rows=%d query=%s",len(rows),bool(q))
     image_counts={row[0].id:int(row[1] or 0) for row in rows_with_counts}
     image_paths={row[0].id:(row[2] if isinstance(row[2],list) else []) for row in rows_with_counts}
     # Only show products referenced by at least one non-deleted invoice record.
@@ -4368,21 +4367,17 @@ def _public_search_like_pattern(value: str) -> str:
 
 
 @app.get("/public/products")
-def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Optional[str]=None, response:Response=None, s:Session=Depends(db)):
-    if response is not None:
-        response.headers['Cache-Control']='no-store, no-cache, must-revalidate, max-age=0'
-        response.headers['Pragma']='no-cache'
+def public_products(q:Optional[str]=None, category:Optional[str]=None, response:Response=None, s:Session=Depends(db)):
     import time
     started=time.perf_counter()
     q = _normalize_public_search_query(q)
-    cache_key=((q or "").strip().casefold(),(category or "").strip().casefold(),(group or "").strip().casefold())
+    cache_key=((q or "").strip().casefold(),(category or "").strip().casefold())
     now=time.monotonic()
     cached=_public_products_cache["value"].get(cache_key)
     if cached is not None and now-_public_products_cache["at"].get(cache_key,0)<_PUBLIC_PRODUCTS_CACHE_TTL:
         elapsed_ms=(time.perf_counter()-started)*1000
         if response is not None:
             response.headers["X-AIB-Search-Cache"]="HIT"
-            response.headers["X-AIB-Product-Count"]=str(len(cached))
             response.headers["Server-Timing"]=f"total;dur={elapsed_ms:.2f}"
         logging.getLogger("aib.search").info(
             "public_products_search cache=hit category=%s query_length=%d results=%d total_ms=%.2f",
@@ -4412,9 +4407,32 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
         for row in rows_with_counts
     }
     query_ms=(time.perf_counter()-query_started)*1000
-    # The active + store-visible flags are the publication controls.
-    # Do not hide owner products merely because they have not yet appeared on an invoice:
-    # a published listing must remain visible before its first sale.
+    # Match the inventory page's visibility rule exactly: employee-owned products
+    # belong to that employee's inventory; legacy/owner products are visible only
+    # when referenced by a non-deleted invoice. This prevents stale/orphaned
+    # catalog rows from appearing in the public storefront.
+    invoiced_skus={
+        str(value).strip().upper()
+        for value in s.execute(text("""
+            SELECT DISTINCT UPPER(BTRIM(item->>'sku'))
+            FROM records AS r
+            CROSS JOIN LATERAL jsonb_array_elements(
+                CASE
+                    WHEN jsonb_typeof(CAST(r.data AS JSONB)->'items')='array'
+                    THEN CAST(r.data AS JSONB)->'items'
+                    ELSE '[]'::jsonb
+                END
+            ) AS item
+            WHERE r.deleted IS FALSE
+              AND NULLIF(BTRIM(item->>'sku'),'') IS NOT NULL
+        """)).scalars().all()
+    }
+    rows=[
+        p for p in rows
+        if p.owner_user_id is not None
+        or _owner_product_has_stock(p)
+        or str(p.sku or "").strip().upper() in invoiced_skus
+    ]
     visibility_ms=(time.perf_counter()-query_started)*1000-query_ms
 
     # Understand colloquial requests and common names customers use instead of catalogue labels.
@@ -4499,20 +4517,6 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
             ranked.append((score,matched,product))
         ranked.sort(key=lambda item:(item[0],item[1],item[2].sku),reverse=True)
         rows=[item[2] for item in ranked[:60]]
-    group_aliases={"car":"cars","truck":"trucks","harvesters":"harvester","motorcycles":"motorcycle","forklifts":"forklift","trailers":"trailer","generator":"special","generators":"special"}
-    group=group_aliases.get((group or "").strip().lower(),group)
-    group_categories = {
-        "cars": {"cars", "car_parts", "car_engines", "car_engine_parts"},
-        "trucks": {"trucks", "truck_parts", "truck_engines", "truck_engine_parts"},
-        "heavy": {"heavy", "heavy_parts", "heavy_engines", "heavy_engine_parts"},
-        "agri": {"agri", "agri_parts", "agri_engines", "agri_engine_parts"},
-        "harvester": {"harvesters", "harvester_parts", "harvester_engines", "harvester_headers"},
-        "motorcycle": {"motorcycles", "motorcycle_parts", "motorcycle_engines", "motorcycle_engine_parts"},
-        "forklift": {"forklifts", "forklift_parts", "forklift_engines", "forklift_engine_parts"},
-        "trailer": {"trailers", "car_trailers", "caravans", "cargo_trailers", "flatbed_trailers", "equipment_trailers", "tanker_trailers", "dump_trailers", "livestock_trailers", "other_trailers"},
-        "special": {"generators", "hydraulic_compressors", "water_pumps", "road_equipment", "special_parts", "special_engines"},
-        "other": {"parts", "engines"},
-    }
     out=[]
     for p in rows:
         name=(p.name+" "+(p.model or "")).lower()
@@ -4566,9 +4570,6 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
             elif cat != category:
                 # Exact shop subcategories do not duplicate their products into parent categories.
                 continue
-        # Ignore unknown/legacy group aliases instead of filtering the entire public catalogue to zero.
-        if group and group in group_categories and cat not in group_categories[group]:
-            continue
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
@@ -4581,13 +4582,11 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, group:Opt
     total_ms=(time.perf_counter()-started)*1000
     if response is not None:
         response.headers["X-AIB-Search-Cache"]="MISS"
-        response.headers["X-AIB-Product-Count"]=str(len(out))
         response.headers["Server-Timing"]=(
             f"products_db;dur={query_ms:.2f}, "
             f"visibility;dur={visibility_ms:.2f}, "
             f"catalog;dur={catalog_ms:.2f}, total;dur={total_ms:.2f}"
         )
-    logging.getLogger("uvicorn.error").warning("AIB_CATALOG_DIAG output_rows=%d",len(out))
     logging.getLogger("aib.search").info(
         "public_products_search cache=miss category=%s query_length=%d results=%d "
         "products_db_ms=%.2f visibility_ms=%.2f catalog_ms=%.2f total_ms=%.2f",
