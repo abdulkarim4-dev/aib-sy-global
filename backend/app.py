@@ -2009,8 +2009,10 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
     if u.role!="owner":
         sql+=" AND owner_user_id=:owner_user_id"
         params["owner_user_id"]=u.id
-    image_row=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE"),params).first()
-    storage_path=(image_row[1] if image_row else None); image_data=(image_row[0] if image_row else None)
+    image_result=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE"),params)
+    image_row=image_result.first() if hasattr(image_result,"first") else None
+    image_data=(image_row[0] if image_row else (image_result.scalar_one_or_none() if image_result is None or not hasattr(image_result,"first") else None))
+    storage_path=(image_row[1] if image_row else None)
     if storage_path and not thumbnail:
         try: return RedirectResponse(_storage_public_url(storage_path),status_code=307)
         except Exception as exc: logging.warning("Storage redirect failed for product %s: %s",product_id,exc)
@@ -2070,8 +2072,10 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
 def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db)):
     if image_index<0:
         raise HTTPException(404,"الصورة غير موجودة")
-    image_row=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE"),{"product_id":product_id,"image_index":image_index}).first()
-    storage_path=(image_row[1] if image_row else None); image_data=(image_row[0] if image_row else None)
+    image_result=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE"),{"product_id":product_id,"image_index":image_index})
+    image_row=image_result.first() if hasattr(image_result,"first") else None
+    image_data=(image_row[0] if image_row else (image_result.scalar_one_or_none() if image_result is None or not hasattr(image_result,"first") else None))
+    storage_path=(image_row[1] if image_row else None)
     if storage_path:
         try: return RedirectResponse(_storage_public_url(storage_path),status_code=307)
         except Exception as exc: logging.warning("Public Storage redirect failed for product %s: %s",product_id,exc)
