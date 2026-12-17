@@ -2097,7 +2097,7 @@ def migrate_inventory_images_to_storage(limit:int=5,s:Session=Depends(db),u:User
     if limit<1 or limit>10: raise HTTPException(400,"الدفعة يجب أن تكون بين 1 و10 منتجات")
     try: _supabase_storage_config()
     except Exception: raise HTTPException(503,"إعدادات Supabase Storage غير مكتملة")
-    rows=s.execute(text("""SELECT id,images,COALESCE(image_storage_paths,'[]'::jsonb) AS paths FROM inventory_products WHERE active IS TRUE AND jsonb_array_length(COALESCE(images,'[]'::jsonb))>0 AND jsonb_array_length(COALESCE(image_storage_paths,'[]'::jsonb))<jsonb_array_length(COALESCE(images,'[]'::jsonb)) ORDER BY id LIMIT :limit"""),{"limit":limit}).mappings().all()
+    rows=s.execute(text("""SELECT id,images,COALESCE(image_storage_paths,'[]'::jsonb) AS paths FROM inventory_products WHERE active IS TRUE AND jsonb_array_length(COALESCE(images,'[]'::jsonb))>0 AND EXISTS (SELECT 1 FROM generate_series(0,jsonb_array_length(COALESCE(images,'[]'::jsonb))-1) AS n(i) WHERE COALESCE(image_storage_paths ->> n.i,'')='') ORDER BY id LIMIT :limit"""),{"limit":limit}).mappings().all()
     uploaded=0; failed=0; processed=0
     for row in rows:
         product_id=int(row["id"]); images=row["images"] or []; paths=row["paths"] or []
@@ -2110,7 +2110,7 @@ def migrate_inventory_images_to_storage(limit:int=5,s:Session=Depends(db),u:User
         if changed: s.execute(text("UPDATE inventory_products SET image_storage_paths=CAST(:paths AS jsonb) WHERE id=:product_id"),{"paths":json.dumps(paths),"product_id":product_id})
         processed+=1
     s.commit()
-    remaining=int(s.execute(text("SELECT count(*) FROM inventory_products WHERE active IS TRUE AND jsonb_array_length(COALESCE(images,'[]'::jsonb))>jsonb_array_length(COALESCE(image_storage_paths,'[]'::jsonb))")).scalar_one() or 0)
+    remaining=int(s.execute(text("SELECT count(*) FROM inventory_products WHERE active IS TRUE AND EXISTS (SELECT 1 FROM generate_series(0,jsonb_array_length(COALESCE(images,'[]'::jsonb))-1) AS n(i) WHERE COALESCE(image_storage_paths ->> n.i,'')='')")).scalar_one() or 0)
     return {"ok":True,"products_processed":processed,"images_uploaded":uploaded,"images_failed":failed,"products_remaining":remaining,"batch_limit":limit}
 
 class InventoryShippingPayload(BaseModel):
@@ -2274,6 +2274,10 @@ def delete_inventory_product_image(product_id:int,image_index:int,request:Reques
         raise HTTPException(404,"الصورة غير موجودة")
     images.pop(image_index)
     product.images=images
+    storage_paths=s.execute(text("SELECT COALESCE(image_storage_paths,'[]'::jsonb) FROM inventory_products WHERE id=:product_id"),{"product_id":product_id}).scalar_one()
+    if isinstance(storage_paths,list):
+        if image_index<len(storage_paths): storage_paths.pop(image_index)
+        s.execute(text("UPDATE inventory_products SET image_storage_paths=CAST(:paths AS jsonb) WHERE id=:product_id"),{"paths":json.dumps(storage_paths),"product_id":product_id})
     audit(s,u,"inventory_image_deleted","inventory_product",product.id,{"sku":product.sku,"deleted_index":image_index,"image_count":len(images)},request)
     s.commit()
     _public_products_cache["value"].clear()
