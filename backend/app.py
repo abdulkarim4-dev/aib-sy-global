@@ -4660,18 +4660,18 @@ def shop_page(request: Request, s: Session = Depends(db)):
             title = (product.name or "منتج AIB").strip()
             description = (product.description or product.model or "شاهد تفاصيل المنتج في متجر AIB").strip()
             image_url = ""
-            paths = product.image_storage_paths if isinstance(product.image_storage_paths, list) else []
-            if paths:
-                try:
-                    image_url = _storage_public_url(paths[0])
-                except Exception:
-                    image_url = ""
+            images = product.images if isinstance(product.images, list) else []
+            # Use AIB's public image endpoint so social crawlers can load both
+            # Supabase-backed images and legacy inline images through one URL.
+            if images:
+                image_url = str(request.base_url).rstrip("/") + f"/public/products/{product.id}/image/0"
             if not image_url:
-                images = product.images if isinstance(product.images, list) else []
-                for candidate in images:
-                    if isinstance(candidate, str) and candidate.startswith(("https://", "http://")):
-                        image_url = candidate
-                        break
+                paths = product.image_storage_paths if isinstance(product.image_storage_paths, list) else []
+                if paths and paths[0]:
+                    try:
+                        image_url = _storage_public_url(paths[0])
+                    except Exception:
+                        image_url = ""
             if image_url:
                 from html import escape as html_escape
                 canonical = str(request.base_url).rstrip("/") + "/shop?product_id=" + str(product.id)
