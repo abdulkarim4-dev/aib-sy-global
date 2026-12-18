@@ -5073,3 +5073,100 @@ html body .search-options.aib-category-fields > label.aib-category-field-label s
  }
 }
 </style>
+
+
+<!-- AIB product sharing: isolated enhancement; does not alter cart, inventory, or checkout logic. -->
+<style id="aib-product-share-styles">
+.aib-product-share{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0 0}
+.aib-share-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:8px 13px;border:1px solid #d7e1e8;border-radius:9px;background:#f4f7fa;color:#243746;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer}
+.aib-share-toggle:hover{background:#e9f1f7;border-color:#8aaec6}
+.aib-share-menu{display:flex;flex-wrap:wrap;gap:7px;width:100%;padding-top:5px}
+.aib-share-menu[hidden]{display:none}
+.aib-share-menu a,.aib-share-menu button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border:1px solid #d9e1e7;border-radius:8px;background:#fff;color:#253746;text-decoration:none;font:600 12px Tahoma,Arial,sans-serif;cursor:pointer}
+.aib-share-menu a:hover,.aib-share-menu button:hover{background:#eef4f8}
+.aib-share-menu .aib-share-fb{color:#1877f2}.aib-share-menu .aib-share-wa{color:#168b50}
+#productModal .aib-product-share{margin-top:12px}
+#productModal .aib-share-toggle{background:#f4f7fa;color:#243746}
+@media(max-width:600px){.aib-share-menu a,.aib-share-menu button{flex:1 1 calc(50% - 7px)}}
+</style>
+<script id="aib-product-share-script">
+(function(){
+ 'use strict';
+ if(window.__aibProductShareInstalled)return;
+ window.__aibProductShareInstalled=true;
+ function productUrl(product){
+  const key=product&&(product.id??product.product_id??product.sku);
+  const url=new URL('/shop',window.location.origin);
+  if(key!==undefined&&key!==null&&String(key).trim())url.searchParams.set('product_id',String(key));
+  else url.searchParams.set('product_name',String(product&&product.name||''));
+  return url.href;
+ }
+ function makeShare(product){
+  const url=productUrl(product),name=String(product&&product.name||'منتج من متجر AIB');
+  const text=name+' | متجر AIB';
+  const wrap=document.createElement('div');wrap.className='aib-product-share';
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='aib-share-toggle';toggle.textContent='↗ مشاركة المنتج';toggle.setAttribute('aria-expanded','false');
+  const menu=document.createElement('div');menu.className='aib-share-menu';menu.hidden=true;
+  const fb=document.createElement('a');fb.className='aib-share-fb';fb.textContent='Facebook';fb.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(text);fb.target='_blank';fb.rel='noopener noreferrer';
+  const wa=document.createElement('a');wa.className='aib-share-wa';wa.textContent='WhatsApp';wa.href='https://wa.me/?text='+encodeURIComponent(text+'\n'+url);wa.target='_blank';wa.rel='noopener noreferrer';
+  const ig=document.createElement('button');ig.type='button';ig.textContent='Instagram';ig.addEventListener('click',()=>shareNative(text,url));
+  const more=document.createElement('button');more.type='button';more.textContent='منصات أخرى';more.addEventListener('click',()=>shareNative(text,url));
+  const copy=document.createElement('button');copy.type='button';copy.textContent='نسخ الرابط';copy.addEventListener('click',async()=>{
+   try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);else{const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}copy.textContent='تم نسخ الرابط ✓';}
+   catch(e){window.prompt('انسخ رابط المنتج:',url);}
+  });
+  menu.append(fb,wa,ig,more,copy);toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));});
+  wrap.addEventListener('click',e=>e.stopPropagation());wrap.append(toggle,menu);return wrap;
+ }
+ async function shareNative(text,url){
+  try{if(navigator.share){await navigator.share({title:text,text:text,url:url});return;}
+   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text+'\n'+url);window.alert('تم نسخ اسم المنتج ورابطه. يمكنك لصقه في Instagram أو أي منصة أخرى.');}
+   else window.prompt('انسخ النص والرابط للمشاركة:',text+'\n'+url);
+  }catch(e){if(e&&e.name!=='AbortError')window.prompt('انسخ رابط المنتج للمشاركة:',url);}
+ }
+ function attachCards(){
+  const grid=document.getElementById('grid');if(!grid)return;
+  grid.querySelectorAll('.compact-product').forEach(card=>{
+   if(card.querySelector('.aib-product-share'))return;
+   const match=card.getAttribute('onclick')||'',indexMatch=match.match(/openProduct\((\d+)\)/);
+   const index=indexMatch?Number(indexMatch[1]):-1;
+   const product=window.currentProducts&&window.currentProducts[index];
+   if(!product)return;
+   card.appendChild(makeShare(product));
+  });
+ }
+ function attachDetail(){
+  const info=document.querySelector('#productModal .detail-information');if(!info||info.querySelector('.aib-product-share'))return;
+  const link=info.querySelector('#detailWhatsapp');if(!link)return;
+  const button=makeShare({name:document.getElementById('detailName')?.textContent||'منتج AIB'});
+  // Use the currently opened product, preserving its exact identifier.
+  const original=button.querySelector('.aib-share-toggle');
+  original.addEventListener('click',()=>{});
+  info.insertBefore(button,link.nextSibling);
+ }
+ function syncDetail(){
+  const info=document.querySelector('#productModal .detail-information');if(!info)return;
+  const existing=info.querySelector('.aib-product-share');if(existing)existing.remove();
+  const modal=document.getElementById('productModal');
+  const idx=Number(modal&&modal.dataset.index);
+  const product=window.currentProducts&&window.currentProducts[idx];
+  if(!product)return;
+  const link=info.querySelector('#detailWhatsapp');
+  info.insertBefore(makeShare(product),link?link.nextSibling:null);
+ }
+ function openSharedProduct(){
+  const params=new URLSearchParams(location.search),key=params.get('product_id')||params.get('product_name');
+  if(!key||window.__aibSharedProductOpened)return;
+  const products=window.currentProducts||[];
+  const index=products.findIndex(p=>String(p.id??p.product_id??p.sku??p.name)===key);
+  if(index>=0&&typeof window.openProduct==='function'){window.__aibSharedProductOpened=true;window.openProduct(index);}
+ }
+ const grid=document.getElementById('grid');
+ if(grid&&window.MutationObserver)new MutationObserver(()=>{attachCards();openSharedProduct();}).observe(grid,{childList:true,subtree:true});
+ const modal=document.getElementById('productModal');
+ if(modal&&window.MutationObserver)new MutationObserver(()=>{if(modal.classList.contains('open'))syncDetail();}).observe(modal,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('click',e=>{if(e.target.closest('.detail-thumb'))setTimeout(syncDetail,0);});
+ document.addEventListener('DOMContentLoaded',()=>{attachCards();openSharedProduct();});
+ setTimeout(()=>{attachCards();openSharedProduct();},0);
+})();
+</script>
