@@ -8,7 +8,7 @@ from urllib.request import Request as UrlRequest, urlopen
 from urllib.error import HTTPError, URLError
 import jwt
 from fastapi import FastAPI, Depends, HTTPException, Request, status, Form, File, UploadFile
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import RedirectResponse, Response, HTMLResponse
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
@@ -4649,9 +4649,49 @@ def home():
     )
 
 @app.get("/shop", include_in_schema=False)
-def shop_page():
-    return FileResponse(
-        FRONTEND_DIR / "shop.html",
+def shop_page(request: Request, s: Session = Depends(db)):
+    # Server-render Open Graph metadata for social crawlers. Browser users still
+    # receive the exact existing storefront HTML and JavaScript application.
+    page = (FRONTEND_DIR / "shop.html").read_text(encoding="utf-8")
+    product_id = request.query_params.get("product_id", "").strip()
+    if product_id.isdigit():
+        product = s.get(InventoryProduct, int(product_id))
+        if product and product.active and product.is_store_visible:
+            title = (product.name or "منتج AIB").strip()
+            description = (product.description or product.model or "شاهد تفاصيل المنتج في متجر AIB").strip()
+            image_url = ""
+            paths = product.image_storage_paths if isinstance(product.image_storage_paths, list) else []
+            if paths:
+                try:
+                    image_url = _storage_public_url(paths[0])
+                except Exception:
+                    image_url = ""
+            if not image_url:
+                images = product.images if isinstance(product.images, list) else []
+                for candidate in images:
+                    if isinstance(candidate, str) and candidate.startswith(("https://", "http://")):
+                        image_url = candidate
+                        break
+            if image_url:
+                from html import escape as html_escape
+                canonical = str(request.base_url).rstrip("/") + "/shop?product_id=" + str(product.id)
+                tags = (
+                    '<meta property="og:type" content="product">'
+                    '<meta property="og:site_name" content="AIB Store">'
+                    '<meta property="og:title" content="' + html_escape(title, quote=True) + '">'
+                    '<meta property="og:description" content="' + html_escape(description[:300], quote=True) + '">'
+                    '<meta property="og:url" content="' + html_escape(canonical, quote=True) + '">'
+                    '<meta property="og:image" content="' + html_escape(image_url, quote=True) + '">'
+                    '<meta property="og:image:secure_url" content="' + html_escape(image_url, quote=True) + '">'
+                    '<meta property="og:image:alt" content="' + html_escape(title, quote=True) + '">'
+                    '<meta name="twitter:card" content="summary_large_image">'
+                    '<meta name="twitter:title" content="' + html_escape(title, quote=True) + '">'
+                    '<meta name="twitter:description" content="' + html_escape(description[:300], quote=True) + '">'
+                    '<meta name="twitter:image" content="' + html_escape(image_url, quote=True) + '">'
+                )
+                page = page.replace("</head>", tags + "</head>", 1)
+    return HTMLResponse(
+        content=page,
         headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
