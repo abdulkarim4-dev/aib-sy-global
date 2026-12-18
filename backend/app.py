@@ -4083,6 +4083,28 @@ def list_customer_online_orders(s:Session=Depends(db),customer:StoreCustomer=Dep
     rows=s.scalars(select(OnlinePurchaseOrder).where(OnlinePurchaseOrder.customer_id==customer.id).order_by(OnlinePurchaseOrder.created_at.desc(),OnlinePurchaseOrder.id.desc()).limit(100)).all()
     return [{"id":o.id,"items":o.items,"total":float(o.total),"currency":o.currency,"status":o.status,"review_note":o.review_note,"record_id":o.record_id,"created_at":o.created_at,"invoice_no":(s.get(Record,o.record_id).invoice_no if o.record_id and s.get(Record,o.record_id) else None)} for o in rows]
 
+@app.post("/store/orders/{order_id}/cancel")
+def cancel_customer_online_order(order_id:int,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
+    order=s.scalar(select(OnlinePurchaseOrder).where(
+        OnlinePurchaseOrder.id==order_id,
+        OnlinePurchaseOrder.customer_id==customer.id
+    ).with_for_update())
+    if not order:
+        raise HTTPException(404,"الطلب غير موجود ضمن حسابك")
+    if order.status!="pending" or order.record_id is not None:
+        raise HTTPException(409,"لا يمكن إلغاء الطلب بعد تأكيده من المالك أو بدء معالجته")
+    order.status="cancelled"
+    order.review_note="تم إلغاء الطلب من قبل المشتري قبل تأكيد المالك"
+    s.commit()
+    customer_data=dict(order.customer_data or {})
+    email=customer_data.get("email")
+    if email:
+        body=f"تم إلغاء طلب الشراء رقم #{order.id} بناءً على طلبك قبل تأكيده من المالك."
+        html_body=aib_email_html(f"تم إلغاء الطلب #{order.id}",body,[("رقم الطلب",f"#{order.id}"),("الحالة","ملغى بطلب المشتري")],accent="#b94a48")
+        send_notification_email(email,f"إلغاء طلب الشراء #{order.id} - مجموعة AIB",body,html_body)
+    return {"ok":True,"status":"cancelled"}
+
+
 @app.get("/online-purchase-orders/count")
 def count_online_purchase_orders(s:Session=Depends(db),u:User=Depends(manager)):
     pending=int(s.scalar(select(func.count(OnlinePurchaseOrder.id)).where(OnlinePurchaseOrder.status=="pending")) or 0)
