@@ -5099,6 +5099,7 @@ html body .search-options.aib-category-fields > label.aib-category-field-label s
   const url=new URL('/shop',window.location.origin);
   if(key!==undefined&&key!==null&&String(key).trim())url.searchParams.set('product_id',String(key));
   else url.searchParams.set('product_name',String(product&&product.name||''));
+  url.searchParams.set('aib_preview','2');
   return url.href;
  }
  function makeShare(product){
