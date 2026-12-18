@@ -5130,7 +5130,7 @@ html body .search-options.aib-category-fields > label.aib-category-field-label s
    if(card.querySelector('.aib-product-share'))return;
    const match=card.getAttribute('onclick')||'',indexMatch=match.match(/openProduct\((\d+)\)/);
    const index=indexMatch?Number(indexMatch[1]):-1;
-   const product=window.currentProducts&&window.currentProducts[index];
+   const product=currentProducts&&currentProducts[index];
    if(!product)return;
    card.appendChild(makeShare(product));
   });
@@ -5149,7 +5149,7 @@ html body .search-options.aib-category-fields > label.aib-category-field-label s
   const existing=info.querySelector('.aib-product-share');if(existing)existing.remove();
   const modal=document.getElementById('productModal');
   const idx=Number(modal&&modal.dataset.index);
-  const product=window.currentProducts&&window.currentProducts[idx];
+  const product=currentProducts&&currentProducts[idx];
   if(!product)return;
   const link=info.querySelector('#detailWhatsapp');
   info.insertBefore(makeShare(product),link?link.nextSibling:null);
@@ -5157,9 +5157,9 @@ html body .search-options.aib-category-fields > label.aib-category-field-label s
  function openSharedProduct(){
   const params=new URLSearchParams(location.search),key=params.get('product_id')||params.get('product_name');
   if(!key||window.__aibSharedProductOpened)return;
-  const products=window.currentProducts||[];
+  const products=currentProducts||[];
   const index=products.findIndex(p=>String(p.id??p.product_id??p.sku??p.name)===key);
-  if(index>=0&&typeof window.openProduct==='function'){window.__aibSharedProductOpened=true;window.openProduct(index);}
+  if(index>=0&&typeof openProduct==='function'){window.__aibSharedProductOpened=true;openProduct(index);}
  }
  const grid=document.getElementById('grid');
  if(grid&&window.MutationObserver)new MutationObserver(()=>{attachCards();openSharedProduct();}).observe(grid,{childList:true,subtree:true});
