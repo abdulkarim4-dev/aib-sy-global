@@ -199,6 +199,21 @@ class OnlinePurchaseOrder(Base):
     created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),default=lambda:datetime.now(timezone.utc))
     reviewed_at: Mapped[Optional[datetime]]=mapped_column(DateTime(timezone=True),nullable=True)
 
+class StoreOrderReview(Base):
+    __tablename__="store_order_reviews"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    order_id: Mapped[int]=mapped_column(ForeignKey("online_purchase_orders.id",ondelete="CASCADE"),unique=True,index=True)
+    customer_id: Mapped[int]=mapped_column(ForeignKey("store_customers.id"),index=True)
+    rating: Mapped[int]=mapped_column(Integer,nullable=False)
+    comment: Mapped[str]=mapped_column(String(1200),default="",nullable=False)
+    image_data: Mapped[Optional[str]]=mapped_column(Text,nullable=True)
+    created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),default=lambda:datetime.now(timezone.utc))
+
+class StoreOrderReviewPayload(BaseModel):
+    rating: int = Field(ge=1,le=5)
+    comment: str = Field(default="",max_length=1200)
+    image_data: Optional[str] = Field(default=None,max_length=5000000)
+
 class StorePasswordReset(Base):
     __tablename__="store_password_resets"
     id: Mapped[int]=mapped_column(primary_key=True)
@@ -4077,6 +4092,47 @@ def create_online_order(p:OnlineOrderPayload,s:Session=Depends(db),customer:Stor
         send_notification_email(admin_email,f"طلب شراء إلكتروني جديد #{order.id} – AIB",admin_body,admin_html)
     return {"ok":True,"order_id":order.id,"customer":data,"items":lines,"total":float(order.total),"currency":order.currency,"status":order.status}
 
+
+@app.post("/store/orders/{order_id}/review")
+def create_store_order_review(order_id:int,p:StoreOrderReviewPayload,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
+    order=s.scalar(select(OnlinePurchaseOrder).where(OnlinePurchaseOrder.id==order_id,OnlinePurchaseOrder.customer_id==customer.id).with_for_update())
+    if not order: raise HTTPException(404,"الطلب غير موجود ضمن حسابك")
+    if order.status!="delivered": raise HTTPException(409,"يمكن تقييم الطلب بعد تأكيد استلامه فقط")
+    if s.scalar(select(StoreOrderReview.id).where(StoreOrderReview.order_id==order_id)): raise HTTPException(409,"سبق أن قيّمت هذا الطلب")
+    image_data=None
+    if p.image_data:
+        try:
+            header,encoded=p.image_data.split(",",1)
+            if header not in ("data:image/jpeg;base64","data:image/png;base64","data:image/webp;base64"): raise ValueError()
+            raw=base64.b64decode(encoded,validate=True)
+            if not raw or len(raw)>3*1024*1024: raise ValueError()
+            with Image.open(io.BytesIO(raw)) as source:
+                image=ImageOps.exif_transpose(source).convert("RGB")
+                image.thumbnail((1200,1200),Image.Resampling.LANCZOS)
+                output=io.BytesIO();image.save(output,format="WEBP",quality=76,method=5)
+                optimized=output.getvalue()
+            if not optimized or len(optimized)>1500*1024: raise ValueError()
+            image_data="data:image/webp;base64,"+base64.b64encode(optimized).decode("ascii")
+        except Exception:
+            raise HTTPException(400,"تعذّر قراءة الصورة. استخدم JPG أو PNG أو WEBP بحجم مناسب.")
+    review=StoreOrderReview(order_id=order.id,customer_id=customer.id,rating=p.rating,comment=p.comment.strip(),image_data=image_data)
+    s.add(review)
+    try: s.commit()
+    except Exception:
+        s.rollback()
+        raise HTTPException(409,"تعذّر حفظ التقييم. ربما تم تقييم هذا الطلب مسبقاً.")
+    return {"ok":True,"message":"شكراً لك، تم نشر تقييمك"}
+
+@app.get("/store/reviews")
+def list_public_store_reviews(s:Session=Depends(db)):
+    rows=s.scalars(select(StoreOrderReview).join(OnlinePurchaseOrder,OnlinePurchaseOrder.id==StoreOrderReview.order_id).where(OnlinePurchaseOrder.status=="delivered").order_by(StoreOrderReview.created_at.desc(),StoreOrderReview.id.desc()).limit(60)).all()
+    result=[]
+    for review in rows:
+        order=s.get(OnlinePurchaseOrder,review.order_id)
+        customer=s.get(StoreCustomer,review.customer_id)
+        name=(customer.full_name or "عميل AIB").strip().split(" ")[0] if customer else "عميل AIB"
+        result.append({"id":review.id,"order_id":review.order_id,"customer_name":name,"rating":review.rating,"comment":review.comment,"image_data":review.image_data,"items":[str(x.get("description") or x.get("name") or "") for x in (order.items or [])[:8]],"created_at":review.created_at})
+    return result
 
 @app.get("/store/orders")
 def list_customer_online_orders(s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
