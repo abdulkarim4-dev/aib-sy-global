@@ -4226,7 +4226,13 @@ def get_customer_order_documents(order_id:int,s:Session=Depends(db),customer:Sto
         "record_id":record.id if record else None,
         "invoice_no":record.invoice_no if record else None,
         "record_created_at":record.created_at if record else None,
-        "record_data":record.data if record else {}
+        "record_data":record.data if record else {},
+        "record_section":record.section if record else None,
+        "record_currency":record.currency if record else None,
+        "record_paid_total":float(record.paid_total or 0) if record else 0,
+        "record_remaining":float(record.remaining or 0) if record else 0,
+        "record_payment_status":record.payment_status if record else None,
+        "record_payments":[{"amount":float(p.amount or 0),"method":p.method,"cash_box":p.cash_box,"paid_at":p.paid_at} for p in (record.payments or [])] if record else []
     }
 
 @app.post("/store/orders/{order_id}/cancel")
