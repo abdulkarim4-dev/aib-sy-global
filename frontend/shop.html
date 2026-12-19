@@ -2325,6 +2325,37 @@ html body .customer-orders-modal:not(.customer-orders-page-view) .customer-order
 .aib-google-link button{background:#eef3f6!important;color:#536571!important;border-color:#d5dfe5!important}
 .aib-photo-remove{color:#b34e49!important}
 </style>
+<style id="aib-address-editor-white-theme">
+/* White theme for the shipping-address editor; keep its form and behavior unchanged. */
+html body .store-address-modal{
+ background:rgba(238,243,247,.88)!important;
+ backdrop-filter:blur(8px)!important;
+}
+html body .store-address-panel{
+ background:#fff!important;
+ color:#1e2b35!important;
+ border:1px solid #e1e7ec!important;
+ box-shadow:0 24px 70px rgba(24,42,58,.18)!important;
+}
+html body .store-address-panel .eyebrow{color:#e87936!important}
+html body .store-address-panel h2{color:#1d2b36!important}
+html body .store-address-panel p{color:#5d6b77!important}
+html body .store-address-fields label{color:#344553!important}
+html body .store-address-fields input,
+html body .store-address-fields select{
+ background:#fff!important;color:#1d2b36!important;
+ border:1px solid #d5dee5!important;
+}
+html body .store-address-fields input::placeholder{color:#8996a1!important}
+html body .store-address-summary{
+ background:#f6f8fa!important;color:#344553!important;
+ border:1px solid #e0e6eb!important;
+}
+html body .store-address-summary:empty:before{color:#7b8994!important}
+html body .store-address-panel .store-address-actions button{
+ box-shadow:none!important;
+}
+</style>
 </head><body><header class="wrap top"><button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false">
  <span></span><span></span><span></span>
 </button><div class="brand"><a class="brand-logo-link" href="/shop" aria-label="العودة إلى الصفحة الرئيسية للمتجر"><img src="/aib-logo.png?v=20261113-aib2" alt="AIB" width="145" height="58" decoding="async" fetchpriority="high"></a><div><b>AIB GROUP</b><small>المتجر الإلكتروني الرسمي</small></div></div><button class="store-account-button" id="storeAccountButton" type="button" onclick="openStoreAuth()" aria-label="حساب العميل">جارٍ التحقق من الحساب…</button><button class="cart-open" type="button" onclick="openCart()" aria-label="فتح سلة التسوق">🛒 <span>سلة التسوق</span><b id="cartCount">0</b></button></header>
