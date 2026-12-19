@@ -875,12 +875,13 @@ function openOnlineOrderProof(id){
   if(comma<0)throw new Error('صيغة ملف الإثبات غير صالحة');
   const metadata=proof.data.slice(5,comma);
   if(!metadata.split(';').includes('base64'))throw new Error('صيغة ترميز ملف الإثبات غير مدعومة');
-  const mime=metadata.split(';')[0]||proof.type||'application/octet-stream';
-  const payload=proof.data.slice(comma+1).replaceAll(' ','').replaceAll('\n','').replaceAll('\r','');
+  let mime=(metadata.split(';')[0]||proof.type||'application/octet-stream').toLowerCase();
+  const payload=proof.data.slice(comma+1).replace(/\\s/g,'');
   if(!payload)throw new Error('ملف الإثبات فارغ');
   const binary=atob(payload);
   const bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  if(bytes.length>=5&&bytes[0]===37&&bytes[1]===80&&bytes[2]===68&&bytes[3]===70&&bytes[4]===45)mime='application/pdf';
   objectUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
   const modal=document.createElement('div');modal.id='onlineProofModal';modal.dataset.objectUrl=objectUrl;
   modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,17,25,.88);display:flex;align-items:center;justify-content:center;padding:14px';
@@ -889,7 +890,7 @@ function openOnlineOrderProof(id){
   const title=document.createElement('span');title.textContent='إثبات الدفع · الطلب #'+id;bar.appendChild(title);
   const close=document.createElement('button');close.type='button';close.textContent='إغلاق';close.style.cssText='border:1px solid #ffffff66;border-radius:8px;background:#ffffff18;color:#fff;padding:7px 14px;font-weight:700';close.onclick=closeOnlineOrderProof;bar.appendChild(close);panel.appendChild(bar);
   if(mime.startsWith('image/')){const img=document.createElement('img');img.src=objectUrl;img.alt='إثبات الدفع';img.style.cssText='width:100%;height:100%;min-height:0;object-fit:contain;background:#e9edf1';panel.appendChild(img)}
-  else if(mime==='application/pdf'){const frame=document.createElement('iframe');frame.src=objectUrl;frame.title='إثبات الدفع PDF';frame.style.cssText='width:100%;height:100%;min-height:0;border:0;background:#fff';panel.appendChild(frame)}
+  else if(mime==='application/pdf'||mime==='application/x-pdf'){const area=document.createElement('div');area.style.cssText='display:flex;flex:1;min-height:0;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;text-align:center;background:#f5f7f9;color:#202a33';const note=document.createElement('p');note.textContent='إثبات الدفع بصيغة PDF. افتح الملف في عارض PDF الخاص بالمتصفح.';const link=document.createElement('a');link.href=objectUrl;link.target='_blank';link.rel='noopener';link.textContent='فتح ملف PDF';link.style.cssText='display:inline-block;padding:13px 24px;border-radius:10px;background:#176b9c;color:#fff;text-decoration:none;font-weight:800';area.append(note,link);panel.appendChild(area)}
   else{URL.revokeObjectURL(objectUrl);objectUrl='';modal.remove();aibAlert('نوع ملف إثبات الدفع غير مدعوم للعرض');return}
   modal.appendChild(panel);modal.addEventListener('click',e=>{if(e.target===modal)closeOnlineOrderProof()});
   document.addEventListener('keydown',function escProof(e){if(e.key==='Escape'){closeOnlineOrderProof();document.removeEventListener('keydown',escProof)}});
