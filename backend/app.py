@@ -4075,7 +4075,18 @@ def create_online_order(p:OnlineOrderPayload,s:Session=Depends(db),customer:Stor
     customer.shipping_address=_store_address_text(customer.shipping_address_data);customer.phone_country_code=p.phone_country_code;customer.phone_number=p.phone_number.strip()
     data={"first_name":customer.first_name,"last_name":customer.last_name,"full_name":customer.full_name,"email":customer.email,"shipping_address":customer.shipping_address,"shipping_address_data":_store_address_data(customer.shipping_address_data),"phone_country_code":customer.phone_country_code,"phone_number":customer.phone_number,"full_phone":customer.phone_country_code+customer.phone_number,"recipient_name":customer.full_name,"recipient_phone_country_code":customer.phone_country_code,"recipient_phone":customer.phone_number,"recipient_full_phone":customer.phone_country_code+customer.phone_number,"payment_method":p.payment_method,"include_contract_identity":bool(contract_identity),"contract_identity":contract_identity}
     order=OnlinePurchaseOrder(customer_id=customer.id,customer_data=data,items=lines,total=round(total,2),currency=currency or "USD",payment_proof=p.payment_proof,proof_type=p.proof_type,status="pending")
-    s.add(order);s.commit();s.refresh(order)
+    s.add(order);s.flush()
+    if has_full_vehicle:
+        signature_time=order.created_at or datetime.now(timezone.utc)
+        signed_customer_data=dict(order.customer_data or {})
+        signed_customer_data["buyer_electronic_signature"]={
+            "status":"signed","method":"store_purchase_submission","order_id":order.id,
+            "customer_id":customer.id,"signer_name":customer.full_name,"signer_email":customer.email,
+            "signed_at":signature_time.isoformat(),
+            "statement":"أقرّ بإتمام شراء المركبة الموضحة في هذا الطلب، وأوافق على إثبات عملية الشراء كتوقيع إلكتروني مني في عقد البيع."
+        }
+        order.customer_data=signed_customer_data
+    s.commit();s.refresh(order)
     if any(previous_profile[k]!=(customer.full_name if k=="full_name" else customer.shipping_address if k=="shipping_address" else customer.phone_country_code if k=="phone_country_code" else customer.phone_number) for k in previous_profile):
         notify_account_change(customer.email,"تم تحديث بيانات الاسم أو عنوان الشحن أو رقم الهاتف أثناء إرسال طلب شراء")
     item_lines="\n".join(f"- {x['description']} ({x['sku']}) × {x['quantity']} = {x['price']*x['quantity']:.2f} {order.currency}" for x in lines)
@@ -4320,6 +4331,10 @@ def review_online_purchase_order(order_id:int,p:OnlineOrderReviewPayload,s:Sessi
             allocated_line["seller_profile_snapshot"]=inventory_vehicle_seller_snapshot(s,allocated_line,u)
         allocated_items.append(allocated_line)
     data={"customer":order.customer_data["full_name"],"customer_phone":order.customer_data["full_phone"],"customer_address":order.customer_data["shipping_address"],"online_store_order_id":order.id,"amount":float(order.total),"items":allocated_items,"notes":"طلب إلكتروني – تم التحقق من إثبات الدفع واعتماده"}
+    if any(str(line.get("store_category") or "") in VEHICLE_CONTRACT_CATEGORIES for line in allocated_items if isinstance(line,dict)):
+        electronic_signature=(order.customer_data or {}).get("buyer_electronic_signature")
+        if isinstance(electronic_signature,dict) and electronic_signature.get("status")=="signed":
+            data["buyer_electronic_signature"]=dict(electronic_signature)
     identity=(order.customer_data or {}).get("contract_identity") or {}
     if identity:
         data.update({"include_buyer_identity":True,"buyer_first_name":identity.get("first_name",""),"buyer_last_name":identity.get("last_name",""),"buyer_father_name":identity.get("father_name",""),"buyer_mother_name":identity.get("mother_name",""),"buyer_national_no":identity.get("national_no",""),"buyer_birth_place_date":identity.get("birth_place_date",""),"buyer_id_type":identity.get("id_type",""),"buyer_id_no":identity.get("id_no",""),"buyer_id_issuer":identity.get("id_issuer",""),"buyer_registry":identity.get("registry",""),"buyer_residence":identity.get("residence",""),"buyer_address":identity.get("address","")})
