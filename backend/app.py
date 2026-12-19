@@ -4123,6 +4123,22 @@ def create_store_order_review(order_id:int,p:StoreOrderReviewPayload,s:Session=D
         raise HTTPException(409,"تعذّر حفظ التقييم. ربما تم تقييم هذا الطلب مسبقاً.")
     return {"ok":True,"message":"شكراً لك، تم نشر تقييمك"}
 
+@app.get("/store/reviews/{review_id}/image")
+def get_public_store_review_image(review_id:int,s:Session=Depends(db)):
+    review=s.get(StoreOrderReview,review_id)
+    if not review or not review.image_data:
+        raise HTTPException(404,"صورة التقييم غير موجودة")
+    order=s.get(OnlinePurchaseOrder,review.order_id)
+    if not order or order.status!="delivered":
+        raise HTTPException(404,"صورة التقييم غير متاحة")
+    try:
+        header,encoded=review.image_data.split(",",1)
+        media_type=header.removeprefix("data:").removesuffix(";base64")
+        raw=base64.b64decode(encoded,validate=True)
+        return Response(content=raw,media_type=media_type,headers={"Cache-Control":"public, max-age=86400"})
+    except Exception:
+        raise HTTPException(500,"تعذّر تحميل صورة التقييم")
+
 @app.get("/store/reviews")
 def list_public_store_reviews(s:Session=Depends(db)):
     rows=s.scalars(select(StoreOrderReview).join(OnlinePurchaseOrder,OnlinePurchaseOrder.id==StoreOrderReview.order_id).where(OnlinePurchaseOrder.status=="delivered").order_by(StoreOrderReview.created_at.desc(),StoreOrderReview.id.desc()).limit(60)).all()
@@ -4131,7 +4147,7 @@ def list_public_store_reviews(s:Session=Depends(db)):
         order=s.get(OnlinePurchaseOrder,review.order_id)
         customer=s.get(StoreCustomer,review.customer_id)
         name=(customer.full_name or "عميل AIB").strip().split(" ")[0] if customer else "عميل AIB"
-        result.append({"id":review.id,"order_id":review.order_id,"customer_name":name,"rating":review.rating,"comment":review.comment,"image_data":review.image_data,"items":[str(x.get("description") or x.get("name") or "") for x in (order.items or [])[:8]],"created_at":review.created_at})
+        result.append({"id":review.id,"order_id":review.order_id,"customer_name":name,"rating":review.rating,"comment":review.comment,"has_image":bool(review.image_data),"items":[str(x.get("description") or x.get("name") or "") for x in (order.items or [])[:8]],"created_at":review.created_at})
     return result
 
 @app.get("/store/orders")
