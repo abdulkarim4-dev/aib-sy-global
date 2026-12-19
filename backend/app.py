@@ -2418,6 +2418,24 @@ def list_records(section:Optional[str]=None, s:Session=Depends(db), u:User=Depen
                     item.setdefault("chassis",details.get("chassis") or "")
                 restored.append(item)
             record_data["items"]=restored
+        # Attach the actual inventory owner to every invoice line. This is
+        # required because the owner may create an invoice for stock belonging
+        # to an employee; created_by alone does not identify the seller.
+        if isinstance(record_data.get("items"),list):
+            item_skus={str(item.get("sku") or "").strip().upper() for item in record_data["items"] if isinstance(item,dict) and item.get("sku")}
+            if item_skus:
+                products_by_sku={str(product.sku or "").strip().upper():product for product in s.scalars(select(InventoryProduct).where(InventoryProduct.sku.in_(item_skus))).all()}
+                owner_enriched=[]
+                for raw_item in record_data["items"]:
+                    item=dict(raw_item) if isinstance(raw_item,dict) else raw_item
+                    if isinstance(item,dict):
+                        product=products_by_sku.get(str(item.get("sku") or "").strip().upper())
+                        if product:
+                            item["owner_user_id"]=product.owner_user_id
+                            if product.owner_user_id is not None:
+                                item["user_owned_quantity"]=float(item.get("quantity") or 0)
+                    owner_enriched.append(item)
+                record_data["items"]=owner_enriched
         if r.section in {"directSale","carSale"} and isinstance(record_data.get("items"),list):
             enriched_items=[]
             for raw_item in record_data["items"]:
