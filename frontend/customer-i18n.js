@@ -648,6 +648,10 @@ Object.assign(dict.ru,{
 "عنوان الشحن المحفوظ":"Сохранённый адрес доставки","رقم الجوال":"Номер мобильного телефона"
 });
 
+/* Complete bilingual phrases used by dynamically composed store controls. */
+Object.assign(dict.ar,{"Send your request":"إرسال طلبك","Search for a product":"البحث عن منتج","Search product":"البحث عن منتج","Passenger cars":"السيارات السياحية"});
+Object.assign(dict.en,{"إرسال طلبك":"Send your request","ال Search عن منتج":"Search for a product","البحث عن منتج":"Search for a product","السيارات السياحية":"Passenger cars"});
+
 const langs=Object.keys(dict);
 function detect(){const prefs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]).map(x=>(x||"").toLowerCase());for(const p of prefs){const base=p.split("-")[0];if(base==="ar")return "ar";if(langs.includes(base))return base;}return "en";}
 const languageKey="aib_customer_language";
@@ -667,7 +671,7 @@ document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
 document.documentElement.setAttribute("data-aib-customer-language",lang);
 try{document.documentElement.style.setProperty("--aib-language",lang)}catch(e){}
 const keys=Object.keys(map).sort((a,b)=>b.length-a.length);
-function translateString(s){if(!s||typeof s!=="string")return s;const trimmed=s.trim();if(map[trimmed])return s.replace(trimmed,map[trimmed]);let out=s;for(const k of keys){if(out.includes(k))out=out.split(k).join(map[k]);}return out;}
+function translateString(s){if(!s||typeof s!=="string")return s;const trimmed=s.trim();if(Object.prototype.hasOwnProperty.call(map,trimmed))return s.replace(trimmed,map[trimmed]);/* Never translate fragments inside a sentence: that creates mixed labels such as “Send طلبك”. Translate complete phrases only. */return s;}
 function apply(root){if(!root)return;
 const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
 while((n=walker.nextNode())){if(n.nodeValue&&n.nodeValue.trim())n.nodeValue=translateString(n.nodeValue);}
