@@ -4229,10 +4229,10 @@ def get_customer_order_documents(order_id:int,s:Session=Depends(db),customer:Sto
         "record_data":record.data if record else {},
         "record_section":record.section if record else None,
         "record_currency":record.currency if record else None,
-        "record_paid_total":float(record.paid_total or 0) if record else 0,
-        "record_remaining":float(record.remaining or 0) if record else 0,
-        "record_payment_status":record.payment_status if record else None,
-        "record_payments":[{"amount":float(p.amount or 0),"method":p.method,"cash_box":p.cash_box,"paid_at":p.paid_at} for p in (record.payments or [])] if record else []
+        "record_paid_total":round(sum(float(p.amount or 0) for p in s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==record.id)).all()),2) if record else 0,
+        "record_remaining":max(0.0,round(float((record.data or {}).get("amount") or (record.data or {}).get("price") or order.total)-sum(float(p.amount or 0) for p in s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==record.id)).all()),2)) if record else 0,
+        "record_payment_status":("paid" if sum(float(p.amount or 0) for p in s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==record.id)).all())>=float((record.data or {}).get("amount") or (record.data or {}).get("price") or order.total) else "partial" if sum(float(p.amount or 0) for p in s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==record.id)).all())>0 else "unpaid") if record else None,
+        "record_payments":[{"amount":float(p.amount or 0),"method":p.method,"cash_box":p.cash_box,"paid_at":p.paid_at} for p in s.scalars(select(InvoicePayment).where(InvoicePayment.record_id==record.id).order_by(InvoicePayment.paid_at.asc())).all()] if record else []
     }
 
 @app.post("/store/orders/{order_id}/cancel")
