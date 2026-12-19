@@ -2399,6 +2399,21 @@ def list_records(section:Optional[str]=None, s:Session=Depends(db), u:User=Depen
             # before these fields were copied into the accounting record.
             linked_order=s.get(OnlinePurchaseOrder,int(record_data["online_store_order_id"]))
             source_lines={str(x.get("sku") or "").strip().upper():x for x in (linked_order.items or []) if isinstance(x,dict)} if linked_order else {}
+            # Restore the electronic buyer signature from the original store purchase.
+            # Older approved invoices may not have copied it into the accounting record.
+            if linked_order and any(str(x.get("store_category") or "") in VEHICLE_CONTRACT_CATEGORIES for x in (linked_order.items or []) if isinstance(x,dict)):
+                order_customer=dict(linked_order.customer_data or {})
+                electronic_signature=order_customer.get("buyer_electronic_signature")
+                if not isinstance(electronic_signature,dict) or electronic_signature.get("status")!="signed":
+                    signed_at=linked_order.created_at or datetime.now(timezone.utc)
+                    electronic_signature={
+                        "status":"signed","method":"store_purchase_submission","order_id":linked_order.id,
+                        "customer_id":linked_order.customer_id,"signer_name":order_customer.get("full_name") or "",
+                        "signer_email":order_customer.get("email") or "",
+                        "signed_at":signed_at.isoformat(),
+                        "statement":"أقرّ بإتمام شراء المركبة الموضحة في هذا الطلب، وأوافق على إثبات عملية الشراء كتوقيع إلكتروني مني في عقد البيع."
+                    }
+                record_data["buyer_electronic_signature"]=dict(electronic_signature)
             restored=[]
             for raw_item in record_data["items"]:
                 item=dict(raw_item) if isinstance(raw_item,dict) else raw_item
