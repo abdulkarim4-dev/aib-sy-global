@@ -4264,8 +4264,17 @@ def list_online_purchase_orders(s:Session=Depends(db),u:User=Depends(current_use
             # Seller accounts may see recipient name/address for fulfillment, but
             # never the store customer's phone or its components.
             customer={k:customer.get(k) for k in ("first_name","last_name","full_name","email","shipping_address") if customer.get(k) is not None}
-        result.append({"id":o.id,"customer":customer,"owner_phone":owner_phone,"items":order_items,"total":seller_total,"currency":o.currency,"payment_proof":o.payment_proof if u.role=="owner" else None,"proof_type":o.proof_type,"status":o.status,"record_id":o.record_id,"invoice_no":(s.get(Record,o.record_id).invoice_no if o.record_id and s.get(Record,o.record_id) else None),"review_note":o.review_note,"created_at":o.created_at})
+        result.append({"id":o.id,"customer":customer,"owner_phone":owner_phone,"items":order_items,"total":seller_total,"currency":o.currency,"has_payment_proof":bool(o.payment_proof) if u.role=="owner" else False,"proof_type":o.proof_type if u.role=="owner" else None,"status":o.status,"record_id":o.record_id,"invoice_no":(s.get(Record,o.record_id).invoice_no if o.record_id and s.get(Record,o.record_id) else None),"review_note":o.review_note,"created_at":o.created_at})
     return result
+
+@app.get("/online-purchase-orders/{order_id}/proof")
+def get_online_purchase_order_proof(order_id:int,s:Session=Depends(db),u:User=Depends(current_user)):
+    if u.role!="owner":
+        raise HTTPException(403,"إثبات الدفع متاح للمالك فقط")
+    order=s.get(OnlinePurchaseOrder,order_id)
+    if not order or not order.payment_proof:
+        raise HTTPException(404,"إثبات الدفع غير موجود لهذا الطلب")
+    return {"data":order.payment_proof,"proof_type":order.proof_type}
 
 class OnlineOrderReviewPayload(BaseModel):
     action: str
