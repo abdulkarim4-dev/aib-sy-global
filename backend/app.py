@@ -4137,7 +4137,8 @@ def list_public_store_reviews(s:Session=Depends(db)):
 @app.get("/store/orders")
 def list_customer_online_orders(s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
     rows=s.scalars(select(OnlinePurchaseOrder).where(OnlinePurchaseOrder.customer_id==customer.id).order_by(OnlinePurchaseOrder.created_at.desc(),OnlinePurchaseOrder.id.desc()).limit(100)).all()
-    return [{"id":o.id,"items":o.items,"total":float(o.total),"currency":o.currency,"status":o.status,"review_note":o.review_note,"record_id":o.record_id,"created_at":o.created_at,"invoice_no":(s.get(Record,o.record_id).invoice_no if o.record_id and s.get(Record,o.record_id) else None)} for o in rows]
+    reviewed_ids=set(s.scalars(select(StoreOrderReview.order_id).where(StoreOrderReview.customer_id==customer.id)).all())
+    return [{"id":o.id,"items":o.items,"total":float(o.total),"currency":o.currency,"status":o.status,"review_note":o.review_note,"record_id":o.record_id,"created_at":o.created_at,"reviewed":o.id in reviewed_ids,"invoice_no":(s.get(Record,o.record_id).invoice_no if o.record_id and s.get(Record,o.record_id) else None)} for o in rows]
 
 @app.post("/store/orders/{order_id}/cancel")
 def cancel_customer_online_order(order_id:int,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
