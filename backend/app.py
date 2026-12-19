@@ -4200,6 +4200,35 @@ def list_customer_online_orders(s:Session=Depends(db),customer:StoreCustomer=Dep
     reviewed_ids=set(s.scalars(select(StoreOrderReview.order_id).where(StoreOrderReview.customer_id==customer.id)).all())
     return [{"id":o.id,"items":o.items,"total":float(o.total),"currency":o.currency,"status":o.status,"review_note":o.review_note,"record_id":o.record_id,"created_at":o.created_at,"reviewed":o.id in reviewed_ids,"invoice_no":(s.get(Record,o.record_id).invoice_no if o.record_id and s.get(Record,o.record_id) else None)} for o in rows]
 
+@app.get("/store/orders/{order_id}/documents")
+def get_customer_order_documents(order_id:int,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
+    order=s.scalar(select(OnlinePurchaseOrder).where(
+        OnlinePurchaseOrder.id==order_id,
+        OnlinePurchaseOrder.customer_id==customer.id
+    ))
+    if not order:
+        raise HTTPException(404,"الطلب غير موجود ضمن حسابك")
+    record=None
+    if order.record_id:
+        record=s.get(Record,order.record_id)
+        if not record or record.deleted:
+            record=None
+    if order.status in {"approved","shipping","delivered"} and (not record or not record.invoice_no):
+        raise HTTPException(409,"لم تكتمل بيانات الفاتورة الأصلية بعد؛ حدّث سجل الطلبات وحاول مجدداً")
+    return {
+        "order_id":order.id,
+        "status":order.status,
+        "created_at":order.created_at,
+        "total":float(order.total),
+        "currency":order.currency,
+        "items":order.items or [],
+        "customer_data":order.customer_data or {},
+        "record_id":record.id if record else None,
+        "invoice_no":record.invoice_no if record else None,
+        "record_created_at":record.created_at if record else None,
+        "record_data":record.data if record else {}
+    }
+
 @app.post("/store/orders/{order_id}/cancel")
 def cancel_customer_online_order(order_id:int,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
     order=s.scalar(select(OnlinePurchaseOrder).where(
