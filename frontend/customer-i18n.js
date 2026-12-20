@@ -648,20 +648,33 @@ Object.assign(dict.ru,{
 "عنوان الشحن المحفوظ":"Сохранённый адрес доставки","رقم الجوال":"Номер мобильного телефона"
 });
 
-const langs=Object.keys(dict);
-function detect(){const prefs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]).map(x=>(x||"").toLowerCase());for(const p of prefs){const base=p.split("-")[0];if(base==="ar")return "ar";if(langs.includes(base))return base;}return "en";}
+// Store UI supports only two fully separated languages: Arabic and English.
+Object.assign(dict.ar,{
+ "Send":"إرسال","Send request":"إرسال الطلب","Send your request":"أرسل طلبك","Send order":"إرسال الطلب",
+ "Submit":"إرسال","Search":"بحث","Search for":"ابحث عن","Search about":"ابحث عن",
+ "Search product":"ابحث عن منتج","Search products":"البحث عن المنتجات",
+ "Passenger cars":"السيارات السياحية","Your order":"طلبك","your order":"طلبك",
+ "Order details":"تفاصيل الطلب","Place order":"تأكيد الطلب"
+});
+Object.assign(dict.en,{
+ "طلبك":"your order","عن منتج":"for a product","إرسال طلبك":"Send your request",
+ "أرسل طلبك":"Send your request","ابحث عن منتج":"Search for a product",
+ "البحث عن منتج":"Search for a product","السيارات السياحية":"Passenger cars"
+});
+const langs=["ar","en"];
+
+function detect(){const prefs=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]).map(x=>(x||"").toLowerCase());return prefs.some(p=>p.split("-")[0]==="ar")?"ar":"en";}
 const languageKey="aib_customer_language";
 let savedLanguage="";try{savedLanguage=localStorage.getItem(languageKey)||"";}catch(e){}
-const lang=(savedLanguage==="ar"||langs.includes(savedLanguage))?savedLanguage:detect(), map=dict[lang]||{}, rtl=lang==="ar";
+const lang=(savedLanguage==="ar"||savedLanguage==="en")?savedLanguage:detect(), map=dict[lang]||{}, rtl=lang==="ar";
 window.setAibCustomerLanguage=function(value){
- if(value==="auto"){try{localStorage.removeItem(languageKey);}catch(e){}location.reload();return;}
- if(value!=="ar"&&!langs.includes(value))return;
+ if(value!=="ar"&&value!=="en")return;
  try{localStorage.setItem(languageKey,value);}catch(e){}
  location.reload();
 };
 window.addEventListener("DOMContentLoaded",()=>{
  const picker=document.getElementById("aibCustomerLanguage");
- if(picker)picker.value=(savedLanguage==="ar"||langs.includes(savedLanguage))?savedLanguage:"auto";
+ if(picker)picker.value=lang;
 });
 document.documentElement.lang=lang;document.documentElement.dir=rtl?"rtl":"ltr";
 document.documentElement.setAttribute("data-aib-customer-language",lang);
