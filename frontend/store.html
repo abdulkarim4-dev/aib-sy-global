@@ -538,4 +538,31 @@ async function loadStats(){try{const r=await fetch('/public/stats');if(!r.ok)thr
 async function loadProducts(){const grid=document.getElementById('productGrid');try{const p=new URLSearchParams();const q=document.getElementById('productSearch').value.trim();if(q)p.set('q',q);if(activeCategory)p.set('category',activeCategory);const r=await fetch('/public/products?'+p);if(!r.ok)throw Error();const rows=await r.json();grid.innerHTML=rows.length?rows.map(x=>'<article class="product"><div class="sku">'+escapeHtml(x.sku)+'</div><h3>'+escapeHtml(x.name)+'</h3><p>'+escapeHtml(x.model||'')+'</p>'+(x.description?'<p class="product-description">'+escapeHtml(x.description)+'</p>':'')+'<p>المتوفر: <b>'+fmt(x.stock)+'</b></p>'+(x.sale_price?'<strong>'+fmt(x.sale_price)+' '+escapeHtml(x.currency)+'</strong>':'<strong>السعر عند التواصل</strong>')+'</article>').join(''):'<div class="empty">لا توجد منتجات مسجلة في هذا القسم حالياً.</div>'}catch(e){grid.innerHTML='<div class="empty">تعذر تحميل المخزون حالياً.</div>'}}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>{const label=(img.alt||'')+' '+(img.parentElement?.innerText||'');const fallback=/معدات|حفارات|ثقيلة/.test(label)?'https://www.jcb.com/globalassets/digizuite/64785-hill-head-image-/Img_1000x750':/قطع|محركات|سرعة|gear/i.test(label)?'https://pgtme.com/wp-content/uploads/2025/04/How-to-Verify-the-Authenticity-of-Auto-Spare-Parts-from-Suppliers-Premier-Globe-Equipment-Trading-LLC.jpg':'https://images.pexels.com/photos/4116207/pexels-photo-4116207.jpeg?auto=compress&cs=tinysrgb&w=1100';if(!img.dataset.fallbackUsed){img.dataset.fallbackUsed='1';img.src=fallback;}},{once:true})});loadStats();
-</script><script src="/customer-i18n.js?v=20261115" defer></script></body></html>
+</script><script src="/customer-i18n.js?v=20261115" defer></script>
+<style id="aib-category-label-cleanup">
+/* Category cards: clear photos and plain text labels, no framed or blurred label panel */
+#categories .cats .cat img{
+  opacity:1!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+#categories .cats .cat:after{
+  background:linear-gradient(0deg,rgba(5,14,22,.48),rgba(5,14,22,0) 58%)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#categories .cats .cat span{
+  right:0!important;left:0!important;bottom:0!important;
+  width:auto!important;
+  padding:12px 10px!important;
+  border:0!important;outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#fff!important;
+  text-shadow:0 2px 5px rgba(0,0,0,.85)!important;
+}
+</style>
+</body></html>
