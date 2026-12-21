@@ -841,7 +841,7 @@ function printOnlineBuyerLabel(id){
  const d=o.customer||{};
  const isOwner=me?.role==='owner';
  // Customer/seller accounts must continue to display AIB's owner phone, never the buyer's private phone.
- const displayPhone=isOwner?(d.full_phone||'غير متوفر'):'+963997439627';
+ const displayPhone=isOwner?(d.full_phone||'غير متوفر'):'0927439627';
  const safeName=esc(d.full_name||'غير محدد');
  const safeAddress=esc(d.shipping_address||'غير محدد');
  const safePhone=esc(displayPhone);
@@ -860,6 +860,7 @@ function printOnlineBuyerLabel(id){
  .head{display:flex;align-items:center;justify-content:space-between;border-bottom:1.2mm solid #c58b52;padding-bottom:3mm;margin-bottom:5mm;gap:2mm}
  .brand-wrap{display:flex;align-items:center;gap:2.5mm;min-width:0}.brand-logo{width:20mm;height:16mm;object-fit:contain;display:block}.brand{font-size:27px;font-weight:900;letter-spacing:1px;color:#241a12}.brand span{color:#9a4b1f}
  .sub{font-size:13px;color:#493522;margin-top:1.5mm;font-weight:900}.tag{border:1px solid #b99a76;border-radius:2mm;padding:2.2mm 2.5mm;font-size:13px;font-weight:900;color:#422b18;background:#eee0cc}
+ .company-contact{display:flex;flex-direction:column;gap:1mm;margin:-2mm 0 4mm;padding:2mm 2.5mm;border:1px solid #d8cbb8;border-radius:2mm;background:#f2e7d8;color:#352719;font-size:12px;font-weight:900;line-height:1.35}.company-contact .contact-line{display:flex;justify-content:space-between;align-items:center;gap:2mm}.company-contact .contact-phone{direction:ltr;unicode-bidi:embed;font-size:14px;letter-spacing:.3px}.company-contact .website{direction:ltr;unicode-bidi:embed;font-size:12px}
  h1{font-size:28px;margin:0 0 5mm;color:#241a12;letter-spacing:.1px;font-weight:900}
  .field{margin:0 0 4.5mm;padding:0 0 2.5mm;border-bottom:1px solid #d8cbb8}
  .label{font-size:16px;font-weight:900;color:#4a3420;margin-bottom:2mm}
@@ -867,7 +868,7 @@ function printOnlineBuyerLabel(id){
  .phone{direction:ltr;text-align:right;font-size:28px;font-weight:900;letter-spacing:.4px;color:#713711}
  .foot{position:absolute;bottom:4mm;right:4.5mm;left:4.5mm;border-top:1px solid #c9b396;padding-top:2mm;display:flex;justify-content:space-between;gap:3mm;color:#392719;font-size:11px;font-weight:900}
  @media screen{body{padding:10px;background:#eef1f4}.sheet{width:105mm;height:148mm;margin:auto;box-shadow:0 8px 28px #17212b18}}
- </style></head><body><main class="sheet"><header class="head"><div class="brand-wrap"><img class="brand-logo" src="/aib-logo.png?v=20261113-aib2" alt="شعار AIB"><div><div class="brand">AIB<span> GROUP</span></div><div class="sub">مجموعة AIB التجارية</div></div></div><div class="tag">بطاقة الشحن</div></header><h1>عنوان المشتري</h1><section class="field"><div class="label">اسم المشتري / المستلم</div><div class="value">${safeName}</div></section><section class="field"><div class="label">رقم الهاتف</div><div class="value phone" dir="ltr">${safePhone}</div></section><section class="field"><div class="label">عنوان التسليم</div><div class="value">${safeAddress}</div></section><footer class="foot"><span>طلب شراء إلكتروني رقم #${safeOrder}</span><span>${esc(date)}</span></footer></main></body></html>`);
+ </style></head><body><main class="sheet"><header class="head"><div class="brand-wrap"><img class="brand-logo" src="/aib-logo.png?v=20261113-aib2" alt="شعار AIB"><div><div class="brand">AIB<span> GROUP</span></div><div class="sub">مجموعة AIB التجارية</div></div></div><div class="tag">بطاقة الشحن</div></header><div class="company-contact"><div class="contact-line"><span>نداء سوريا · هاتف الشركة</span><strong class="contact-phone">0927439627</strong></div><div class="contact-line"><span>موقع الشركة</span><strong class="website">aibtradinggroup.com</strong></div></div><h1>عنوان المشتري</h1><section class="field"><div class="label">اسم المشتري / المستلم</div><div class="value">${safeName}</div></section><section class="field"><div class="label">رقم الهاتف</div><div class="value phone" dir="ltr">${safePhone}</div></section><section class="field"><div class="label">عنوان التسليم</div><div class="value">${safeAddress}</div></section><footer class="foot"><span>طلب شراء إلكتروني رقم #${safeOrder}</span><span>${esc(date)}</span></footer></main></body></html>`);
  doc.close();
  frame.onload=()=>{try{frame.contentWindow.focus();frame.contentWindow.print()}catch(e){aibAlert('تعذرت تهيئة الطباعة. حاول مجدداً.')}};
  setTimeout(()=>{if(frame.isConnected)frame.remove()},60000);
