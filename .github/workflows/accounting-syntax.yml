@@ -1,0 +1,45 @@
+name: Accounting page syntax check
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/index.html"
+      - ".github/workflows/accounting-syntax.yml"
+  workflow_dispatch:
+jobs:
+  check-inline-javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Extract and syntax-check inline scripts
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.in_script = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_script:
+                      self.parts.append("".join(self.current))
+                      self.in_script = False
+          parser = Scripts()
+          parser.feed(Path("frontend/index.html").read_text(encoding="utf-8"))
+          scripts = [s for s in parser.parts if s.strip()]
+          Path("/tmp/aib-inline.js").write_text("\n;\n".join(scripts), encoding="utf-8")
+          print(f"Extracted {len(scripts)} inline scripts")
+          PY
+          node --check /tmp/aib-inline.js
