@@ -1841,7 +1841,7 @@ body>*:not(#print){display:none!important}
   window.print();
  };
  window.addEventListener('afterprint',cleanup,{once:true});
- requestAnimationFrame(()=>requestAnimationFrame(fitA4Pages));
+ fitA4Pages();
  setTimeout(cleanup,120000);
 }
 
