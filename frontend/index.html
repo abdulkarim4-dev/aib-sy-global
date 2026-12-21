@@ -1823,6 +1823,7 @@ body>*:not(#print){display:none!important}
    invoice.style.breakInside='avoid';
    invoice.style.pageBreakInside='avoid';
    const availablePx=(paperSize==='A5'?206:287)*96/25.4;
+   const requiredPx=invoice.scrollHeight;
    const inner=invoice.querySelector('.inner');
    if(paperSize==='A5'&&inner){inner.style.zoom='1';const availableWidth=144*96/25.4;const availableHeight=206*96/25.4;const requiredHeight=inner.scrollHeight;const requiredWidth=inner.scrollWidth;const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));if(scale<1)inner.style.zoom=String(Math.max(.35,scale));}
    else if(requiredPx>availablePx)invoice.style.zoom=String(Math.max(.48,availablePx/requiredPx));
