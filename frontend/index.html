@@ -1388,7 +1388,35 @@ function printUserUndertaking(id){const u=(users||[]).find(x=>Number(x.id)===Num
 .aib-undertaking-sign>div{background:#fffdf9!important;border-color:#dfd0ba!important}
 .aib-undertaking-sign span{color:#594b3b!important}
 .aib-undertaking footer{border-top-color:#d8c8b2!important;color:#756650!important}
-</style>`;const logo=p.querySelector('img');const doPrint=()=>{const fitPage=()=>{const paper=p.querySelector('.aib-undertaking');if(paper){paper.style.zoom='1';paper.style.width='210mm';paper.style.height='297mm';paper.style.minHeight='297mm';paper.style.maxHeight='297mm';paper.style.margin='0';paper.style.boxSizing='border-box';}window.print();setTimeout(()=>renderPage('users'),350)};requestAnimationFrame(()=>requestAnimationFrame(fitPage))};if(logo&&!logo.complete){logo.onload=doPrint;logo.onerror=doPrint}else doPrint()}
+
+/* A4 fit: compact undertaking while preserving signature and company stamp area */
+.aib-undertaking{padding:5mm 7mm 5mm!important}
+.aib-undertaking-head{min-height:15mm!important;padding:1mm 3mm 1.5mm!important;margin-bottom:1.5mm!important;gap:2mm!important}
+.aib-undertaking-head img{width:23mm!important;height:14mm!important}
+.aib-undertaking-head h1{font-size:13pt!important;margin-bottom:.5mm!important}
+.aib-undertaking-head strong{font-size:8.5pt!important}
+.aib-undertaking-head small{font-size:6.5pt!important;margin-top:.5mm!important}
+.aib-undertaking-meta{font-size:8pt!important;line-height:1.25!important;gap:.8mm 2mm!important;padding:1.3mm 2mm!important;margin-bottom:1.2mm!important}
+.aib-undertaking-scopes{padding:1.2mm 2mm!important;margin-bottom:1.2mm!important}
+.aib-undertaking-scopes h3{font-size:9pt!important;margin-bottom:.5mm!important}
+.aib-undertaking-scopes>p{font-size:7.2pt!important;line-height:1.2!important;margin-bottom:.4mm!important}
+.aib-undertaking-scope-grid{gap:.6mm 1.5mm!important}
+.aib-undertaking-scope-group{font-size:7.1pt!important;line-height:1.18!important;padding:.6mm 1mm!important;gap:.2mm!important}
+.aib-undertaking-scope-extra{font-size:6.8pt!important;line-height:1.15!important;margin-top:.5mm!important}
+.aib-undertaking-intro{font-size:8.4pt!important;line-height:1.28!important;margin:0 0 1mm!important;padding:1mm 1.5mm!important}
+.aib-undertaking-clauses{font-size:7.8pt!important;line-height:1.22!important;column-gap:5mm!important;padding-right:4mm!important}
+.aib-undertaking-clauses li{padding-bottom:.55mm!important}
+.aib-undertaking-confirm{font-size:8pt!important;line-height:1.25!important;margin:1mm 0!important;padding:1.2mm 2mm!important}
+.aib-undertaking-sign{margin-top:1.2mm!important;gap:4mm!important}
+.aib-undertaking-sign>div{min-height:25mm!important;padding:2mm 3mm 1.5mm!important}
+.aib-undertaking-sign b{font-size:8.5pt!important;margin-bottom:1mm!important}
+.aib-undertaking-sign span{font-size:7.6pt!important;line-height:1.35!important;margin-top:.5mm!important}
+.aib-undertaking footer{font-size:7pt!important;margin-top:1.2mm!important;padding-top:1mm!important}
+@media print{
+ #print .aib-undertaking{padding:5mm 7mm 5mm!important}
+ #print .aib-undertaking-sign{margin-top:1.2mm!important;gap:4mm!important}
+ #print .aib-undertaking-sign>div{min-height:25mm!important}
+}</style>`;const logo=p.querySelector('img');const doPrint=()=>{const fitPage=()=>{const paper=p.querySelector('.aib-undertaking');if(paper){paper.style.zoom='1';paper.style.width='210mm';paper.style.height='297mm';paper.style.minHeight='297mm';paper.style.maxHeight='297mm';paper.style.margin='0';paper.style.boxSizing='border-box';}window.print();setTimeout(()=>renderPage('users'),350)};requestAnimationFrame(()=>requestAnimationFrame(fitPage))};if(logo&&!logo.complete){logo.onload=doPrint;logo.onerror=doPrint}else doPrint()}
 
 function userProfileHtml(p){const d=p.profile_data||{},fields=[['first_name','الاسم الأول'],['last_name','النسبة'],['father_name','اسم الأب'],['mother_name','اسم ونسبة الأم'],['national_no','الرقم الوطني'],['birth_place_date','مكان وتاريخ الولادة'],['document_type','نوع الوثيقة'],['document_no','رقم الوثيقة'],['issuing_authority','جهة الإصدار / الأمانة'],['registry','القيد'],['residence','الإقامة'],['address','العنوان']];return '<div class="page-head"><h2>بيانات المستخدم</h2></div><section class="card"><div class="notice">أكمل بيانات هويتك واسم شركتك. هذه البيانات تخص حسابك وتُستخدم في عقودك وفواتيرك، ولا تستبدل بيانات المالك الرئيسي.</div><form id="userProfileForm"><div class="form-grid"><div class="field"><label>اسم الشركة *</label><input name="company_name" value="'+esc(p.company_name||'')+'" required minlength="2"><input id="userLogoData" type="hidden" value="'+esc(p.company_logo||'')+'"></div>'+fields.map(([k,l])=>'<div class="field"><label>'+l+' *</label><input name="'+k+'" value="'+esc(d[k]||'')+'" required></div>').join('')+'</div><button class="btn">حفظ بيانات المستخدم</button></form></section>'}
 async function saveUserProfile(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const profile_data={};for(const k of ['first_name','last_name','father_name','mother_name','national_no','birth_place_date','document_type','document_no','issuing_authority','registry','residence','address'])profile_data[k]=String(f[k]||'').trim();if(Object.values(profile_data).some(v=>!v)){aibAlert('يجب تعبئة جميع بيانات الهوية قبل الحفظ');return}try{await api('/my-profile',{method:'PUT',body:{company_name:f.company_name,company_logo:document.getElementById('userLogoData').value||null,profile_data}});aibAlert('تم حفظ بيانات المستخدم');await renderPage('userProfile')}catch(err){aibAlert(err.message)}}
