@@ -1601,6 +1601,30 @@ async function printRecord(id,overrideRecord=null){
 @media print{#print .invoice-sheet .contact,#print .invoice-sheet .dochead,#print .invoice-sheet th,#print .invoice-sheet .grand,#print .invoice-sheet .accent{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 
 
+
+/* Final invoice header harmony: beige logo panel and readable dark address */
+#print .invoice-sheet .head>.brandblock,
+#print .user-invoice .head>.brandblock{
+ background:linear-gradient(145deg,#fffdf9 0%,#f3e8d8 58%,#e8d8c2 100%)!important;
+ border:1px solid #d5c2a5!important;
+ border-top:1mm solid #b99a72!important;
+ border-bottom:1px solid #d5c2a5!important;
+ box-shadow:0 1mm 2mm rgba(89,67,43,.08)!important;
+}
+#print .invoice-sheet .head>.brandblock:before,
+#print .user-invoice .head>.brandblock:before{color:#70583d!important}
+#print .invoice-sheet .head>.brandblock:after,
+#print .user-invoice .head>.brandblock:after{color:#493722!important;border-top-color:#c5a77e!important}
+#print .invoice-sheet .contact .company-address-line,
+#print .user-invoice .contact .company-address-line{
+ background:#f2e7d6!important;
+ border-right-color:#b58d60!important;
+ color:#30271e!important;
+}
+#print .invoice-sheet .contact .company-address-line b,
+#print .invoice-sheet .contact .company-address-line strong,
+#print .user-invoice .contact .company-address-line b,
+#print .user-invoice .contact .company-address-line strong{color:#30271e!important}
 /* AIB invoice: replace every blue invoice accent with a coordinated beige palette */
 #print .invoice-sheet{background:#fffdf9!important;color:#30271e!important;border-color:#d8c8b2!important}
 #print .invoice-sheet .accent{background:linear-gradient(90deg,#8c6b46 0%,#c6a77d 58%,#e6d8c2 100%)!important}
