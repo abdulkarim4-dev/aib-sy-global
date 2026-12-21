@@ -1803,6 +1803,9 @@ body>*:not(#print){display:none!important}
  }else{
   paperStyle.textContent='@page{size:A4 portrait!important;margin:5mm!important}@media print{html,body{width:210mm!important;height:287mm!important;min-height:287mm!important;max-height:287mm!important;margin:0!important;padding:0!important;overflow:hidden!important}#print{width:200mm!important;height:287mm!important;min-height:287mm!important;max-height:287mm!important;margin:0 auto!important;padding:0!important;overflow:hidden!important}#print .invoice-sheet{width:196mm!important;height:287mm!important;min-height:287mm!important;max-height:287mm!important;margin:0 auto!important;overflow:hidden!important;box-shadow:none!important;border:0!important;break-inside:avoid!important;page-break-inside:avoid!important}#print .invoice-sheet>.inner{box-sizing:border-box!important;width:100%!important}}';
  }
+
+ // Shared refinements for both invoice paper sizes.
+ paperStyle.textContent += paperSize==='A5' ? '@media print{#print{width:144mm!important;margin:0 auto!important}#print .invoice-sheet{width:144mm!important;margin:0 auto!important}#print .invoice-sheet>.inner{padding-left:3.5mm!important;padding-right:3.5mm!important}#print .invoice-sheet .seal{width:29mm!important;height:29mm!important;min-width:29mm!important;box-sizing:border-box!important;max-width:none!important;margin:0 auto!important;padding:2mm!important;border:2px double #a98255!important;border-radius:50%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.35!important;font-size:8.5px!important;text-align:center!important}#print .invoice-sheet .company-inline{font-size:10.5px!important;line-height:1.55!important;padding:2.5mm 3mm!important}#print .invoice-sheet .company-inline>div:first-child strong{font-size:14px!important}#print .invoice-sheet .company-inline>div:first-child span{font-size:9px!important}#print .invoice-sheet .company-inline>div:last-child>div span{font-size:8.5px!important}#print .invoice-sheet .company-inline>div:last-child>div b{font-size:10.5px!important;line-height:1.5!important}#print .invoice-sheet .company-inline>div:last-child>div:last-child b{font-size:10px!important;line-height:1.5!important}}' : '@media print{#print .invoice-sheet .seal{width:38mm!important;height:38mm!important;min-width:38mm!important;box-sizing:border-box!important;max-width:none!important;margin:0 auto!important;padding:3mm!important;border:2px double #a98255!important;border-radius:50%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;line-height:1.4!important;font-size:10px!important;text-align:center!important}#print .invoice-sheet .company-inline{font-size:11px!important;line-height:1.6!important;padding:3mm 4mm!important}#print .invoice-sheet .company-inline>div:first-child strong{font-size:15px!important}#print .invoice-sheet .company-inline>div:first-child span{font-size:9.5px!important}#print .invoice-sheet .company-inline>div:last-child>div span{font-size:9px!important}#print .invoice-sheet .company-inline>div:last-child>div b{font-size:11px!important;line-height:1.55!important}#print .invoice-sheet .company-inline>div:last-child>div:last-child b{font-size:10.5px!important;line-height:1.55!important}}';
  // For an A4 car-sale record, print the sale contract alone (no invoice page).
  if(paperSize==='A4'&&['carSale','directSale','consignSale'].includes(r.section)&&p.querySelector('.vehicle-contract')){
   // Keep the A4 invoice as page one and print the vehicle sale contract on page two.
@@ -1819,7 +1822,7 @@ body>*:not(#print){display:none!important}
   const invoice=printArea.querySelector('.invoice-sheet');
   if(invoice){
    invoice.style.boxSizing='border-box';
-   invoice.style.width=paperSize==='A5'?'148mm':'196mm';
+   invoice.style.width=paperSize==='A5'?'144mm':'196mm';
    invoice.style.minHeight='0';
    invoice.style.height='auto';
    invoice.style.maxHeight='none';
@@ -1831,7 +1834,7 @@ body>*:not(#print){display:none!important}
    const availablePx=(paperSize==='A5'?206:287)*96/25.4;
    const requiredPx=invoice.scrollHeight;
    const inner=invoice.querySelector('.inner');
-   if(paperSize==='A5'&&inner){inner.style.zoom='1';const availableWidth=144*96/25.4;const availableHeight=206*96/25.4;const requiredHeight=inner.scrollHeight;const requiredWidth=inner.scrollWidth;const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));if(scale<1)inner.style.zoom=String(Math.max(.35,scale));}
+   if(paperSize==='A5'&&inner){inner.style.zoom='1';const availableWidth=138*96/25.4;const availableHeight=206*96/25.4;const requiredHeight=inner.scrollHeight;const requiredWidth=inner.scrollWidth;const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));if(scale<1)inner.style.zoom=String(Math.max(.35,scale));}
    else if(requiredPx>availablePx)invoice.style.zoom=String(Math.max(.48,availablePx/requiredPx));
   }
   // Each vehicle contract is independently fitted inside its own A4 page.
