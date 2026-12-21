@@ -858,14 +858,14 @@ function printOnlineBuyerLabel(id){
  *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#17212b;font-family:Tahoma,Arial,sans-serif}
  .sheet{width:105mm;height:148mm;border:1px solid #d8cbb8;border-radius:3mm;padding:5mm 4.5mm;position:relative;overflow:hidden;background:linear-gradient(155deg,#fffdf9 0%,#f7f0e5 100%)}
  .head{display:flex;align-items:center;justify-content:space-between;border-bottom:1.2mm solid #c58b52;padding-bottom:3mm;margin-bottom:5mm;gap:2mm}
- .brand-wrap{display:flex;align-items:center;gap:2.5mm;min-width:0}.brand-logo{width:20mm;height:16mm;object-fit:contain;display:block}.brand{font-size:17px;font-weight:900;letter-spacing:1px;color:#493b2c}.brand span{color:#c87536}
- .sub{font-size:7.5px;color:#78634d;margin-top:1.5mm;font-weight:700}.tag{border:1px solid #d9c5aa;border-radius:2mm;padding:1.8mm 2mm;font-size:7px;font-weight:800;color:#755536;background:#f3e8d8}
- h1{font-size:15px;margin:0 0 4mm;color:#493b2c;letter-spacing:.1px;font-weight:900}
+ .brand-wrap{display:flex;align-items:center;gap:2.5mm;min-width:0}.brand-logo{width:20mm;height:16mm;object-fit:contain;display:block}.brand{font-size:20px;font-weight:900;letter-spacing:1px;color:#241a12}.brand span{color:#9a4b1f}
+ .sub{font-size:9.5px;color:#493522;margin-top:1.5mm;font-weight:900}.tag{border:1px solid #b99a76;border-radius:2mm;padding:2mm 2.2mm;font-size:9px;font-weight:900;color:#422b18;background:#eee0cc}
+ h1{font-size:19px;margin:0 0 4mm;color:#241a12;letter-spacing:.1px;font-weight:900}
  .field{margin:0 0 3.5mm;padding:0 0 2mm;border-bottom:1px solid #e5e9ed}
- .label{font-size:7.5px;font-weight:800;color:#8a7156;margin-bottom:1.5mm}
- .value{font-size:11px;font-weight:800;line-height:1.55;overflow-wrap:anywhere;color:#392f25}
- .phone{direction:ltr;text-align:right;font-size:12px;letter-spacing:.3px;color:#8b552f}
- .foot{position:absolute;bottom:4mm;right:4.5mm;left:4.5mm;border-top:1px solid #ddcdb8;padding-top:2mm;display:flex;justify-content:space-between;gap:3mm;color:#806c55;font-size:6.5px;font-weight:700}
+ .label{font-size:10px;font-weight:900;color:#4a3420;margin-bottom:1.5mm}
+ .value{font-size:15px;font-weight:900;line-height:1.48;overflow-wrap:anywhere;color:#17110c}
+ .phone{direction:ltr;text-align:right;font-size:16px;font-weight:900;letter-spacing:.4px;color:#713711}
+ .foot{position:absolute;bottom:4mm;right:4.5mm;left:4.5mm;border-top:1px solid #c9b396;padding-top:2mm;display:flex;justify-content:space-between;gap:3mm;color:#392719;font-size:8.5px;font-weight:900}
  @media screen{body{padding:10px;background:#eef1f4}.sheet{width:105mm;height:148mm;margin:auto;box-shadow:0 8px 28px #17212b18}}
  </style></head><body><main class="sheet"><header class="head"><div class="brand-wrap"><img class="brand-logo" src="/aib-logo.png?v=20261113-aib2" alt="شعار AIB"><div><div class="brand">AIB<span> GROUP</span></div><div class="sub">مجموعة AIB التجارية</div></div></div><div class="tag">بطاقة الشحن</div></header><h1>عنوان المشتري</h1><section class="field"><div class="label">اسم المشتري / المستلم</div><div class="value">${safeName}</div></section><section class="field"><div class="label">رقم الهاتف</div><div class="value phone" dir="ltr">${safePhone}</div></section><section class="field"><div class="label">عنوان التسليم</div><div class="value">${safeAddress}</div></section><footer class="foot"><span>طلب شراء إلكتروني رقم #${safeOrder}</span><span>${esc(date)}</span></footer></main></body></html>`);
  doc.close();
