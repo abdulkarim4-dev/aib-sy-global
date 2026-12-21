@@ -1343,6 +1343,32 @@ function printUserUndertaking(id){const u=(users||[]).find(x=>Number(x.id)===Num
  #print .aib-undertaking-sign{margin-top:3mm!important;gap:6mm!important}
  #print .aib-undertaking-sign>div{min-height:30mm!important}
 }
+
+/* Clearer contract palette and more readable, wider typography */
+.aib-undertaking{color:#263b4b!important;background:#fff!important}
+.aib-undertaking header{background:linear-gradient(110deg,#eaf1f5,#f8fafb)!important;border-color:#8fa9b8!important}
+.aib-undertaking h1,.aib-undertaking h2,.aib-undertaking h3{color:#315d78!important}
+.aib-undertaking-meta{background:#f4f8fa!important;border-color:#c4d2db!important;border-right-color:#e58a42!important;font-size:10.2pt!important;line-height:1.55!important;padding:2.4mm 3.2mm!important}
+.aib-undertaking-meta b{color:#315d78!important}
+.aib-undertaking-intro{font-size:11pt!important;line-height:1.6!important;color:#263b4b!important}
+.aib-undertaking-scopes{background:#f5f9fb!important;border-color:#c5d5df!important;border-right-color:#568ba3!important}
+.aib-undertaking-scopes h3{color:#315d78!important;font-size:11.5pt!important}
+.aib-undertaking-scopes>p{font-size:9.5pt!important;line-height:1.55!important;color:#536a79!important}
+.aib-undertaking-scope-group{background:#fff!important;border-color:#d6e0e6!important;font-size:9.5pt!important;line-height:1.5!important;padding:1.3mm 2mm!important}
+.aib-undertaking-scope-group b{color:#d87936!important}
+.aib-undertaking-scope-group span{color:#263b4b!important}
+.aib-undertaking-clauses{font-size:10pt!important;line-height:1.58!important;column-gap:7mm!important;column-rule-color:#c5d2da!important}
+.aib-undertaking-clauses li{padding-bottom:1.4mm!important}
+.aib-undertaking-clauses b{color:#315d78!important}
+.aib-undertaking-confirm{background:#f1f7fa!important;border-color:#c3d3dd!important;border-right-color:#568ba3!important;color:#263b4b!important;font-size:10.5pt!important;line-height:1.6!important}
+.aib-undertaking-sign>div{background:#fbfcfd!important;border-color:#bdcbd4!important}
+.aib-undertaking-sign b{font-size:10.5pt!important;color:#315d78!important}
+.aib-undertaking-sign span{font-size:9.8pt!important;line-height:1.7!important;color:#435b6b!important}
+.aib-undertaking footer{color:#526b7a!important;border-top-color:#bdcbd4!important;font-size:9pt!important}
+.aib-undertaking footer b{color:#d87936!important}
+@media print{
+ .aib-undertaking header,.aib-undertaking-meta,.aib-undertaking-scopes,.aib-undertaking-confirm{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 </style>`;const logo=p.querySelector('img');const doPrint=()=>{const fitPage=()=>{const paper=p.querySelector('.aib-undertaking');if(paper){paper.style.zoom='1';paper.style.width='210mm';paper.style.height='297mm';paper.style.minHeight='297mm';paper.style.maxHeight='297mm';paper.style.margin='0';paper.style.boxSizing='border-box';}window.print();setTimeout(()=>renderPage('users'),350)};requestAnimationFrame(()=>requestAnimationFrame(fitPage))};if(logo&&!logo.complete){logo.onload=doPrint;logo.onerror=doPrint}else doPrint()}
 
 function userProfileHtml(p){const d=p.profile_data||{},fields=[['first_name','الاسم الأول'],['last_name','النسبة'],['father_name','اسم الأب'],['mother_name','اسم ونسبة الأم'],['national_no','الرقم الوطني'],['birth_place_date','مكان وتاريخ الولادة'],['document_type','نوع الوثيقة'],['document_no','رقم الوثيقة'],['issuing_authority','جهة الإصدار / الأمانة'],['registry','القيد'],['residence','الإقامة'],['address','العنوان']];return '<div class="page-head"><h2>بيانات المستخدم</h2></div><section class="card"><div class="notice">أكمل بيانات هويتك واسم شركتك. هذه البيانات تخص حسابك وتُستخدم في عقودك وفواتيرك، ولا تستبدل بيانات المالك الرئيسي.</div><form id="userProfileForm"><div class="form-grid"><div class="field"><label>اسم الشركة *</label><input name="company_name" value="'+esc(p.company_name||'')+'" required minlength="2"><input id="userLogoData" type="hidden" value="'+esc(p.company_logo||'')+'"></div>'+fields.map(([k,l])=>'<div class="field"><label>'+l+' *</label><input name="'+k+'" value="'+esc(d[k]||'')+'" required></div>').join('')+'</div><button class="btn">حفظ بيانات المستخدم</button></form></section>'}
@@ -1507,6 +1533,25 @@ async function printRecord(id,overrideRecord=null){
 #print .user-invoice .dochead{background:linear-gradient(100deg,#315d78 0%,#477f99 72%,#5b91a7 100%)!important}
 #print .user-invoice th{background:linear-gradient(100deg,#3b6e89,#568ba3)!important}
 #print .user-invoice .grand{background:linear-gradient(145deg,#3b6e89,#568ba3)!important}
+
+/* Larger invoice typography for easier reading on screen and paper */
+#print .invoice-sheet .brandname{font-size:23px!important}
+#print .invoice-sheet .tagline{font-size:11px!important}
+#print .invoice-sheet .contact-title{font-size:12px!important}
+#print .invoice-sheet .contact-line span,#print .invoice-sheet .contact-line b{font-size:11.5px!important}
+#print .invoice-sheet .contact .companydata{font-size:9.5px!important;line-height:1.65!important}
+#print .invoice-sheet .doctitle{font-size:20px!important}
+#print .invoice-sheet .docno{font-size:12px!important}
+#print .invoice-sheet .details div{font-size:11.5px!important;line-height:1.55!important;padding:1.5mm 1mm!important}
+#print .invoice-sheet table{font-size:11.5px!important;line-height:1.55!important}
+#print .invoice-sheet th,#print .invoice-sheet td{padding:1.8mm 1.3mm!important}
+#print .invoice-sheet .grand{font-size:13px!important;line-height:1.45!important}
+#print .invoice-sheet .grand small{font-size:9.5px!important}
+#print .invoice-sheet .payment-card{font-size:11px!important;line-height:1.6!important}
+#print .invoice-sheet .payment-card h3{font-size:12px!important}
+#print .invoice-sheet .notes{font-size:11px!important;line-height:1.7!important}
+#print .invoice-sheet .seal,#print .invoice-sheet .signbox{font-size:11px!important}
+#print .invoice-sheet .footer{font-size:9px!important;line-height:1.5!important}
 @media print{#print .invoice-sheet .contact,#print .invoice-sheet .dochead,#print .invoice-sheet th,#print .invoice-sheet .grand,#print .invoice-sheet .accent{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 
 #print .user-invoice .head>.brandblock:before,#print .user-invoice .head>.brandblock:after{content:none!important;display:none!important}`+'</style><main class="invoice-sheet '+(me?.role!=='owner'?'user-invoice':'owner-invoice')+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><div class="accent"></div><div class="inner">'+
