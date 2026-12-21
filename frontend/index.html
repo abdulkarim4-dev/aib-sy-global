@@ -1534,6 +1534,52 @@ async function printRecord(id,overrideRecord=null){
 #print .user-invoice th{background:linear-gradient(100deg,#3b6e89,#568ba3)!important}
 #print .user-invoice .grand{background:linear-gradient(145deg,#3b6e89,#568ba3)!important}
 
+/* Warm beige document palette for invoices, contracts and undertakings */
+#print .invoice-sheet .contact,
+#print .user-invoice .contact{
+ background:linear-gradient(135deg,#f3eadb 0%,#e9dcc8 100%)!important;
+ border-right-color:#c49a68!important;color:#493b2c!important
+}
+#print .invoice-sheet .contact-title,
+#print .invoice-sheet .contact-line b,
+#print .user-invoice .contact-title,
+#print .user-invoice .contact-line b{color:#493b2c!important;border-bottom-color:#cbb99f!important}
+#print .invoice-sheet .contact-line span,
+#print .invoice-sheet .contact-company,
+#print .invoice-sheet .contact .companydata b,
+#print .user-invoice .contact-line span{color:#75624b!important}
+#print .invoice-sheet .dochead,
+#print .user-invoice .dochead{background:linear-gradient(100deg,#eee1ce,#e3d1b8)!important;border-right-color:#c49a68!important;color:#493b2c!important}
+#print .invoice-sheet th,
+#print .user-invoice th{background:linear-gradient(100deg,#e9dcc8,#dfceb5)!important;border-color:#cdbb9f!important;color:#493b2c!important}
+#print .invoice-sheet .grand,
+#print .user-invoice .grand{background:linear-gradient(135deg,#eee1ce,#dfceb5)!important;border-right-color:#c49a68!important;color:#493b2c!important}
+#print .invoice-sheet .grand small,
+#print .user-invoice .grand small{color:#75624b!important}
+#print .invoice-sheet .accent{background:linear-gradient(90deg,#d9c5a8 0%,#eee5d8 42%,#c49a68 78%,#e8d9c3 100%)!important}
+#print .invoice-sheet .head{border-bottom-color:#d4c2a8!important}
+#print .invoice-sheet .head:after{background:linear-gradient(90deg,transparent,#c49a68 25%,#e8d9c3 75%,transparent)!important}
+#print .invoice-sheet .contact-company{color:#75624b!important}
+.aib-undertaking{border-color:#c8b69b!important;outline-color:#e4d8c6!important;background:linear-gradient(145deg,#fffdf9 0%,#f8f1e7 100%)!important}
+.aib-undertaking:before{background:linear-gradient(90deg,#c7a77d 0%,#f1e7d8 38%,#d7c3a5 70%,#c58a56 100%)!important}
+.aib-undertaking-head{background:linear-gradient(110deg,#f0e5d5,#e5d5bf)!important;border-bottom-color:#d4c2a8!important;color:#493b2c!important}
+.aib-undertaking-head h1{color:#493b2c!important}
+.aib-undertaking-head strong{color:#8a6540!important}
+.aib-undertaking-head small{color:#776650!important}
+.aib-undertaking-meta{background:#f3eadc!important;border-color:#dfd0ba!important;border-right-color:#c58a56!important}
+.aib-undertaking-meta b,.aib-undertaking-scopes h3,.aib-undertaking-clauses b,.aib-undertaking-sign b{color:#72583a!important}
+.aib-undertaking-scopes{background:#faf5ed!important;border-color:#dfd0ba!important;border-right-color:#c7a77d!important}
+.aib-undertaking-scope-group{background:#fffdf9!important;border-color:#e9dfd0!important}
+.aib-undertaking-scope-group b,.aib-undertaking-clauses li::marker,.aib-undertaking footer b{color:#b47c48!important}
+.aib-undertaking-confirm{background:#f3eadc!important;border-color:#dfd0ba!important;border-right-color:#c7a77d!important}
+.aib-undertaking-sign>div{background:#fffdf9!important;border-color:#dfd0ba!important}
+.aib-undertaking footer{border-top-color:#d8c8b2!important;color:#756650!important}
+@media print{
+ #print .invoice-sheet .contact,#print .invoice-sheet .dochead,#print .invoice-sheet th,#print .invoice-sheet .grand,#print .invoice-sheet .accent,
+ .aib-undertaking,.aib-undertaking-head,.aib-undertaking-meta,.aib-undertaking-scopes,.aib-undertaking-confirm{
+ -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important
+ }
+}
 /* Larger invoice typography for easier reading on screen and paper */
 #print .invoice-sheet .brandname{font-size:23px!important}
 #print .invoice-sheet .tagline{font-size:11px!important}
