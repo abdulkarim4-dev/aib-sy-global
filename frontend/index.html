@@ -1827,13 +1827,13 @@ async function printRecord(id,overrideRecord=null,paperSize=null){
 #print .invoice-sheet .footer a{background:linear-gradient(110deg,#e8dccb,#d1bb9a)!important;border-color:#b99a72!important;color:#3b2b1c!important}
 #print .invoice-sheet .thanks{color:#6e5a42!important}
 #print .user-invoice .head>.brandblock:before,#print .user-invoice .head>.brandblock:after{content:none!important;display:none!important}/* Final A4 print rules take precedence over legacy paper-size rules */
-@page{size:A4 portrait;margin:5mm}
+@page{size:A4 portrait;margin:3mm}
 @media print{
 html,body{width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
 body>*:not(#print){display:none!important}
-#print{display:block!important;position:relative!important;width:200mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:visible!important;background:#fff!important}
-#print .invoice-sheet{box-sizing:border-box!important;width:196mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;overflow:visible!important;border:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
-#print .inner{padding:4mm 5mm 3mm!important}
+#print{display:block!important;position:relative!important;width:204mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:visible!important;background:#fff!important}
+#print .invoice-sheet{box-sizing:border-box!important;width:202mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;overflow:visible!important;border:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+#print .inner{padding:4mm 4mm 3mm!important}
 #print .brandlogo{width:52mm!important;height:30mm!important}
 #print .head{gap:4mm!important;padding-bottom:2mm!important}
 #print .contact{padding:2.6mm 3mm 2.2mm!important;line-height:1.45!important}
@@ -1897,7 +1897,7 @@ body>*:not(#print){display:none!important}
   const invoice=printArea.querySelector('.invoice-sheet');
   if(invoice){
    invoice.style.boxSizing='border-box';
-   invoice.style.width=paperSize==='A5'?'144mm':'200mm';
+   invoice.style.width=paperSize==='A5'?'144mm':'202mm';
    invoice.style.height=paperSize==='A5'?'210mm':'287mm';
    invoice.style.minHeight=invoice.style.height;
    invoice.style.maxHeight=invoice.style.height;
@@ -1912,7 +1912,7 @@ body>*:not(#print){display:none!important}
     inner.style.boxSizing='border-box';
     inner.style.maxHeight='none';
     inner.style.overflow='visible';
-    const availableWidth=(paperSize==='A5'?138:190)*96/25.4;
+    const availableWidth=(paperSize==='A5'?138:194)*96/25.4;
     const availableHeight=(paperSize==='A5'?204:275)*96/25.4;
     const requiredHeight=Math.max(inner.scrollHeight,inner.getBoundingClientRect().height);
     const requiredWidth=Math.max(inner.scrollWidth,inner.getBoundingClientRect().width);
