@@ -1891,11 +1891,11 @@ body>*:not(#print){display:none!important}
     inner.style.maxHeight='none';
     inner.style.overflow='visible';
     const availableWidth=(paperSize==='A5'?138:190)*96/25.4;
-    const availableHeight=(paperSize==='A5'?204:275)*96/25.4;
+    const availableHeight=(paperSize==='A5'?204:220)*96/25.4;
     const requiredHeight=Math.max(inner.scrollHeight,inner.getBoundingClientRect().height);
     const requiredWidth=Math.max(inner.scrollWidth,inner.getBoundingClientRect().width);
     const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));
-    inner.style.zoom=String(Math.max(.2,scale*(paperSize==='A4'?.94:.985)));
+    inner.style.zoom=String(Math.max(.2,scale*(paperSize==='A4'?1:.985)));
     inner.style.transformOrigin='top right';
    }
    // Keep the company seal and signature together and prevent either from being split.
