@@ -1822,33 +1822,52 @@ body>*:not(#print){display:none!important}
   const invoice=printArea.querySelector('.invoice-sheet');
   if(invoice){
    invoice.style.boxSizing='border-box';
-   invoice.style.width=paperSize==='A5'?'144mm':'196mm';
-   invoice.style.minHeight='0';
-   invoice.style.height='auto';
-   invoice.style.maxHeight='none';
-   invoice.style.overflow='visible';
+   invoice.style.width=paperSize==='A5'?'144mm':'200mm';
+   invoice.style.height=paperSize==='A5'?'210mm':'287mm';
+   invoice.style.minHeight=invoice.style.height;
+   invoice.style.maxHeight=invoice.style.height;
    invoice.style.margin='0 auto';
+   invoice.style.overflow='hidden';
    invoice.style.zoom='1';
    invoice.style.breakInside='avoid';
    invoice.style.pageBreakInside='avoid';
    const inner=invoice.querySelector('.inner');
-   if(inner){inner.style.zoom='1';const availableWidth=(paperSize==='A5'?138:190)*96/25.4;const availableHeight=(paperSize==='A5'?206:277)*96/25.4;const requiredHeight=inner.scrollHeight;const requiredWidth=inner.scrollWidth;const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));if(scale<1)inner.style.zoom=String(Math.max(.35,scale));}
+   if(inner){
+    inner.style.zoom='1';
+    inner.style.boxSizing='border-box';
+    inner.style.maxHeight='none';
+    inner.style.overflow='visible';
+    const availableWidth=(paperSize==='A5'?138:190)*96/25.4;
+    const availableHeight=(paperSize==='A5'?204:275)*96/25.4;
+    const requiredHeight=Math.max(inner.scrollHeight,inner.getBoundingClientRect().height);
+    const requiredWidth=Math.max(inner.scrollWidth,inner.getBoundingClientRect().width);
+    const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));
+    inner.style.zoom=String(Math.max(.2,scale*.985));
+    inner.style.transformOrigin='top right';
+   }
+   // Keep the company seal and signature together and prevent either from being split.
+   const bottom=invoice.querySelector('.bottom');
+   if(bottom){bottom.style.breakInside='avoid';bottom.style.pageBreakInside='avoid';bottom.style.flexShrink='0';}
+   const seal=invoice.querySelector('.seal');
+   const sign=invoice.querySelector('.signbox');
+   [seal,sign].forEach(el=>{if(el){el.style.breakInside='avoid';el.style.pageBreakInside='avoid';}});
   }
-  // Each vehicle contract is independently fitted inside its own A4 page.
   printArea.querySelectorAll('.vehicle-contract').forEach(contract=>{
    const inner=contract.querySelector('.vc-inner');
    if(inner){
     inner.style.zoom='1';
     const available=Math.max(100,contract.clientHeight-12);
     const required=inner.scrollHeight;
-    if(required>available)inner.style.zoom=String(Math.max(.55,available/required));
+    if(required>available)inner.style.zoom=String(Math.max(.2,(available/required)*.98));
    }
   });
   window.focus();
   window.print();
  };
  window.addEventListener('afterprint',cleanup,{once:true});
- fitA4Pages();
+ // Wait for the QR/logo and layout to settle before measuring the full invoice.
+ const images=Array.from(printArea.querySelectorAll('img'));
+ Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;}))).then(()=>requestAnimationFrame(()=>requestAnimationFrame(fitA4Pages)));
  setTimeout(cleanup,120000);
 }
 
