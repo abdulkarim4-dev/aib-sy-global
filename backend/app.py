@@ -4861,6 +4861,60 @@ def customer_i18n_script():
         headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
+@app.get("/robots.txt", include_in_schema=False)
+def public_robots_txt():
+    # Keep the public storefront crawlable while excluding the private accounting portal.
+    content = (
+        "User-agent: *\\n"
+        "Allow: /\\n"
+        "Disallow: /accounting\\n"
+        "Disallow: /accounting-portal\\n"
+        "Sitemap: https://aibtradinggroup.com/sitemap.xml\\n"
+    )
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def public_sitemap_xml(s: Session = Depends(db)):
+    # Publish only canonical, public storefront URLs. Accounting and private API
+    # endpoints are intentionally excluded from the sitemap.
+    from xml.sax.saxutils import escape as xml_escape
+    base = "https://aibtradinggroup.com"
+    urls = [base + "/", base + "/shop"]
+    try:
+        product_ids = s.scalars(
+            select(InventoryProduct.id)
+            .where(
+                InventoryProduct.active == True,
+                InventoryProduct.is_store_visible == True,
+            )
+            .order_by(InventoryProduct.id.desc())
+            .limit(49998)
+        ).all()
+        urls.extend(base + "/shop?product_id=" + str(int(product_id)) for product_id in product_ids)
+    except Exception:
+        logging.getLogger("aib.seo").exception("Could not load public products for sitemap")
+    entries = "".join(
+        "<url><loc>" + xml_escape(url) + "</loc></url>"
+        for url in urls
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + entries +
+        '</urlset>'
+    )
+    return Response(
+        content=xml,
+        media_type="application/xml",
+        headers={"Cache-Control": "public, max-age=1800"},
+    )
+
+
 @app.get("/", include_in_schema=False)
 def home():
     return FileResponse(
