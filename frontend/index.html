@@ -1855,11 +1855,11 @@ body>*:not(#print){display:none!important}
 #print .payment-card h3{font-size:10px!important;margin-bottom:1.5mm!important;padding-bottom:1mm!important}
 #print .qr{width:21mm!important;height:21mm!important;margin:1mm auto!important}
 #print .notes{font-size:8.5px!important;line-height:1.55!important;margin-top:2mm!important;padding:2mm 2.5mm!important}
-#print .bottom{margin-top:2mm!important;gap:2mm!important}
-#print .seal,#print .signbox{font-size:9px!important;padding:3mm!important}
-#print .signline{margin-top:5mm!important}
-#print .footer{font-size:8px!important;margin-top:1.5mm!important;padding-top:1.2mm!important}
-#print .thanks{font-size:8px!important;margin-top:1mm!important;padding-top:1mm!important}
+#print .bottom{margin-top:1.5mm!important;gap:1.5mm!important}
+#print .seal,#print .signbox{font-size:9px!important;padding:2.5mm!important}
+#print .signline{margin-top:4mm!important}
+#print .footer{font-size:8px!important;margin-top:1mm!important;padding-top:.8mm!important}
+#print .thanks{font-size:8px!important;margin-top:.5mm!important;padding-top:.5mm!important}
 }`+'</style><main class="invoice-sheet '+(me?.role!=='owner'?'user-invoice':'owner-invoice')+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"><div class="accent"></div><div class="inner">'+
  '<header class="head"><div class="contact buyer-window"><div class="contact-title">'+(lang==='en'?'Buyer information':'بيانات المشتري')+'</div><div class="contact-line"><span>'+(lang==='en'?'Name':'الاسم')+'</span><b>'+esc(d.customer||d.source||d.buyer_full_name||'—')+'</b></div><div class="contact-line"><span>'+I.phoneLabel+'</span><b dir="ltr">'+esc(d.customer_phone||d.customerPhone||'—')+'</b></div><div class="contact-line buyer-address"><span>'+I.addressLabel+'</span><b>'+esc(d.customer_address||d.customerAddress||'—')+'</b></div></div><div class="brandblock"><div class="brandline"><img class="brandlogo" src="'+(invoiceBrand==='default'?'/aib-logo.png?v=20261113-aib2':invoiceCompanyLogo)+'" alt="'+(invoiceBrand==='default'?'مجموعة AIB التجارية':I.tagline)+'"></div></div></header>'+
  '<div class="dochead"><div class="doctitle">'+esc((r.section==='deposit'?(lang==='en'?'TRUST DEPOSIT':'إيداع أمانة'):r.section==='consignSale'?(lang==='en'?'CONSIGNMENT SALE':'بيع أمانة'):(['purchase','carPurchase'].includes(r.section)?(lang==='en'?'PURCHASE INVOICE':'فاتورة شراء'):(lang==='en'?'SALES INVOICE':'فاتورة بيع'))))+'</div><div class="docno"><b>'+I.invoiceNo+':</b> <span class="invoice-code-print">'+esc(invoiceNo)+'</span></div></div>'+
