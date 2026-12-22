@@ -1917,7 +1917,7 @@ body>*:not(#print){display:none!important}
     const requiredHeight=Math.max(inner.scrollHeight,inner.getBoundingClientRect().height);
     const requiredWidth=Math.max(inner.scrollWidth,inner.getBoundingClientRect().width);
     const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));
-    inner.style.zoom=String(Math.max(.2,scale*.985));
+    inner.style.zoom=String(Math.max(.2,scale*.96));
     inner.style.transformOrigin='top right';
    }
    // Keep the company seal and signature together and prevent either from being split.
