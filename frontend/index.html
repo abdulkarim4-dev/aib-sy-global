@@ -1952,7 +1952,7 @@ body>*:not(#print){display:none!important}
     inner.style.maxHeight='none';
     inner.style.overflow='visible';
     const availableWidth=(paperSize==='A5'?138:190)*96/25.4;
-    const availableHeight=(paperSize==='A5'?204:280)*96/25.4;
+    const availableHeight=(paperSize==='A5'?204:300)*96/25.4;
     const requiredHeight=Math.max(inner.scrollHeight,inner.getBoundingClientRect().height);
     const requiredWidth=Math.max(inner.scrollWidth,inner.getBoundingClientRect().width);
     const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));
