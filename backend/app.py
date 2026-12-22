@@ -1417,7 +1417,7 @@ def update_public_site_settings(p:PublicSiteSettingsPayload, request:Request, s:
 
 @app.get("/users")
 def list_users(s:Session=Depends(db), _:User=Depends(manager)):
-    return [{"id":u.id,"username":u.username,"name":u.full_name,"email":u.email,"role":u.role,"active":u.active,"permissions":u.permissions or {},"company_name":u.company_name or "","national_no":str((u.profile_data or {}).get("license_national_no") or (u.profile_data or {}).get("national_no") or ""),"license_number":str((u.profile_data or {}).get("license_number") or ""),"license_photo":(u.profile_data or {}).get("license_photo"),"business_scopes":u.business_scopes or [],"owner_commission_rate":float(u.owner_commission_rate if u.owner_commission_rate is not None else 1.5)} for u in s.scalars(select(User).where(User.deleted.is_(False))).all()]
+    return [{"id":u.id,"username":u.username,"name":u.full_name,"email":u.email,"role":u.role,"active":u.active,"permissions":u.permissions or {},"company_name":u.company_name or "","national_no":str((u.profile_data or {}).get("license_national_no") or (u.profile_data or {}).get("national_no") or ""),"license_number":str((u.profile_data or {}).get("license_number") or ""),"business_scopes":u.business_scopes or [],"owner_commission_rate":float(u.owner_commission_rate if u.owner_commission_rate is not None else 1.5)} for u in s.scalars(select(User).where(User.deleted.is_(False))).all()]
 @app.post("/users")
 def add_user(payload:UserCreate, request:Request, s:Session=Depends(db), u:User=Depends(manager)):
     validate_account_password(payload.password)
