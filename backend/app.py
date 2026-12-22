@@ -1310,6 +1310,7 @@ def get_user_profile(user_id:int,s:Session=Depends(db),u:User=Depends(current_us
     return {"user_id":target.id,"company_name":target.company_name or "","company_logo":target.company_logo,"profile_data":target.profile_data or {}}
 
 class UserLicensePayload(BaseModel):
+    license_company_name:str=Field(default="",max_length=160)
     national_no:str=Field(default="",max_length=80)
     license_number:str=Field(default="",max_length=80)
     license_photo:Optional[str]=Field(default=None,max_length=1400000)
@@ -1321,7 +1322,7 @@ def get_user_license(user_id:int,s:Session=Depends(db),u:User=Depends(manager)):
     target=s.get(User,user_id)
     if not target or target.deleted or target.role=="owner": raise HTTPException(404,"المستخدم غير موجود")
     data=target.profile_data or {}
-    return {"user_id":target.id,"name":target.full_name,"company_name":target.company_name or "","national_no":str(data.get("license_national_no") or data.get("national_no") or ""),"license_number":str(data.get("license_number") or ""),"license_photo":data.get("license_photo"),"license_notes":str(data.get("license_notes") or ""),"expiry_date":str(data.get("license_expiry_date") or ""),"business_scopes":target.business_scopes or []}
+    return {"user_id":target.id,"name":target.full_name,"company_name":target.company_name or "","license_company_name":str(data.get("license_company_name") or ""),"national_no":str(data.get("license_national_no") or data.get("national_no") or ""),"license_number":str(data.get("license_number") or ""),"license_photo":data.get("license_photo"),"license_notes":str(data.get("license_notes") or ""),"expiry_date":str(data.get("license_expiry_date") or ""),"business_scopes":target.business_scopes or []}
 
 @app.put("/users/{user_id}/license")
 def update_user_license(user_id:int,p:UserLicensePayload,request:Request,s:Session=Depends(db),u:User=Depends(manager)):
@@ -1335,9 +1336,9 @@ def update_user_license(user_id:int,p:UserLicensePayload,request:Request,s:Sessi
         except (ValueError,binascii.Error): raise HTTPException(400,"صورة المستخدم غير صالحة")
         if not raw or len(raw)>1024*1024: raise HTTPException(413,"يجب ألا يتجاوز حجم صورة المستخدم 1 ميغابايت")
     data=dict(target.profile_data or {})
-    data.update({"license_national_no":p.national_no.strip(),"license_number":p.license_number.strip(),"license_photo":photo,"license_notes":p.license_notes.strip(),"license_expiry_date":p.expiry_date.strip()})
+    data.update({"license_company_name":p.license_company_name.strip(),"license_national_no":p.national_no.strip(),"license_number":p.license_number.strip(),"license_photo":photo,"license_notes":p.license_notes.strip(),"license_expiry_date":p.expiry_date.strip()})
     target.profile_data=data
-    audit(s,u,"user_license_updated","user",target.id,{"has_photo":bool(photo),"has_national_no":bool(p.national_no.strip()),"license_number":p.license_number.strip(),"expiry_date":p.expiry_date.strip()},request)
+    audit(s,u,"user_license_updated","user",target.id,{"has_photo":bool(photo),"has_national_no":bool(p.national_no.strip()),"has_company_name":bool(p.license_company_name.strip()),"license_number":p.license_number.strip(),"expiry_date":p.expiry_date.strip()},request)
     s.commit()
     return {"ok":True,"user_id":target.id,"national_no":p.national_no.strip(),"license_number":p.license_number.strip(),"has_photo":bool(photo)}
 
