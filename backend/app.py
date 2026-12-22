@@ -1309,6 +1309,37 @@ def get_user_profile(user_id:int,s:Session=Depends(db),u:User=Depends(current_us
     if not target or target.deleted: raise HTTPException(404,"المستخدم غير موجود")
     return {"user_id":target.id,"company_name":target.company_name or "","company_logo":target.company_logo,"profile_data":target.profile_data or {}}
 
+class UserLicensePayload(BaseModel):
+    national_no:str=Field(default="",max_length=80)
+    license_number:str=Field(default="",max_length=80)
+    license_photo:Optional[str]=Field(default=None,max_length=1400000)
+    license_notes:str=Field(default="",max_length=2000)
+
+@app.get("/users/{user_id}/license")
+def get_user_license(user_id:int,s:Session=Depends(db),u:User=Depends(manager)):
+    target=s.get(User,user_id)
+    if not target or target.deleted or target.role=="owner": raise HTTPException(404,"المستخدم غير موجود")
+    data=target.profile_data or {}
+    return {"user_id":target.id,"name":target.full_name,"company_name":target.company_name or "","national_no":str(data.get("license_national_no") or data.get("national_no") or ""),"license_number":str(data.get("license_number") or ""),"license_photo":data.get("license_photo"),"license_notes":str(data.get("license_notes") or ""),"business_scopes":target.business_scopes or []}
+
+@app.put("/users/{user_id}/license")
+def update_user_license(user_id:int,p:UserLicensePayload,request:Request,s:Session=Depends(db),u:User=Depends(manager)):
+    target=s.get(User,user_id)
+    if not target or target.deleted or target.role=="owner": raise HTTPException(404,"المستخدم غير موجود")
+    photo=(p.license_photo or "").strip() or None
+    if photo and not (photo.startswith("data:image/jpeg;base64,") or photo.startswith("data:image/png;base64,") or photo.startswith("data:image/webp;base64,")):
+        raise HTTPException(400,"صيغة صورة المستخدم غير مدعومة")
+    if photo:
+        try: raw=base64.b64decode(photo.split(",",1)[1],validate=True)
+        except (ValueError,binascii.Error): raise HTTPException(400,"صورة المستخدم غير صالحة")
+        if not raw or len(raw)>1024*1024: raise HTTPException(413,"يجب ألا يتجاوز حجم صورة المستخدم 1 ميغابايت")
+    data=dict(target.profile_data or {})
+    data.update({"license_national_no":p.national_no.strip(),"license_number":p.license_number.strip(),"license_photo":photo,"license_notes":p.license_notes.strip()})
+    target.profile_data=data
+    audit(s,u,"user_license_updated","user",target.id,{"has_photo":bool(photo),"has_national_no":bool(p.national_no.strip()),"license_number":p.license_number.strip()},request)
+    s.commit()
+    return {"ok":True,"user_id":target.id,"national_no":p.national_no.strip(),"license_number":p.license_number.strip(),"has_photo":bool(photo)}
+
 @app.get("/users/{user_id}/inventory")
 def get_user_inventory(user_id:int,s:Session=Depends(db),u:User=Depends(manager)):
     target=s.get(User,user_id)
@@ -1386,7 +1417,7 @@ def update_public_site_settings(p:PublicSiteSettingsPayload, request:Request, s:
 
 @app.get("/users")
 def list_users(s:Session=Depends(db), _:User=Depends(manager)):
-    return [{"id":u.id,"username":u.username,"name":u.full_name,"email":u.email,"role":u.role,"active":u.active,"permissions":u.permissions or {},"company_name":u.company_name or "","business_scopes":u.business_scopes or [],"owner_commission_rate":float(u.owner_commission_rate if u.owner_commission_rate is not None else 1.5)} for u in s.scalars(select(User).where(User.deleted.is_(False))).all()]
+    return [{"id":u.id,"username":u.username,"name":u.full_name,"email":u.email,"role":u.role,"active":u.active,"permissions":u.permissions or {},"company_name":u.company_name or "","national_no":str((u.profile_data or {}).get("license_national_no") or (u.profile_data or {}).get("national_no") or ""),"license_number":str((u.profile_data or {}).get("license_number") or ""),"business_scopes":u.business_scopes or [],"owner_commission_rate":float(u.owner_commission_rate if u.owner_commission_rate is not None else 1.5)} for u in s.scalars(select(User).where(User.deleted.is_(False))).all()]
 @app.post("/users")
 def add_user(payload:UserCreate, request:Request, s:Session=Depends(db), u:User=Depends(manager)):
     validate_account_password(payload.password)
