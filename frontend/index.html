@@ -1823,6 +1823,47 @@ body>*:not(#print){display:none!important}
   // Keep the A4 invoice as page one and print the vehicle sale contract on page two.
   paperStyle.textContent+='@page{size:A4 portrait!important;margin:0!important}@media print{html,body{width:210mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important}#print{width:210mm!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important}#print .invoice-sheet{break-after:page!important;page-break-after:always!important;break-inside:avoid!important;page-break-inside:avoid!important}#print .vehicle-contract{box-sizing:border-box!important;width:202mm!important;height:289mm!important;min-height:289mm!important;max-height:289mm!important;margin:4mm auto!important;overflow:hidden!important;break-before:auto!important;page-break-before:auto!important;break-after:avoid-page!important;page-break-after:avoid!important}#print .vehicle-contract .vc-inner{box-sizing:border-box!important;width:100%!important}}';
  }
+
+ // A4 compact mode: reduce vertical blocks before measuring/scaling so the full invoice,
+ // including payment details, seal and signature, stays inside one physical A4 page.
+ if(paperSize==='A4'){
+  paperStyle.textContent += `@media print{
+   #print .invoice-sheet>.inner{padding:2mm 3mm 1.5mm!important;overflow:hidden!important}
+   #print .invoice-sheet .brandlogo{width:34mm!important;height:18mm!important;max-height:18mm!important}
+   #print .invoice-sheet .head{gap:2.5mm!important;padding-bottom:1.2mm!important}
+   #print .invoice-sheet .contact{padding:1.2mm 1.8mm!important;line-height:1.25!important}
+   #print .invoice-sheet .contact-title{font-size:9px!important;margin-bottom:.5mm!important;padding-bottom:.5mm!important}
+   #print .invoice-sheet .contact-line{padding:.25mm 0!important;font-size:8px!important}
+   #print .invoice-sheet .contact-line span,#print .invoice-sheet .contact-line b{font-size:8px!important}
+   #print .invoice-sheet .contact .companydata,#print .invoice-sheet .contact .companydata b,#print .invoice-sheet .contact .company-address-line,#print .invoice-sheet .contact .company-address-line b,#print .invoice-sheet .contact .company-address-line strong{font-size:7.5px!important;line-height:1.25!important}
+   #print .invoice-sheet .dochead{margin:1mm 0!important;padding:1mm 2mm!important}
+   #print .invoice-sheet .doctitle{font-size:14px!important}
+   #print .invoice-sheet .docno{font-size:9px!important;padding:.8mm 1.5mm!important}
+   #print .invoice-sheet .company-inline{margin:1mm 0!important;padding:1mm 1.8mm!important;line-height:1.25!important}
+   #print .invoice-sheet .company-inline>div:first-child{padding-bottom:.5mm!important;margin-bottom:.5mm!important}
+   #print .invoice-sheet .company-inline>div:first-child strong{font-size:10px!important}
+   #print .invoice-sheet .company-inline>div:last-child{gap:.7mm 2mm!important}
+   #print .invoice-sheet .company-inline>div:last-child>div{padding-top:.3mm!important}
+   #print .invoice-sheet .details{padding:.5mm 1mm!important;gap:0 1.5mm!important}
+   #print .invoice-sheet .details div{font-size:8px!important;line-height:1.2!important;padding:.5mm .5mm!important}
+   #print .invoice-sheet table{font-size:8px!important;line-height:1.2!important;margin-top:1mm!important}
+   #print .invoice-sheet th,#print .invoice-sheet td{font-size:8px!important;padding:.65mm .7mm!important}
+   #print .invoice-sheet .summary{gap:.8mm!important;margin-top:1mm!important}
+   #print .invoice-sheet .grand{font-size:9px!important;line-height:1.2!important;padding:.8mm .6mm!important}
+   #print .invoice-sheet .grand small{font-size:7px!important;margin-bottom:.3mm!important}
+   #print .invoice-sheet .payment-grid{gap:1mm!important;margin-top:1mm!important}
+   #print .invoice-sheet .payment-card{font-size:8px!important;line-height:1.2!important;padding:.8mm 1mm!important}
+   #print .invoice-sheet .payment-card h3{font-size:9px!important;margin-bottom:.5mm!important;padding-bottom:.4mm!important}
+   #print .invoice-sheet .qr{width:14mm!important;height:14mm!important;margin:.4mm auto!important;padding:.5mm!important}
+   #print .invoice-sheet .notes{font-size:7.5px!important;line-height:1.25!important;margin-top:.8mm!important;padding:.8mm 1.2mm!important}
+   #print .invoice-sheet .bottom{margin-top:1mm!important;gap:1mm!important}
+   #print .invoice-sheet .seal{width:25mm!important;height:25mm!important;min-width:25mm!important;padding:1.5mm!important;font-size:8px!important;line-height:1.2!important}
+   #print .invoice-sheet .signbox{font-size:8px!important}
+   #print .invoice-sheet .signline{margin-top:2.5mm!important;padding-top:.7mm!important}
+   #print .invoice-sheet .footer{font-size:6.5px!important;line-height:1.2!important;margin-top:.8mm!important;padding-top:.6mm!important;gap:.7mm 1.5mm!important}
+   #print .invoice-sheet .thanks{font-size:7px!important;margin-top:.5mm!important;padding-top:.4mm!important}
+  }`;
+ }
  p.appendChild(paperStyle);
  const qr=p.querySelector('.qr');if(qr&&!qr.complete){qr.loading='eager';qr.setAttribute('decoding','sync')}if(!overrideRecord){api('/audit-log/print?record_id='+encodeURIComponent(r.id)+'&invoice_no='+encodeURIComponent(r.invoice_no||'')+'&section='+encodeURIComponent(r.section),{method:'POST'}).catch(e=>console.warn('AIB print audit failed',e))}
  // Fit the complete invoice to the selected paper size while preserving readable type.
@@ -1854,7 +1895,7 @@ body>*:not(#print){display:none!important}
     const requiredHeight=Math.max(inner.scrollHeight,inner.getBoundingClientRect().height);
     const requiredWidth=Math.max(inner.scrollWidth,inner.getBoundingClientRect().width);
     const scale=Math.min(1,availableHeight/Math.max(1,requiredHeight),availableWidth/Math.max(1,requiredWidth));
-    inner.style.zoom=String(Math.max(.2,scale*.985));
+    inner.style.zoom=String(Math.max(.2,scale*(paperSize==='A4'?.94:.985)));
     inner.style.transformOrigin='top right';
    }
    // Keep the company seal and signature together and prevent either from being split.
