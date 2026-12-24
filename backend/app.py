@@ -4981,7 +4981,7 @@ def shop_page(request: Request, s: Session = Depends(db)):
                     "@type": "Offer",
                     "url": canonical,
                     "price": str(product.sale_price),
-                    "priceCurrency": str(product.currency or "USD"),
+                    "priceCurrency": str(product.sale_currency or "USD"),
                 }
             tags.append('<script type="application/ld+json">' + json.dumps(product_data, ensure_ascii=False).replace("</", "<\\/") + '</script>')
             page = page.replace("</head>", "".join(tags) + "</head>", 1)
