@@ -1342,6 +1342,36 @@ def update_user_license(user_id:int,p:UserLicensePayload,request:Request,s:Sessi
     s.commit()
     return {"ok":True,"user_id":target.id,"national_no":p.national_no.strip(),"license_number":p.license_number.strip(),"has_photo":bool(photo)}
 
+class OwnerCertificatePayload(BaseModel):
+    certificate_number:str=Field(default="AIB-OWN-000001",max_length=80)
+    certificate_photo:Optional[str]=Field(default=None,max_length=1400000)
+    issue_date:str=Field(default="",max_length=20)
+
+@app.get("/owner-certificate")
+def get_owner_certificate(u:User=Depends(manager)):
+    if u.role!="owner" or getattr(u,"_impersonated_by_owner_id",None):
+        raise HTTPException(403,"شهادة الملكية متاحة للمالك من حسابه الأصلي فقط")
+    data=u.profile_data or {}
+    return {"owner_id":u.id,"owner_name":u.full_name,"certificate_number":str(data.get("owner_certificate_number") or "AIB-OWN-000001"),"certificate_photo":data.get("owner_certificate_photo"),"issue_date":str(data.get("owner_certificate_issue_date") or "")}
+
+@app.put("/owner-certificate")
+def update_owner_certificate(p:OwnerCertificatePayload,request:Request,s:Session=Depends(db),u:User=Depends(manager)):
+    if u.role!="owner" or getattr(u,"_impersonated_by_owner_id",None):
+        raise HTTPException(403,"تعديل شهادة الملكية متاح للمالك من حسابه الأصلي فقط")
+    photo=(p.certificate_photo or "").strip() or None
+    if photo and not (photo.startswith("data:image/jpeg;base64,") or photo.startswith("data:image/png;base64,") or photo.startswith("data:image/webp;base64,")):
+        raise HTTPException(400,"صيغة الصورة غير مدعومة")
+    if photo:
+        try: raw=base64.b64decode(photo.split(",",1)[1],validate=True)
+        except (ValueError,binascii.Error): raise HTTPException(400,"الصورة غير صالحة")
+        if not raw or len(raw)>1024*1024: raise HTTPException(413,"يجب ألا يتجاوز حجم الصورة 1 ميغابايت")
+    data=dict(u.profile_data or {})
+    data.update({"owner_certificate_number":p.certificate_number.strip() or "AIB-OWN-000001","owner_certificate_photo":photo,"owner_certificate_issue_date":p.issue_date.strip()})
+    u.profile_data=data
+    audit(s,u,"owner_certificate_updated","user",u.id,{"has_photo":bool(photo),"certificate_number":data["owner_certificate_number"]},request)
+    s.commit()
+    return {"ok":True,"certificate_number":data["owner_certificate_number"],"has_photo":bool(photo)}
+
 @app.get("/users/{user_id}/inventory")
 def get_user_inventory(user_id:int,s:Session=Depends(db),u:User=Depends(manager)):
     target=s.get(User,user_id)
