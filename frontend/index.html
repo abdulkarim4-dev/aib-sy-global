@@ -691,6 +691,7 @@ async function completeAccountingLogin(d){
    try{const setup=await api('/auth/pin/setup',{method:'POST',body:{pin:String(pin)}});if(setup.access_token){token=setup.access_token;localStorage.setItem('aib_accounting_device_token',token)}break}catch(err){await aibAlert(err.message,'تعذر حفظ الرمز')}
   }
  }
+ if(me?.must_change_password){await forceEmployeePasswordChange();return}
  showPinGate();
 }
 function showPinGate(){
@@ -789,14 +790,14 @@ async function restoreRememberedSession(){
  token='';me=null;document.getElementById('app').classList.add('hidden');
  if(!deviceToken){document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden');return}
  token=deviceToken;
- try{me=await api('/auth/me');showPinGate()}
+ try{me=await api('/auth/me');if(me?.must_change_password){await forceEmployeePasswordChange()}else showPinGate()}
  catch(err){token='';me=null;localStorage.removeItem('aib_accounting_device_token');document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
 }
 restoreRememberedSession();
 async function forceEmployeePasswordChange(){
  while(me?.must_change_password){
   const password=await aibPrompt('هذه كلمة مرور مؤقتة. يجب تعيين كلمة مرور شخصية جديدة قبل استخدام تطبيق المحاسبة. يجب أن تتضمن 8 خانات على الأقل وحرفاً كبيراً وصغيراً ورقماً ورمزاً.',{title:'تغيير كلمة المرور إلزامي',placeholder:'كلمة المرور الجديدة',password:true});
-  if(password===null){logout();return}
+  if(password===null){logout();return false}
   const value=String(password);
   if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,256}$/.test(value)){await aibAlert('كلمة المرور يجب أن تتضمن 8 خانات على الأقل وحرفاً كبيراً وحرفاً صغيراً ورقماً ورمزاً.');continue}
   const confirm=await aibPrompt('أعد كتابة كلمة المرور الجديدة للتأكيد.',{title:'تأكيد كلمة المرور الجديدة',placeholder:'تأكيد كلمة المرور',password:true});
@@ -805,7 +806,8 @@ async function forceEmployeePasswordChange(){
   try{await api('/auth/first-login-password',{method:'POST',body:{new_password:value}});me.must_change_password=false;await aibAlert('تم تغيير كلمة المرور. يمكنك الآن استخدام حسابك.','تم بنجاح')}
   catch(e){await aibAlert(e.message,'تعذر تغيير كلمة المرور')}
  }
- showApp();
+ showPinGate();
+ return true;
 }
 function hasPerm(module,action){return me?.role==='owner'||!!me?.permissions?.[module]?.[action]}function showApp(){if(me?.must_change_password){forceEmployeePasswordChange();return}registerAibBackgroundWorker();syncAccountingPasskeyButton();document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('who').textContent=me.name+' · '+(me.role==='owner'?tr('owner'):tr('employee'));let impersonationBanner=document.getElementById('ownerImpersonationBanner');if(me.is_impersonating){if(!impersonationBanner){impersonationBanner=document.createElement('div');impersonationBanner.id='ownerImpersonationBanner';impersonationBanner.className='notice';impersonationBanner.style.cssText='margin:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #d97706;background:#fff7ed;color:#7c2d12';const layout=document.querySelector('#app > .layout');document.getElementById('app').insertBefore(impersonationBanner,layout)}impersonationBanner.innerHTML='<span>أنت تتصفح الآن حساب المستخدم: <b>'+esc(me.name||me.username)+'</b> بصلاحياته.</span><button class="btn secondary" onclick="returnToOwnerAccount()">العودة إلى حساب المالك</button>'}else if(impersonationBanner)impersonationBanner.remove();document.querySelectorAll('.owner-only').forEach(x=>x.classList.toggle('hidden',me.role!=='owner'));const walletNav=document.querySelector('[data-page="wallets"]');if(walletNav)walletNav.textContent=me.role==='owner'?'محافظ المستخدمين / محفظتي':'محفظتي';document.querySelector('[data-page="userProfile"]')?.classList.toggle('hidden',me.role==='owner'||!hasPerm('vehicles','sell'));document.querySelector('[data-page="inventory"]')?.classList.toggle('hidden',!hasPerm('inventory','view'));document.querySelector('[data-page="records"]')?.classList.toggle('hidden',me.role!=='owner');document.querySelector('[data-page="cash"]')?.classList.toggle('hidden',!hasPerm('cash','view'));const savedPage=sessionStorage.getItem('aib_current_page')||'dashboard';const validPages=['dashboard','records','inventory','cash','wallets','users','requests','audit','companyProfile','settings','onlineOrders','userProfile'];const allowed=page=>page==='dashboard'||page==='settings'||(page==='requests'&&me.role==='owner')||(page==='userProfile'&&me.role!=='owner'&&hasPerm('vehicles','sell'))||(page==='records'&&me.role==='owner')||(page==='inventory'&&hasPerm('inventory','view'))||(page==='cash'&&hasPerm('cash','view'))||(page==='wallets')||page==='onlineOrders'||(me.role==='owner'&&['users','audit','companyProfile'].includes(page));const target=validPages.includes(savedPage)&&allowed(savedPage)?savedPage:'dashboard';go(target,document.querySelector('[data-page="'+target+'"]'));refreshRequestBadge();refreshOnlineOrderBadge();refreshInventoryPendingBadge()}
 function logout(){clearAibInventoryQueue();token='';me=null;records=[];sessionStorage.removeItem('aib_current_page');sessionStorage.removeItem('aib_session_token');localStorage.removeItem('aib_remembered_token');localStorage.removeItem('aib_accounting_device_token');document.getElementById('app').classList.add('hidden');document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('password').value=''}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fmt(v){return Number(v||0).toLocaleString(lang==='ar'?'ar-SY':'en-US',{maximumFractionDigits:2})}function go(p,b){currentPage=p;sessionStorage.setItem('aib_current_page',p);document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));renderPage(p)}
