@@ -4924,19 +4924,19 @@ def home():
 
 @app.get("/shop", include_in_schema=False)
 def shop_page(request: Request, s: Session = Depends(db)):
-    # Server-render Open Graph metadata for social crawlers. Browser users still
-    # receive the exact existing storefront HTML and JavaScript application.
+    # Keep the existing storefront app while serving product-specific SEO metadata
+    # for each stable product URL used by product-card links and the sitemap.
     page = (FRONTEND_DIR / "shop.html").read_text(encoding="utf-8")
     product_id = request.query_params.get("product_id", "").strip()
     if product_id.isdigit():
         product = s.get(InventoryProduct, int(product_id))
         if product and product.active and product.is_store_visible:
+            from html import escape as html_escape
             title = (product.name or "منتج AIB").strip()
             description = (product.description or product.model or "شاهد تفاصيل المنتج في متجر AIB").strip()
+            canonical = str(request.base_url).rstrip("/") + "/shop?product_id=" + str(product.id)
             image_url = ""
             images = product.images if isinstance(product.images, list) else []
-            # Use AIB's public image endpoint so social crawlers can load both
-            # Supabase-backed images and legacy inline images through one URL.
             if images:
                 image_url = str(request.base_url).rstrip("/") + f"/public/products/{product.id}/image/0"
             if not image_url:
@@ -4946,24 +4946,45 @@ def shop_page(request: Request, s: Session = Depends(db)):
                         image_url = _storage_public_url(paths[0])
                     except Exception:
                         image_url = ""
+            tags = [
+                '<link rel="canonical" href="' + html_escape(canonical, quote=True) + '">',
+                '<meta name="description" content="' + html_escape(description[:300], quote=True) + '">',
+                '<meta property="og:type" content="product">',
+                '<meta property="og:site_name" content="AIB Store">',
+                '<meta property="og:title" content="' + html_escape(title, quote=True) + '">',
+                '<meta property="og:description" content="' + html_escape(description[:300], quote=True) + '">',
+                '<meta property="og:url" content="' + html_escape(canonical, quote=True) + '">',
+                '<meta name="twitter:card" content="summary_large_image">',
+                '<meta name="twitter:title" content="' + html_escape(title, quote=True) + '">',
+                '<meta name="twitter:description" content="' + html_escape(description[:300], quote=True) + '">',
+            ]
             if image_url:
-                from html import escape as html_escape
-                canonical = str(request.base_url).rstrip("/") + "/shop?product_id=" + str(product.id)
-                tags = (
-                    '<meta property="og:type" content="product">'
-                    '<meta property="og:site_name" content="AIB Store">'
-                    '<meta property="og:title" content="' + html_escape(title, quote=True) + '">'
-                    '<meta property="og:description" content="' + html_escape(description[:300], quote=True) + '">'
-                    '<meta property="og:url" content="' + html_escape(canonical, quote=True) + '">'
-                    '<meta property="og:image" content="' + html_escape(image_url, quote=True) + '">'
-                    '<meta property="og:image:secure_url" content="' + html_escape(image_url, quote=True) + '">'
-                    '<meta property="og:image:alt" content="' + html_escape(title, quote=True) + '">'
-                    '<meta name="twitter:card" content="summary_large_image">'
-                    '<meta name="twitter:title" content="' + html_escape(title, quote=True) + '">'
-                    '<meta name="twitter:description" content="' + html_escape(description[:300], quote=True) + '">'
-                    '<meta name="twitter:image" content="' + html_escape(image_url, quote=True) + '">'
-                )
-                page = page.replace("</head>", tags + "</head>", 1)
+                safe_image = html_escape(image_url, quote=True)
+                tags.extend([
+                    '<meta property="og:image" content="' + safe_image + '">',
+                    '<meta property="og:image:secure_url" content="' + safe_image + '">',
+                    '<meta property="og:image:alt" content="' + html_escape(title, quote=True) + '">',
+                    '<meta name="twitter:image" content="' + safe_image + '">',
+                ])
+            product_data = {
+                "@context": "https://schema.org",
+                "@type": "Product",
+                "name": title,
+                "description": description[:300],
+                "sku": str(product.sku or product.id),
+                "url": canonical,
+            }
+            if image_url:
+                product_data["image"] = [image_url]
+            if product.sale_price is not None:
+                product_data["offers"] = {
+                    "@type": "Offer",
+                    "url": canonical,
+                    "price": str(product.sale_price),
+                    "priceCurrency": str(product.currency or "USD"),
+                }
+            tags.append('<script type="application/ld+json">' + json.dumps(product_data, ensure_ascii=False).replace("</", "<\\/") + '</script>')
+            page = page.replace("</head>", "".join(tags) + "</head>", 1)
     return HTMLResponse(
         content=page,
         headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
