@@ -1273,91 +1273,48 @@ async function printUserLicense(id){
   const back='<section class="aib-license-page aib-license-back" dir="rtl"><div class="aib-license-frame"></div><div class="aib-license-back-pattern"></div><header class="aib-license-back-head"><img src="/aib-logo.png" alt="AIB"><div><div class="aib-license-company">مجموعة AIB التجارية</div><h1>التحقق من الرخصة وضوابط استخدامها</h1><div class="aib-license-en" dir="ltr">LICENSE SECURITY & TERMS OF USE</div></div></header><div class="aib-license-security-seal"><div class="aib-license-seal-inner"><b>AIB</b><span>SECURE<br>DOCUMENT</span><small>OFFICIAL LICENSE</small></div></div><section class="aib-license-back-content"><h2>شروط صلاحية الرخصة</h2><ol><li>تمنح هذه الرخصة لصاحبها صلاحية النشر ضمن الأقسام والأنواع والشركات المحددة في الوجه الأمامي فقط.</li><li>لا يجوز نقل الرخصة إلى مستخدم آخر أو مشاركة بيانات الحساب أو استخدامها خارج نطاق الصلاحيات المحددة.</li><li>تحتفظ إدارة AIB بحق تعديل الصلاحيات أو تعليق الرخصة أو إلغائها عند مخالفة الأنظمة والتعليمات.</li><li>تكون الرخصة سارية خلال المدة الموضحة في الوجه الأمامي، وبشرط بقاء الحساب فعالاً.</li><li>أي كشط أو تعديل أو طمس أو اختلاف في بيانات الرخصة يستوجب مراجعتها مع إدارة AIB.</li></ol><div class="aib-license-back-meta"><div><b>رقم الرخصة</b><strong dir="ltr">'+serial+'</strong></div><div><b>صاحب الرخصة</b><strong>'+esc(d.name||u.name||u.username)+'</strong></div><div><b>تاريخ الانتهاء</b><strong>'+esc(d.expiry_date?new Date(d.expiry_date+'T00:00:00').toLocaleDateString('en-GB',{year:'numeric',month:'2-digit',day:'2-digit'}):'غير محدد')+'</strong></div></div><footer class="aib-license-back-footer"><div>إدارة التراخيص<br><strong>AIB TRADING GROUP</strong></div><div class="aib-license-back-seal">AIB<br><small>OFFICIAL</small></div><div>للاستخدام الإداري<br><strong>وثيقة ذات وجهين</strong></div></footer><div class="aib-license-micro">AIB • OFFICIAL • AIB • AUTHORIZED • AIB • OFFICIAL • '+serial+'</div></section>';
   p.innerHTML=front+back;p.classList.remove('hidden');
   const style=document.createElement('style');style.id='aibLicenseOnePagePrintStyle';style.textContent=`
-  #print .aib-license-page{position:relative;box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;max-height:297mm;overflow:hidden;padding:13mm 14mm 12mm;margin:0 auto;background:#fff;color:#233746;font-family:Tahoma,Arial,sans-serif;font-size:10.5pt;line-height:1.55;border:0;isolation:isolate}
+  /* Clean, formal AIB license layout */
+  #print .aib-license-page{position:relative;box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;max-height:297mm;overflow:hidden;padding:15mm 17mm 16mm;margin:0 auto;background:#fff!important;color:#252d33!important;font-family:Tahoma,Arial,sans-serif;font-size:10.5pt;line-height:1.75;border:0;isolation:isolate}
   #print .aib-license-page *{box-sizing:border-box}
-  #print .aib-license-frame{position:absolute;inset:5mm;border:1.1mm double #52758a;outline:.35mm solid #d88a4d;outline-offset:1.5mm;pointer-events:none;z-index:3}
-  #print .aib-license-watermark{position:absolute;z-index:-1;top:105mm;left:-15mm;width:240mm;text-align:center;transform:rotate(-28deg);font-size:35pt;font-weight:900;letter-spacing:7mm;color:rgba(48,91,117,.055);white-space:nowrap}
-  #print .aib-license-head,#print .aib-license-back-head{display:flex;align-items:center;gap:6mm;padding:2mm 0 5mm;border-bottom:1mm solid #dc8749}
-  #print .aib-license-head>img:first-child,#print .aib-license-back-head>img{width:28mm;height:23mm;object-fit:contain}
-  #print .aib-license-brand{flex:1}
-  #print .aib-license-company{font-size:18pt;font-weight:900;color:#264e67}
-  #print .aib-license-head h1,#print .aib-license-back-head h1{font-size:15pt;line-height:1.45;margin:1mm 0;color:#304e61}
-  #print .aib-license-en{font-size:7.5pt;letter-spacing:.5px;color:#75838d}
-  #print .aib-license-photo{width:29mm;height:35mm;object-fit:cover;border:1mm solid #8da7b7;border-radius:2mm;padding:1mm;background:#fff}
-  #print .aib-license-no-photo{display:grid;place-items:center;text-align:center;font-size:8pt;color:#788995}
-  #print .aib-license-ribbon{display:flex;justify-content:space-between;align-items:center;margin:4mm 0;padding:2.5mm 4mm;background:#edf3f6;border-right:2mm solid #e18443;color:#31556b;font-weight:700}
-  #print .aib-license-data{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm 5mm;padding:4mm;margin:4mm 0;background:#f6f8f9;border:1px solid #d5e0e6;border-radius:2mm}
-  #print .aib-license-data>div{display:flex;gap:2mm;align-items:baseline}
-  #print .aib-license-data b{min-width:31mm;color:#42677d;font-size:9pt}
-  #print .aib-license-data span{font-weight:700;overflow-wrap:anywhere}
-  #print .aib-license-section{margin:4mm 0;padding:0 3mm;border-right:1mm solid #d8894d}
-  #print .aib-license-section h2,#print .aib-license-back-content h2{font-size:11.5pt;color:#315c75;margin:0 0 1.5mm;padding-bottom:1mm;border-bottom:.3mm solid #dce5ea}
-  #print .aib-license-section p{margin:1mm 0;overflow-wrap:anywhere}
-  #print .aib-license-two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
-  #print .aib-license-notes{white-space:pre-wrap;line-height:1.5}
-  #print .aib-license-sign{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:8mm;padding-top:4mm;border-top:.4mm solid #c8d5dc;font-weight:700}
-  #print .aib-license-sign span{display:block;margin-top:4mm;height:12mm;border:1px dashed #9aabb5;border-radius:1.5mm;color:transparent;padding:1mm}
-  #print .aib-license-micro{position:absolute;bottom:7mm;left:15mm;right:15mm;text-align:center;font-size:5.5pt;letter-spacing:1px;color:#6e8795;white-space:nowrap;overflow:hidden}
-  #print .aib-license-back{background:repeating-linear-gradient(45deg,rgba(49,91,116,.025) 0,rgba(49,91,116,.025) .35mm,transparent .35mm,transparent 2.2mm),#fff}
-  #print .aib-license-back-pattern{position:absolute;inset:25mm 15mm 25mm;z-index:-1;opacity:.5;background:repeating-radial-gradient(ellipse at center,transparent 0,transparent 8mm,rgba(61,111,139,.12) 8.2mm,transparent 8.5mm,transparent 13mm)}
-  #print .aib-license-back-head{margin-bottom:8mm}
-  #print .aib-license-security-seal{width:39mm;height:39mm;margin:0 auto 8mm;padding:2mm;border:1mm double #b87942;border-radius:50%;background:repeating-conic-gradient(from 0deg,#e9f0f3 0deg 5deg,#c7d7df 5deg 7deg,#f8f4ec 7deg 12deg);box-shadow:inset 0 0 0 1mm #fff,inset 0 0 0 1.5mm #6c8c9d}
-  #print .aib-license-seal-inner{height:100%;border:1px solid #55778a;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#31576d;text-align:center}
-  #print .aib-license-seal-inner b{font-size:22pt;letter-spacing:2px}
-  #print .aib-license-seal-inner span{font-size:6pt;font-weight:900;line-height:1.2}
-  #print .aib-license-seal-inner small{font-size:5pt;margin-top:1mm}
-  #print .aib-license-back-content{position:relative;z-index:1}
-  #print .aib-license-back-content ul,#print .aib-license-back-content ol{padding-right:7mm;margin:2mm 0 5mm;line-height:1.9}
-  #print .aib-license-important{margin:7mm 0;padding:4mm;border:1px solid #d6a06d;background:rgba(250,245,236,.92);border-radius:2mm;line-height:1.8}
-  #print .aib-license-back-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm;padding:4mm;background:rgba(239,244,247,.94);border:1px solid #d1dce2}
-  #print .aib-license-back-meta>div{display:flex;flex-direction:column;gap:1mm}
-  #print .aib-license-back-meta b{font-size:8pt;color:#617b8a}
-  #print .aib-license-back-meta strong{font-size:10pt;overflow-wrap:anywhere}
-  #print .aib-license-back-footer{display:flex;justify-content:space-between;align-items:center;margin-top:13mm;padding-top:4mm;border-top:1px solid #c5d2d9;text-align:center;font-size:9pt}
-  #print .aib-license-back-seal{width:23mm;height:23mm;border:1mm double #a96d3c;border-radius:50%;display:grid;align-content:center;color:#31576d;font-size:15pt;font-weight:900;line-height:1}
-  #print .aib-license-back-seal small{font-size:5pt}
-  /* AIB premium European-style license system */
-  #print .aib-license-page{background-color:#fbfcfd!important;color:#202d38!important;padding:14mm 15mm 13mm!important;font-family:Tahoma,Arial,sans-serif!important;line-height:1.62!important}
-  #print .aib-license-page:before{content:"";position:absolute;inset:8mm;pointer-events:none;border:0.25mm solid rgba(47,76,96,.22);z-index:0}
-  #print .aib-license-page:after{content:"AIB";position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-24deg);font-family:Arial,sans-serif;font-size:104pt;font-weight:900;letter-spacing:8mm;color:rgba(38,72,94,.035);z-index:0;pointer-events:none}
-  #print .aib-license-frame{inset:5mm!important;border:0.65mm solid #344d60!important;outline:0.25mm solid #e87536!important;outline-offset:1.2mm!important}
-  #print .aib-license-head,#print .aib-license-back-head{position:relative;z-index:1;gap:6mm!important;padding:3mm 3mm 5mm!important;border-bottom:1.2mm solid #263d50!important;background:linear-gradient(90deg,rgba(233,239,243,.92),rgba(255,255,255,.96) 58%,rgba(235,241,245,.9))!important}
-  #print .aib-license-head:after,#print .aib-license-back-head:after{content:"";position:absolute;bottom:-1.2mm;right:0;width:34mm;height:1.2mm;background:#e87536}
-  #print .aib-license-head>img:first-child,#print .aib-license-back-head>img{width:30mm!important;height:25mm!important;padding:1mm;object-fit:contain;background:#fff;border:0.35mm solid #d5dee4}
+  #print .aib-license-frame,#print .aib-license-watermark,#print .aib-license-back-pattern{display:none!important}
+  #print .aib-license-head,#print .aib-license-back-head{display:flex;align-items:center;gap:7mm;padding:0 0 6mm;border-bottom:0.35mm solid #aeb8bf;background:none!important}
+  #print .aib-license-head>img:first-child,#print .aib-license-back-head>img{width:24mm;height:21mm;object-fit:contain;padding:0;border:0;background:transparent}
   #print .aib-license-brand{flex:1;min-width:0}
-  #print .aib-license-company{font-size:19pt!important;font-weight:900!important;letter-spacing:.1px;color:#203b50!important}
-  #print .aib-license-head h1,#print .aib-license-back-head h1{font-size:16pt!important;font-weight:900!important;line-height:1.4!important;margin:2mm 0!important;color:#263e51!important}
-  #print .aib-license-en{font-family:Arial,sans-serif!important;font-size:7.3pt!important;font-weight:700;letter-spacing:1px!important;color:#667987!important}
-  #print .aib-license-photo{width:29mm!important;height:36mm!important;border:0.65mm solid #405d72!important;border-radius:1mm!important;padding:1mm!important;background:#fff!important}
-  #print .aib-license-ribbon{position:relative;z-index:1;margin:5mm 0!important;padding:3mm 4mm!important;background:linear-gradient(100deg,#263d50,#405b70)!important;border-right:2mm solid #e87536!important;color:#fff!important;letter-spacing:.15px}
-  #print .aib-license-ribbon strong{font-family:Arial,sans-serif;letter-spacing:1px;color:#fff}
-  #print .aib-license-data{position:relative;z-index:1;grid-template-columns:1fr 1fr!important;gap:0!important;margin:5mm 0!important;padding:2mm 4mm!important;background:rgba(255,255,255,.96)!important;border:0.35mm solid #cbd6de!important;border-radius:1mm!important}
-  #print .aib-license-data>div{min-height:12mm;padding:2.5mm 1mm!important;border-bottom:.25mm solid #e0e6ea;align-items:center!important;gap:2mm!important}
+  #print .aib-license-company{font-size:15pt;font-weight:700;color:#263b4a!important}
+  #print .aib-license-head h1,#print .aib-license-back-head h1{font-size:14pt;font-weight:700;line-height:1.5;margin:2mm 0;color:#26343e!important}
+  #print .aib-license-en{font-family:Arial,sans-serif;font-size:7pt;letter-spacing:.35px;color:#68747c}
+  #print .aib-license-photo{width:27mm;height:33mm;object-fit:cover;border:0.3mm solid #b8c0c6;border-radius:0;padding:1mm;background:#fff}
+  #print .aib-license-no-photo{display:grid;place-items:center;text-align:center;font-size:8pt;color:#78838a}
+  #print .aib-license-ribbon{display:flex;justify-content:space-between;align-items:center;gap:5mm;margin:6mm 0;padding:3mm 0;background:none!important;border:0;border-bottom:0.3mm solid #d5dadd;border-radius:0;color:#344653;font-weight:700}
+  #print .aib-license-ribbon strong{font-family:Arial,sans-serif;color:#263b4a;letter-spacing:.4px}
+  #print .aib-license-data{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;padding:2mm 0;margin:5mm 0 7mm;background:#fff!important;border:0;border-top:0.35mm solid #aeb8bf;border-bottom:0.35mm solid #aeb8bf;border-radius:0}
+  #print .aib-license-data>div{display:flex;gap:2mm;align-items:baseline;min-height:11mm;padding:2.5mm 0;border-bottom:0.2mm solid #e1e5e8}
   #print .aib-license-data>div:nth-last-child(-n+2){border-bottom:0}
-  #print .aib-license-data b{min-width:31mm!important;color:#536d80!important;font-size:8.5pt!important;font-weight:700}
-  #print .aib-license-data span{font-size:9.5pt;font-weight:800;color:#1f303d}
-  #print .aib-license-section{position:relative;z-index:1;margin:4mm 0!important;padding:0 3mm!important;border-right:1.2mm solid #e87536!important}
-  #print .aib-license-section h2,#print .aib-license-back-content h2{font-size:11pt!important;font-weight:900!important;color:#294a62!important;margin:0 0 2mm!important;padding:0 0 1.5mm!important;border-bottom:.35mm solid #cbd6de!important}
-  #print .aib-license-section p{font-size:9.3pt;line-height:1.65}
-  #print .aib-license-two{gap:5mm!important}
-  #print .aib-license-sign{position:relative;z-index:1;margin-top:7mm!important;padding-top:4mm!important;border-top:.45mm solid #aebdc7!important;color:#2d4354}
-  #print .aib-license-sign span{border:0!important;border-bottom:.4mm solid #718695!important;border-radius:0!important;height:10mm!important}
-  #print .aib-license-micro{z-index:2;bottom:7mm!important;color:#607787!important;font-family:Arial,sans-serif!important;font-size:5.2pt!important;letter-spacing:1.3px!important}
-  #print .aib-license-back{background:linear-gradient(145deg,#f8fafb,#fff 48%,#f2f6f8)!important}
-  #print .aib-license-back-pattern{inset:30mm 17mm 28mm!important;opacity:.34!important;background:repeating-radial-gradient(ellipse at center,transparent 0,transparent 7mm,rgba(49,83,105,.13) 7.15mm,transparent 7.45mm,transparent 11mm)!important}
-  #print .aib-license-back-head{margin-bottom:9mm!important}
-  #print .aib-license-security-seal{position:relative;z-index:1;width:40mm!important;height:40mm!important;margin:0 auto 9mm!important;border:1mm double #e87536!important;background:repeating-conic-gradient(from 0deg,#edf2f5 0deg 5deg,#c8d6df 5deg 7deg,#fff 7deg 12deg)!important;box-shadow:inset 0 0 0 1mm #fff,inset 0 0 0 1.5mm #49677d!important}
-  #print .aib-license-seal-inner{border-color:#49677d!important;color:#294a62!important}
-  #print .aib-license-back-content{position:relative;z-index:1;padding:0 3mm}
-  #print .aib-license-back-content ol{padding-right:8mm!important;margin:4mm 0 7mm!important;line-height:2!important;color:#293b49}
-  #print .aib-license-back-content ol li{padding:1.5mm 1mm;border-bottom:.25mm solid rgba(77,102,120,.16)}
-  #print .aib-license-back-meta{position:relative;z-index:1;gap:0!important;padding:4mm!important;background:rgba(235,241,245,.96)!important;border:0.4mm solid #bdcbd4!important}
-  #print .aib-license-back-meta>div{padding:1mm 3mm;border-left:.3mm solid #c3d0d8}
+  #print .aib-license-data b{min-width:32mm;color:#596873;font-size:9pt;font-weight:600}
+  #print .aib-license-data span{font-size:9.5pt;font-weight:600;color:#222d35;overflow-wrap:anywhere}
+  #print .aib-license-section{margin:5mm 0;padding:0;border:0}
+  #print .aib-license-section h2,#print .aib-license-back-content h2{font-size:10.5pt;font-weight:700;color:#344b5a;margin:0 0 2mm;padding:0 0 1.5mm;border:0;border-bottom:0.25mm solid #d5dadd}
+  #print .aib-license-section p{font-size:9.5pt;line-height:1.7;margin:1mm 0;overflow-wrap:anywhere}
+  #print .aib-license-two{display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+  #print .aib-license-notes{white-space:pre-wrap;line-height:1.7}
+  #print .aib-license-sign{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:9mm;padding-top:5mm;border-top:0.3mm solid #aeb8bf;font-size:9.5pt;font-weight:600;color:#34434d}
+  #print .aib-license-sign span{display:block;margin-top:3mm;height:15mm;border:0!important;border-bottom:0.3mm solid #7d8991!important;border-radius:0!important;color:transparent;padding:0}
+  #print .aib-license-sign>div{text-align:center}
+  #print .aib-license-micro{position:absolute;bottom:8mm;left:17mm;right:17mm;text-align:center;font-family:Arial,sans-serif;font-size:6pt;letter-spacing:.35px;color:#7b858b;white-space:nowrap;overflow:hidden}
+  #print .aib-license-back{background:#fff!important}
+  #print .aib-license-back-head{margin-bottom:9mm}
+  #print .aib-license-security-seal,#print .aib-license-seal-inner{display:none!important}
+  #print .aib-license-back-content{position:relative;z-index:1}
+  #print .aib-license-back-content ol{padding-right:7mm;margin:3mm 0 9mm;line-height:2.05;color:#303b43}
+  #print .aib-license-back-content ol li{padding:2mm 0;border-bottom:0.2mm solid #e3e7e9}
+  #print .aib-license-back-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;padding:4mm 0;background:#fff!important;border:0;border-top:0.3mm solid #aeb8bf;border-bottom:0.3mm solid #aeb8bf}
+  #print .aib-license-back-meta>div{display:flex;flex-direction:column;gap:2mm;padding:0 2mm;border:0;border-left:0.2mm solid #dce1e4}
   #print .aib-license-back-meta>div:last-child{border-left:0}
-  #print .aib-license-back-meta b{font-size:8pt!important;color:#61798a!important}
-  #print .aib-license-back-meta strong{font-size:10pt!important;color:#203b50}
-  #print .aib-license-back-footer{position:relative;z-index:1;margin-top:13mm!important;padding-top:5mm!important;border-top:.45mm solid #aebdc7!important;color:#354b5b}
-  #print .aib-license-back-seal{border:1mm double #e87536!important;color:#294a62!important}
+  #print .aib-license-back-meta b{font-size:8pt;color:#64717a}
+  #print .aib-license-back-meta strong{font-size:9.5pt;color:#26343e;overflow-wrap:anywhere}
+  #print .aib-license-back-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;margin-top:15mm;padding-top:5mm;border-top:0.3mm solid #aeb8bf;text-align:center;font-size:9pt;color:#34434d}
+  #print .aib-license-back-seal{width:32mm;height:22mm;border:0.3mm solid #89959d!important;border-radius:0!important;display:grid;align-content:center;color:#344b5a!important;font-size:13pt;font-weight:700;line-height:1;background:#fff}
+  #print .aib-license-back-seal small{font-size:6pt}
   @page{size:A4 portrait;margin:0}
   @media print{html,body{width:210mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}body>*:not(#print){display:none!important}#print{display:block!important;position:static!important;width:210mm!important;margin:0!important;padding:0!important;overflow:visible!important}#print .aib-license-page{width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;break-after:page!important;page-break-after:always!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}#print .aib-license-page:last-child{break-after:auto!important;page-break-after:auto!important}}
   `;
