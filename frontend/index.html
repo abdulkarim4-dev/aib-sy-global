@@ -1383,7 +1383,7 @@ async function issueUserCard(id){
   const email=esc(result.email||'غير مضاف');
   const safePassword=esc(password);
   let card=`
-   <section class="aib-employee-print-card" dir="rtl" style="width:90mm;min-height:58mm;margin:8mm auto;padding:0;overflow:hidden;box-sizing:border-box;border:1px solid #aeb8c2;border-radius:4mm;background:#fff;color:#202a33;font-family:Tahoma,Arial,sans-serif;box-shadow:0 2mm 5mm rgba(18,32,44,.12);-webkit-print-color-adjust:exact;print-color-adjust:exact">
+   <section class="aib-employee-print-card" dir="rtl" style="width:90mm;min-height:68mm;margin:8mm auto;padding:0;overflow:hidden;box-sizing:border-box;border:1px solid #aeb8c2;border-radius:4mm;background:#fff;color:#202a33;font-family:Tahoma,Arial,sans-serif;box-shadow:0 2mm 5mm rgba(18,32,44,.12);-webkit-print-color-adjust:exact;print-color-adjust:exact">
     <div style="height:3mm;background:linear-gradient(90deg,#242b32 0%,#53616d 55%,#e87536 82%,#3197ce 100%)"></div>
     <header style="display:flex;align-items:center;gap:4mm;padding:3.5mm 5mm 2.8mm;background:linear-gradient(135deg,#202830,#35434e);color:#fff">
      <img src="/aib-logo.png?v=20261113-aib2" alt="شعار AIB" style="display:block;width:27mm;height:17mm;object-fit:contain;object-position:center;background:transparent;flex:0 0 auto">
@@ -1403,6 +1403,11 @@ async function issueUserCard(id){
      <div style="display:flex;align-items:center;justify-content:space-between;gap:3mm;margin-top:2.5mm;padding:2mm 3mm;border:1px solid #d5dde3;border-radius:2mm;background:#f1f4f6">
       <div><div style="font-size:7px;color:#697781;margin-bottom:.5mm">كلمة المرور المؤقتة</div><div dir="ltr" style="font-size:11px;font-weight:900;letter-spacing:.35px;overflow-wrap:anywhere">__PASSWORD__</div></div>
       <div style="font-size:7px;color:#65727c;text-align:left;white-space:nowrap">بيانات سرية<br>للاستخدام الشخصي</div>
+     </div>
+     <div style="margin-top:2.5mm;padding:2mm 3mm;border:1px solid #b9d6e8;border-radius:2mm;background:#eef7fc;text-align:center">
+      <div style="font-size:7px;color:#526b7a;margin-bottom:1mm;font-weight:700">رابط الدخول المباشر إلى تطبيق المحاسبة</div>
+      <a href="https://aibtradinggroup.com/accounting" target="_blank" rel="noopener" style="display:block;padding:2mm 3mm;border-radius:2mm;background:#176b9c;color:#fff;text-decoration:underline;font-size:10px;font-weight:900">اضغط هنا للدخول إلى تطبيق المحاسبة</a>
+      <div dir="ltr" style="margin-top:1mm;font-size:7px;color:#315d78;overflow-wrap:anywhere">https://aibtradinggroup.com/accounting</div>
      </div>
     </div>
     <footer style="display:flex;justify-content:space-between;align-items:center;gap:3mm;padding:1.8mm 5mm;background:#e9eef1;border-top:1px solid #d5dde3;font-size:7px;color:#596772">
