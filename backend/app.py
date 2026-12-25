@@ -160,6 +160,15 @@ class AccountingPasswordReset(Base):
     used_at: Mapped[Optional[datetime]]=mapped_column(DateTime(timezone=True),nullable=True)
     created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),default=lambda:datetime.now(timezone.utc))
 
+class AccountingPinReset(Base):
+    __tablename__="accounting_pin_resets"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    user_id: Mapped[int]=mapped_column(ForeignKey("users.id"),index=True)
+    token_hash: Mapped[str]=mapped_column(String(64),unique=True,index=True)
+    expires_at: Mapped[datetime]=mapped_column(DateTime(timezone=True))
+    used_at: Mapped[Optional[datetime]]=mapped_column(DateTime(timezone=True),nullable=True)
+    created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),default=lambda:datetime.now(timezone.utc))
+
 class StoreCustomer(Base):
     __tablename__="store_customers"
     id: Mapped[int]=mapped_column(primary_key=True)
@@ -411,7 +420,7 @@ app=FastAPI(title="AIB Accounting API", version="1.0.0")
 class _SensitiveQueryLogFilter(logging.Filter):
     """Redact authentication secrets from Uvicorn access-log request targets."""
     _sensitive_query = re.compile(
-        r"(?i)([?&](?:code|state|password_change_token)=)[^&\s\"'<>]*"
+        r"(?i)([?&](?:code|state|token|password_change_token)=)[^&\s\"'<>]*"
     )
 
     def filter(self, record: logging.LogRecord) -> bool:
@@ -681,6 +690,12 @@ class AccountingPinSetupPayload(BaseModel):
 class AccountingPinChangePayload(BaseModel):
     current_pin: str = Field(pattern=r"^\d{4}$")
     new_pin: str = Field(pattern=r"^\d{4}$")
+class AccountingPinResetRequestPayload(BaseModel):
+    email: str = Field(min_length=5,max_length=254)
+class AccountingPinResetConfirmPayload(BaseModel):
+    token: str = Field(min_length=32,max_length=256)
+    new_pin: str = Field(pattern=r"^\d{4}$")
+
 
 class AccountingLoginResendPayload(BaseModel):
     challenge_id:int
@@ -704,6 +719,57 @@ def login(form:OAuth2PasswordRequestForm=Depends(), request:Request=None, s:Sess
     audit(s,u,"login","user",u.id,{"method":"password_device_session"},request)
     s.commit()
     return {"access_token":token_for(u,email_otp_verified=True,pin_verified=False),"token_type":"bearer","user":accounting_login_user_payload(u),"pin_setup_required":not bool(u.accounting_pin_hash)}
+
+
+@app.post("/auth/pin-reset/request")
+def request_accounting_pin_reset(p:AccountingPinResetRequestPayload,request:Request,s:Session=Depends(db)):
+    email=p.email.strip().lower()
+    generic={"ok":True,"message":"إذا كان البريد الإلكتروني موثقاً ومرتبطاً بحساب نشط، فسيصلك رابط استعادة رمز الدخول خلال دقائق."}
+    u=s.scalar(select(User).where(func.lower(User.email)==email,User.email_verified.is_(True),User.active.is_(True),User.deleted.is_(False)))
+    if not u: return generic
+    now=datetime.now(timezone.utc)
+    recent=s.scalar(select(AccountingPinReset).where(AccountingPinReset.user_id==u.id,AccountingPinReset.created_at>now-timedelta(minutes=1)).order_by(AccountingPinReset.created_at.desc()).limit(1))
+    if recent: return generic
+    raw_token=secrets.token_urlsafe(40)
+    digest=hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    s.query(AccountingPinReset).filter(AccountingPinReset.user_id==u.id,AccountingPinReset.used_at.is_(None)).update({AccountingPinReset.used_at:now},synchronize_session=False)
+    reset=AccountingPinReset(user_id=u.id,token_hash=digest,expires_at=now+timedelta(minutes=30))
+    s.add(reset);s.flush()
+    reset_url=str(request.base_url).rstrip("/")+"/auth/pin-reset?token="+raw_token
+    try:
+        send_aib_email(u.email,"استعادة رمز الدخول للمحاسبة – مجموعة AIB",
+            "وصلنا طلب لاستعادة رمز الدخول المكوّن من أربعة أرقام. افتح الرابط خلال 30 دقيقة لاختيار رمز جديد: "+reset_url+"\nإذا لم تطلب ذلك، تجاهل الرسالة.",
+            f"""<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><body style="margin:0;background:#f2f5f7;padding:24px;font-family:Tahoma,Arial"><div style="max-width:520px;margin:auto;background:#fff;border:1px solid #e4eaf0;border-radius:16px;overflow:hidden"><div style="background:#172b3b;padding:22px;text-align:center;color:#fff"><b style="font-size:27px">AIB</b><div>مجموعة AIB التجارية</div></div><div style="padding:28px;text-align:center;color:#243342"><h2>استعادة رمز الدخول</h2><p style="line-height:2">اضغط الزر لإعداد رمز دخول جديد من أربعة أرقام. الرابط صالح لمدة 30 دقيقة ولمرة واحدة فقط.</p><a href="{html.escape(reset_url,quote=True)}" style="display:inline-block;background:#e58a42;color:#fff;text-decoration:none;padding:13px 25px;border-radius:9px;font-weight:bold">إعادة تعيين رمز الدخول</a><p style="font-size:12px;color:#697887;margin-top:22px">إذا لم تطلب الاستعادة، تجاهل هذه الرسالة ولن يتغير رمزك.</p></div></div></body></html>""")
+    except Exception:
+        s.rollback()
+        raise HTTPException(503,"تعذر إرسال رابط الاستعادة. تحقق من إعدادات البريد وحاول لاحقاً.")
+    audit(s,u,"accounting_pin_reset_requested","user",u.id,{"reset_id":reset.id},request)
+    s.commit()
+    return generic
+
+@app.get("/auth/pin-reset",response_class=HTMLResponse)
+def accounting_pin_reset_page(token:str):
+    safe_token=html.escape(token,quote=True)
+    return HTMLResponse(f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>استعادة رمز الدخول - AIB</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5f7;font-family:Tahoma,Arial;color:#243342;min-height:100vh;display:grid;place-items:center;padding:18px}.card{width:min(100%,440px);background:#fff;border:1px solid #e2e8ee;border-radius:18px;padding:28px;box-shadow:0 12px 35px #172b3b14}h1{font-size:23px;margin:0 0 8px}p{line-height:1.9;color:#657484}label{display:block;margin:15px 0 7px}input{width:100%;padding:14px;border:1px solid #d5dde5;border-radius:9px;font-size:22px;letter-spacing:8px;text-align:center}button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:9px;background:#e58a42;color:white;font-weight:bold;font-size:16px}#msg{font-size:14px;letter-spacing:0}</style></head><body><main class="card"><h1>استعادة رمز الدخول</h1><p>أنشئ رمزاً جديداً من أربعة أرقام لحسابك في تطبيق المحاسبة.</p><form id="f"><input type="hidden" name="token" value="{safe_token}"><label for="pin">رمز الدخول الجديد</label><input id="pin" name="new_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required><label for="confirm">تأكيد رمز الدخول</label><input id="confirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required><button id="submit" type="submit">حفظ رمز الدخول الجديد</button><p id="msg" role="status"></p></form></main><script>document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,p=f.new_pin.value,c=document.getElementById('confirm').value,m=document.getElementById('msg'),b=document.getElementById('submit');if(!/^\\d{4}$/.test(p)){m.textContent='يجب إدخال أربعة أرقام بالضبط.';return}if(p!==c){m.textContent='الرمزان غير متطابقين.';return}b.disabled=true;try{const r=await fetch('/auth/pin-reset/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:f.token.value,new_pin:p})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'تعذر حفظ الرمز');f.innerHTML='<h1>تم تغيير رمز الدخول بنجاح</h1><p>يمكنك العودة إلى تطبيق المحاسبة والدخول بالرمز الجديد.</p><a href="/accounting">العودة إلى تطبيق المحاسبة</a>';}catch(err){m.textContent=err.message;b.disabled=false}});</script></body></html>""")
+
+@app.post("/auth/pin-reset/confirm")
+def confirm_accounting_pin_reset(p:AccountingPinResetConfirmPayload,request:Request,s:Session=Depends(db)):
+    digest=hashlib.sha256(p.token.encode("utf-8")).hexdigest()
+    now=datetime.now(timezone.utc)
+    reset=s.scalar(select(AccountingPinReset).where(AccountingPinReset.token_hash==digest))
+    if not reset or reset.used_at or reset.expires_at<now:
+        raise HTTPException(400,"رابط الاستعادة غير صالح أو منتهي. اطلب رابطاً جديداً.")
+    u=s.get(User,reset.user_id)
+    if not u or not u.active or u.deleted:
+        raise HTTPException(400,"تعذر استعادة رمز الدخول لهذا الحساب.")
+    reset.used_at=now
+    u.accounting_pin_hash=password_hash.hash(p.new_pin)
+    u.failed_logins=0
+    u.locked_until=None
+    s.query(AccountingPinReset).filter(AccountingPinReset.user_id==u.id,AccountingPinReset.used_at.is_(None),AccountingPinReset.id!=reset.id).update({AccountingPinReset.used_at:now},synchronize_session=False)
+    audit(s,u,"accounting_pin_reset_completed","user",u.id,{"reset_id":reset.id},request)
+    s.commit()
+    return {"ok":True,"message":"تم تعيين رمز الدخول الجديد بنجاح."}
 
 @app.post("/auth/password-reset/request")
 def request_accounting_password_reset(p:AccountingPasswordResetRequestPayload,request:Request,s:Session=Depends(db)):
