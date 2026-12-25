@@ -2232,8 +2232,19 @@ def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db
     image_data=(image_row[0] if image_row else (image_result.scalar_one_or_none() if image_result is None or not hasattr(image_result,"first") else None))
     storage_path=(image_row[1] if image_row else None)
     if storage_path:
-        try: return RedirectResponse(_storage_public_url(storage_path),status_code=307)
-        except Exception as exc: logging.warning("Public Storage redirect failed for product %s: %s",product_id,exc)
+        try:
+            base,key=_supabase_storage_config()
+            from urllib.parse import quote
+            safe_path="/".join(quote(part,safe="") for part in str(storage_path).split("/") if part)
+            storage_url=f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}/{safe_path}"
+            storage_request=UrlRequest(storage_url,headers={"apikey":key,"Authorization":f"Bearer {key}"})
+            with urlopen(storage_request,timeout=20) as storage_response:
+                storage_bytes=storage_response.read()
+                storage_type=storage_response.headers.get_content_type() or "image/webp"
+            if storage_bytes:
+                return Response(content=storage_bytes,media_type=storage_type,headers={"Cache-Control":"public, max-age=31536000, immutable"})
+        except Exception as exc:
+            logging.warning("Public Storage image proxy failed for product %s image %s: %s",product_id,image_index,exc)
     if image_data is None:
         raise HTTPException(404,"الصورة غير موجودة")
     if not isinstance(image_data,str) or "," not in image_data:
@@ -4891,7 +4902,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, response:
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
-        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[_storage_public_url(path) if path else f"/public/products/{p.id}/image/{i}" for i,path in enumerate((image_paths.get(p.id,[]) + [None]*image_counts.get(p.id,0))[:image_counts.get(p.id,0)])],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
+        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
     # Bound memory and retain only a short freshness window so stock/price edits appear quickly.
     if len(_public_products_cache["value"])>=_PUBLIC_PRODUCTS_CACHE_MAX:
         _public_products_cache["value"].clear();_public_products_cache["at"].clear()
