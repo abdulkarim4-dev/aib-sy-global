@@ -2398,14 +2398,14 @@ gtag('config','G-M2L5CTJSXB',{send_page_view:true});
   if(window.__aibGaEventsInstalled)return;
   window.__aibGaEventsInstalled=true;
   function send(name,params){if(typeof window.gtag==='function')window.gtag('event',name,Object.assign({page_location:location.href,page_title:document.title},params||{}));}
-  function clean(s){return String(s||'').replace(/\\s+/g,' ').trim().slice(0,180);}
+  function clean(s){return String(s||'').replace(/\s+/g,' ').trim().slice(0,180);}
   document.addEventListener('click',function(e){
     var el=e.target&&e.target.closest?e.target.closest('a,button,[role="button"],.cat,.compact-product,.product'):null;
     if(!el)return;
     var href=el.href||el.getAttribute('href')||'';
     var label=clean(el.innerText||el.getAttribute('aria-label')||el.title);
     var context=clean(el.closest('article,.product,.compact-product,.product-detail-page,.contact-item,.social-block')?.innerText||'');
-    if(/wa\\.me|whatsapp/i.test(href+' '+label)){
+    if(/wa\.me|whatsapp/i.test(href+' '+label)){
       send('whatsapp_click',{link_url:href,link_text:label,product_or_section:context});
     }else if(/^tel:/i.test(href)||/اتصل|اتصال|call/i.test(label)){
       send('phone_click',{link_url:href,link_text:label,product_or_section:context});
