@@ -5020,6 +5020,18 @@ def home():
         headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
+@app.get("/privacy-policy", include_in_schema=False)
+def privacy_policy_page():
+    return FileResponse(FRONTEND_DIR / "privacy-policy.html", media_type="text/html", headers={"Cache-Control": "public, max-age=300"})
+
+@app.get("/terms", include_in_schema=False)
+def terms_page():
+    return FileResponse(FRONTEND_DIR / "terms.html", media_type="text/html", headers={"Cache-Control": "public, max-age=300"})
+
+@app.get("/returns-warranty", include_in_schema=False)
+def returns_warranty_page():
+    return FileResponse(FRONTEND_DIR / "returns-warranty.html", media_type="text/html", headers={"Cache-Control": "public, max-age=300"})
+
 @app.get("/shop", include_in_schema=False)
 def shop_page(request: Request, s: Session = Depends(db)):
     # Keep the existing storefront app while serving product-specific SEO metadata
