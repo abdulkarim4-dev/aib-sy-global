@@ -507,7 +507,60 @@ input:focus,select:focus,textarea:focus{
   text-shadow:0 2px 8px #000,0 1px 3px #000!important;
 }
 </style>
-<style id="aib-legal-footer-style">.aib-legal-footer{display:flex;justify-content:center;align-items:center;gap:10px 22px;flex-wrap:wrap;width:min(760px,100%);margin:8px auto 0;padding-top:14px;border-top:1px solid #e3e9ee}.aib-legal-footer a{color:#287fb6!important;text-decoration:none;font-size:12px;font-weight:800;padding:5px 2px}.aib-legal-footer a:hover{text-decoration:underline;color:#d96d32!important}.aib-legal-copyright{color:#87939d;font-size:10px}@media(max-width:520px){.aib-legal-footer{gap:8px 14px}.aib-legal-footer a{font-size:11px}}</style></head><body><header class="wrap top"><div class="brand"><a class="brand-logo-link" href="/" aria-label="العودة إلى الصفحة الرئيسية"><img class="brand-mark" src="/aib-logo.png?v=20261113-aib2" alt="شعار مجموعة AIB"></a><div><b>AIB GROUP</b><small>مجموعة AIB التجارية</small></div></div><div class="menu"><button class="hamb" id="menuToggle" type="button" aria-label="فتح القائمة الرئيسية" aria-expanded="false" aria-controls="mainMenu"><span></span><span></span><span></span></button></div></header><div class="menu-backdrop" id="menuBackdrop" onclick="closeMainMenu()" aria-hidden="true"></div><aside class="menu-drawer" id="mainMenu" aria-label="القائمة الرئيسية" aria-hidden="true"><div class="menu-drawer-head"><div><small>AIB TRADING GROUP</small><strong>القائمة الرئيسية</strong></div><button class="menu-close" type="button" onclick="closeMainMenu()" aria-label="إغلاق القائمة">×</button></div><div class="menu-welcome"><span class="menu-welcome-mark">AIB</span><div><strong>أهلاً بك في مجموعة AIB</strong><small>تجارة وخدمات متكاملة</small></div></div><nav class="menu-list"><a href="#categories" onclick="closeMainMenu()"><i>01</i><span><b>أقسام المتجر</b><small>السيارات وقطع الغيار والمعدات</small></span><em>‹</em></a><a href="#services" onclick="closeMainMenu()"><i>02</i><span><b>خدماتنا</b><small>الصيانة والتصليح والحلول الفنية</small></span><em>‹</em></a><a href="/shop"><i>03</i><span><b>متجر AIB</b><small>تصفح المنتجات والمخزون</small></span><em>‹</em></a><a href="#contact" onclick="closeMainMenu()"><i>04</i><span><b>تواصل معنا</b><small>الهاتف والبريد ووسائل التواصل</small></span><em>‹</em></a></nav><div class="menu-drawer-footer"><span>ثقة في التجارة · خبرة في قطع الغيار</span></div></aside>
+<style id="aib-legal-footer-style">.aib-legal-footer{display:flex;justify-content:center;align-items:center;gap:10px 22px;flex-wrap:wrap;width:min(760px,100%);margin:8px auto 0;padding-top:14px;border-top:1px solid #e3e9ee}.aib-legal-footer a{color:#287fb6!important;text-decoration:none;font-size:12px;font-weight:800;padding:5px 2px}.aib-legal-footer a:hover{text-decoration:underline;color:#d96d32!important}.aib-legal-copyright{color:#87939d;font-size:10px}@media(max-width:520px){.aib-legal-footer{gap:8px 14px}.aib-legal-footer a{font-size:11px}}</style><!-- Google Analytics 4 - AIB -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M2L5CTJSXB"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-M2L5CTJSXB',{send_page_view:true});
+(function(){
+  if(window.__aibGaEventsInstalled)return;
+  window.__aibGaEventsInstalled=true;
+  function send(name,params){if(typeof window.gtag==='function')window.gtag('event',name,Object.assign({page_location:location.href,page_title:document.title},params||{}));}
+  function clean(s){return String(s||'').replace(/\\s+/g,' ').trim().slice(0,180);}
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('a,button,[role="button"],.cat,.compact-product,.product'):null;
+    if(!el)return;
+    var href=el.href||el.getAttribute('href')||'';
+    var label=clean(el.innerText||el.getAttribute('aria-label')||el.title);
+    var context=clean(el.closest('article,.product,.compact-product,.product-detail-page,.contact-item,.social-block')?.innerText||'');
+    if(/wa\\.me|whatsapp/i.test(href+' '+label)){
+      send('whatsapp_click',{link_url:href,link_text:label,product_or_section:context});
+    }else if(/^tel:/i.test(href)||/اتصل|اتصال|call/i.test(label)){
+      send('phone_click',{link_url:href,link_text:label,product_or_section:context});
+    }else if(el.matches('.cat,[data-category],.category-card')){
+      send('select_category',{category_name:label,category_id:el.getAttribute('data-category')||''});
+    }else if(el.matches('.compact-product,.product')||el.closest('.compact-product,.product')){
+      send('select_item',{item_name:label||clean(el.closest('.compact-product,.product')?.innerText),item_list_name:clean(document.querySelector('h2,h3')?.innerText)});
+    }else if(/cart|سلة|أضف للسلة|اضافة للسلة/i.test(label)){
+      send('add_to_cart',{item_name:context||label});
+    }
+    if(href && /^https?:/i.test(href) && new URL(href,location.href).origin!==location.origin){
+      send('outbound_contact_or_link',{link_url:href,link_text:label});
+    }
+  },true);
+  function observeSections(){
+    if(!('IntersectionObserver'in window))return;
+    var seen=new WeakSet();
+    var nodes=document.querySelectorAll('main section,section[id], [data-section]');
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){
+      if(entry.isIntersecting&&!seen.has(entry.target)){seen.add(entry.target);send('section_view',{section_name:clean(entry.target.querySelector('h1,h2,h3')?.innerText||entry.target.id||entry.target.getAttribute('data-section'))});}
+    });},{threshold:.45});
+    nodes.forEach(function(n){io.observe(n);});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observeSections,{once:true});else observeSections();
+  var lastItem='';
+  var mo=new MutationObserver(function(){
+    var modal=document.querySelector('.product-modal.open,.product-modal[aria-hidden="false"],.product-detail-page');
+    if(!modal)return;
+    var title=clean(modal.querySelector('h1,h2,h3')?.innerText);
+    if(title&&title!==lastItem){lastItem=title;send('view_item',{item_name:title,item_id:location.pathname+location.search});}
+  });
+  if(document.documentElement)mo.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','aria-hidden'],childList:true});
+})();
+</script>
+</head><body><header class="wrap top"><div class="brand"><a class="brand-logo-link" href="/" aria-label="العودة إلى الصفحة الرئيسية"><img class="brand-mark" src="/aib-logo.png?v=20261113-aib2" alt="شعار مجموعة AIB"></a><div><b>AIB GROUP</b><small>مجموعة AIB التجارية</small></div></div><div class="menu"><button class="hamb" id="menuToggle" type="button" aria-label="فتح القائمة الرئيسية" aria-expanded="false" aria-controls="mainMenu"><span></span><span></span><span></span></button></div></header><div class="menu-backdrop" id="menuBackdrop" onclick="closeMainMenu()" aria-hidden="true"></div><aside class="menu-drawer" id="mainMenu" aria-label="القائمة الرئيسية" aria-hidden="true"><div class="menu-drawer-head"><div><small>AIB TRADING GROUP</small><strong>القائمة الرئيسية</strong></div><button class="menu-close" type="button" onclick="closeMainMenu()" aria-label="إغلاق القائمة">×</button></div><div class="menu-welcome"><span class="menu-welcome-mark">AIB</span><div><strong>أهلاً بك في مجموعة AIB</strong><small>تجارة وخدمات متكاملة</small></div></div><nav class="menu-list"><a href="#categories" onclick="closeMainMenu()"><i>01</i><span><b>أقسام المتجر</b><small>السيارات وقطع الغيار والمعدات</small></span><em>‹</em></a><a href="#services" onclick="closeMainMenu()"><i>02</i><span><b>خدماتنا</b><small>الصيانة والتصليح والحلول الفنية</small></span><em>‹</em></a><a href="/shop"><i>03</i><span><b>متجر AIB</b><small>تصفح المنتجات والمخزون</small></span><em>‹</em></a><a href="#contact" onclick="closeMainMenu()"><i>04</i><span><b>تواصل معنا</b><small>الهاتف والبريد ووسائل التواصل</small></span><em>‹</em></a></nav><div class="menu-drawer-footer"><span>ثقة في التجارة · خبرة في قطع الغيار</span></div></aside>
 <main class="wrap"><section class="hero"><div class="hero-in"><div class="eyebrow">AIB TRADING GROUP</div><h1>مجموعة AIB التجارية</h1><p>وجهتك للسيارات وقطع الغيار والمحركات والشاحنات والمعدات، مع خدمات صيانة وتواصل مباشر.</p><div class="hero-actions"><a class="btn" href="/shop">اكتشف متجر AIB</a><a class="btn alt" href="#services">تعرّف على خدماتنا</a></div></div></section>
 <section id="categories" class="section"><div class="section-head"><div><h2>أقسام مجموعة AIB</h2><p>اختَر المجال الذي تبحث عنه واستكشف منتجاتنا وخدماتنا المتخصصة</p></div></div><div class="cats"><a class="cat" href="/shop?category=parts"><img src="https://www.sovab-renault-batilly.fr/data/rayonnage-pieces-detachees-voitures-sans-permis.jpg" alt="قطع الغيار" loading="lazy"><span>قطع الغيار</span></a><a class="cat" href="/shop?category=engines"><img src="https://jjengineparts.com/cdn/shop/files/480150088_1165704045557837_8959640609936465919_n.jpg?v=1756388997&width=1600" alt="المحركات وعلب السرعة" loading="lazy"><span>المحركات وعلب السرعة</span></a><a class="cat" href="/shop?category=cars"><img src="https://www.marielizak.com/media/upload/2023/05/4L4A6324-960x636.jpg" alt="السيارات السياحية" loading="lazy"><span>السيارات السياحية</span></a><a class="cat" href="/shop?category=trucks"><img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1600&q=90" alt="الشاحنات" loading="lazy"><span>الشاحنات</span></a><a class="cat" href="/shop?category=heavy"><img src="https://s7d2.scene7.com/is/image/Caterpillar/CM20190621-90fde-a9119" alt="الحفارات والمعدات الثقيلة" loading="lazy"><span>الحفارات والمعدات الثقيلة</span></a><a class="cat" href="/shop?category=agri"><img src="https://www.deere.ch/assets/images/region2/products/john_deere_8r_versatility_large_52c0ed421f3b192a1d7e03cb968f55e8b2ef8240.jpg" alt="الجرارات والمعدات الزراعية" loading="lazy"><span>المعدات الزراعية</span></a><a class="cat" href="/shop?category=harvesters"><img src="https://www.deere.lu/assets/images/region-2/our-company/news/press-releases/2024/T5-T6-combines-focus-on-operator-comfort-and-harvesting-technology_01web.jpg" alt="الحصادات الزراعية" loading="lazy"><span>الحصادات الزراعية</span></a><a class="cat" href="/shop?category=trailers"><img src="https://spezialachsen.bpw.de/fileadmin/user_upload/trailersammlung_ret_16zu9_web.jpg" alt="مجموعة متنوعة من المقطورات التجارية ومقطورات نقل السيارات والمعدات والبضائع" loading="lazy"><span>المقطورات</span></a><a class="cat" href="/shop?category=generators"><img src="https://upload.wikimedia.org/wikipedia/commons/a/ad/Enclosed_Caterpillar_C15_Generator_Set.JPG" alt="المولدات الكهربائية" loading="lazy"><span>المولدات الكهربائية</span></a><a class="cat" href="/shop?category=forklifts"><img src="https://www.icaew.com/-/media/corporate/images/technical/tax/tax-faculty/taxline/2026/01-jan/fork-lift-truck-in-warehouse.ashx?ch=900&cw=1600&cx=0.5&cy=0.5" alt="الرافعات الشوكية والستافات" loading="lazy"><span>الرافعات الشوكية (الستافات)</span></a><a class="cat" href="/shop?category=motorcycles"><img src="https://immagini.insella.it/sites/default/files/styles/1240w_fallback/public/2025/01/concessionario_claro1.jpg" alt="الدراجات النارية" loading="lazy"><span>الدراجات النارية</span></a></div></section>
 
