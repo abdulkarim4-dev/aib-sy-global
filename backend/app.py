@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
 import time
 from typing import Optional, Any
-import os, secrets, json, ast, base64, binascii, smtplib, hashlib, html, logging, re, io
+import os, secrets, json, ast, base64, binascii, smtplib, hashlib, html, logging, re, io, threading
 from urllib.parse import urlencode
+from collections import deque
 from email.message import EmailMessage
 from urllib.request import Request as UrlRequest, urlopen
 from urllib.error import HTTPError, URLError
@@ -450,6 +451,54 @@ _access_logger.addFilter(_SensitiveQueryLogFilter())
 for _access_handler in _access_logger.handlers:
     _access_handler.addFilter(_SensitiveQueryLogFilter())
 app.add_middleware(GZipMiddleware, minimum_size=900, compresslevel=5)
+
+# Enforce HTTPS at the application edge and attach baseline browser security headers.
+@app.middleware("http")
+async def transport_and_security_headers(request: Request, call_next):
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if forwarded_proto == "http":
+        host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].strip()
+        if host:
+            target = f"https://{host}{request.url.path}"
+            if request.url.query:
+                target += f"?{request.url.query}"
+            return RedirectResponse(target, status_code=308)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "geolocation=(), payment=()"
+    if forwarded_proto == "https" or request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+# Lightweight per-customer order throttling. This service currently runs one API instance.
+_order_rate_lock = threading.Lock()
+_order_rate_attempts = {}
+
+def enforce_store_order_rate_limit(customer_id: int, window_seconds: int = 600, limit: int = 5):
+    now = time.monotonic()
+    key = int(customer_id)
+    with _order_rate_lock:
+        attempts = _order_rate_attempts.setdefault(key, deque())
+        cutoff = now - window_seconds
+        while attempts and attempts[0] <= cutoff:
+            attempts.popleft()
+        if len(attempts) >= limit:
+            retry_after = max(1, int(window_seconds - (now - attempts[0])))
+            raise HTTPException(
+                429,
+                "تم إرسال عدة طلبات خلال وقت قصير. يرجى الانتظار قليلاً قبل المحاولة مجدداً.",
+                headers={"Retry-After": str(retry_after)},
+            )
+        attempts.append(now)
+        if len(_order_rate_attempts) > 5000:
+            for old_key in list(_order_rate_attempts):
+                old_attempts = _order_rate_attempts[old_key]
+                while old_attempts and old_attempts[0] <= cutoff:
+                    old_attempts.popleft()
+                if not old_attempts:
+                    _order_rate_attempts.pop(old_key, None)
 
 @app.middleware("http")
 async def log_public_products_exceptions(request: Request, call_next):
@@ -4198,7 +4247,8 @@ def update_store_address(p:StoreAddressPayload,s:Session=Depends(db),customer:St
     return {"ok":True,"shipping_address":customer.shipping_address,"shipping_address_data":address_data,"address_complete":True,"message":"تم حفظ عنوان الشحن بنجاح"}
 
 @app.post("/store/orders")
-def create_online_order(p:OnlineOrderPayload,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
+def create_online_order(p:OnlineOrderPayload,request:Request,s:Session=Depends(db),customer:StoreCustomer=Depends(current_store_customer)):
+    enforce_store_order_rate_limit(customer.id)
     try:
         header,encoded=p.payment_proof.split(",",1)
         if header not in ("data:image/jpeg;base64","data:image/png;base64","data:image/webp;base64","data:application/pdf;base64"):
