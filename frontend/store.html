@@ -633,56 +633,58 @@ document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>
 @media(max-width:700px){.aib-maintenance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aib-maintenance-booking{align-items:flex-start;flex-direction:column}}
 @media(max-width:440px){.aib-maintenance-grid{grid-template-columns:1fr!important}}
 </style>
-<style id="aib-full-width-layout-repair-v2">
-/* Use the actual device viewport as the containing width, not a narrowed parent. */
-html{
- width:100%!important;
- min-width:100%!important;
- max-width:100%!important;
- margin:0!important;
- padding:0!important;
-}
-body{
+<style id="aib-full-width-layout-repair-v3">
+/* Full-bleed page layout: remove constrained wrapper widths on every viewport. */
+html,body{
+ box-sizing:border-box!important;
  display:block!important;
  width:100%!important;
- min-width:100%!important;
+ min-width:0!important;
  max-width:100%!important;
+ height:auto!important;
+ min-height:100%!important;
  margin:0!important;
  padding:0!important;
  overflow-x:hidden!important;
- transform:none!important;
- zoom:1!important;
 }
 body > header.wrap.top,
 body > main.wrap{
  box-sizing:border-box!important;
- display:block!important;
  position:relative!important;
- inset:auto!important;
+ display:block!important;
  float:none!important;
+ inset:auto!important;
  transform:none!important;
  zoom:1!important;
- width:calc(100vw - 24px)!important;
- max-width:1240px!important;
+ width:100%!important;
  min-width:0!important;
- margin-left:auto!important;
- margin-right:auto!important;
+ max-width:none!important;
+ margin:0!important;
 }
 body > header.wrap.top{
  display:flex!important;
+ flex-direction:row!important;
  align-items:center!important;
  justify-content:space-between!important;
+ padding:10px 16px!important;
 }
 body > main.wrap{
- padding-left:0!important;
- padding-right:0!important;
+ padding:0 16px!important;
 }
-body > main.wrap > *,
-body > main.wrap .section,
-body > main.wrap .hero{
+body > main.wrap > section,
+body > main.wrap > .hero,
+body > main.wrap .section{
+ display:block;
  box-sizing:border-box!important;
  width:100%!important;
  min-width:0!important;
+ max-width:none!important;
+}
+body > main.wrap .cats,
+body > main.wrap .services,
+body > main.wrap .engine-slides{
+ box-sizing:border-box!important;
+ width:100%!important;
  max-width:100%!important;
 }
 body > main.wrap img,
@@ -690,18 +692,15 @@ body > main.wrap video,
 body > main.wrap iframe{
  max-width:100%!important;
 }
-@media(max-width:600px){
- body > header.wrap.top,
- body > main.wrap{
-  width:calc(100vw - 24px)!important;
-  max-width:none!important;
-  margin-left:12px!important;
-  margin-right:12px!important;
- }
- body > main.wrap .cats,
- body > main.wrap .services{
-  max-width:100%!important;
- }
+@media(max-width:850px){
+ body > header.wrap.top{padding:9px 12px!important}
+ body > main.wrap{padding:0 12px!important}
+ body > main.wrap .hero{min-height:300px!important}
+ body > main.wrap .hero-in{padding:22px!important}
+ body > main.wrap .section{padding:22px 0!important}
+ body > main.wrap .aib-import-form{padding:14px!important}
+ body > main.wrap .aib-import-grid{grid-template-columns:minmax(0,1fr)!important}
+ body > main.wrap .aib-import-wide{grid-column:1!important}
 }
 </style>
 </body></html>
