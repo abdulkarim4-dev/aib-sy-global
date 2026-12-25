@@ -5558,11 +5558,92 @@ img,video,svg,canvas{max-width:100%}
  .wrap{padding-left:9px!important;padding-right:9px!important}
 }
 </style>
-<style id="aib-final-mobile-logo-and-document-fix">
-@media(max-width:768px){
- .top .brand,.top .brand-logo-link{min-width:0!important;max-width:108px!important;flex:0 1 108px!important;overflow:hidden!important}
- .top .brand img,.top .brand-logo-link img{width:104px!important;max-width:104px!important;height:44px!important;max-height:44px!important;object-fit:contain!important}
- .top{min-height:76px!important;height:auto!important;align-items:center!important}
+
+
+<style id="aib-header-responsive-repair-20261226">
+/* Rebuild the storefront header responsively without changing its controls or behavior. */
+header.wrap.top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:14px!important;min-width:0!important;overflow:visible!important;
+}
+header.wrap.top>.aib-menu-trigger{
+  position:static!important;inset:auto!important;transform:none!important;
+  flex:0 0 46px!important;width:46px!important;height:46px!important;
+  margin:0!important;order:0!important;
+}
+header.wrap.top>.brand{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex:1 1 auto!important;min-width:0!important;max-width:none!important;
+  width:auto!important;gap:10px!important;overflow:visible!important;order:1!important;
+}
+header.wrap.top>.brand .brand-logo-link{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 92px!important;width:92px!important;min-width:0!important;max-width:92px!important;
+  overflow:visible!important;
+}
+header.wrap.top>.brand .brand-logo-link img{
+  display:block!important;width:92px!important;max-width:92px!important;
+  height:54px!important;max-height:54px!important;object-fit:contain!important;
+}
+header.wrap.top>.brand>div{min-width:0!important;flex:1 1 auto!important}
+header.wrap.top>.brand b{display:block!important;font-size:clamp(13px,1.4vw,19px)!important;white-space:nowrap!important;line-height:1.3!important}
+header.wrap.top>.brand small{display:block!important;font-size:11px!important;white-space:nowrap!important}
+header.wrap.top>.store-account-button{
+  flex:0 1 auto!important;min-width:0!important;max-width:220px!important;
+  min-height:44px!important;padding:9px 12px!important;white-space:normal!important;
+  text-align:center!important;line-height:1.4!important;order:2!important;
+}
+header.wrap.top>.cart-open{
+  flex:0 0 auto!important;min-height:44px!important;padding:9px 12px!important;
+  white-space:nowrap!important;order:3!important;
+}
+@media(max-width:850px){
+  header.wrap.top{gap:9px!important;padding:10px 12px!important}
+  header.wrap.top>.brand .brand-logo-link{flex-basis:76px!important;width:76px!important;max-width:76px!important}
+  header.wrap.top>.brand .brand-logo-link img{width:76px!important;max-width:76px!important;height:48px!important;max-height:48px!important}
+  header.wrap.top>.store-account-button{max-width:190px!important;font-size:11px!important}
+  header.wrap.top>.cart-open{font-size:11px!important;padding:9px 10px!important}
+}
+@media(max-width:600px){
+  header.wrap.top{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;gap:9px!important;
+    min-height:0!important;height:auto!important;padding:11px 10px!important;
+    align-items:center!important;
+  }
+  header.wrap.top>.aib-menu-trigger{
+    grid-column:2!important;grid-row:1!important;justify-self:start!important;
+    width:44px!important;height:44px!important;flex:none!important;
+  }
+  header.wrap.top>.brand{
+    grid-column:1!important;grid-row:1!important;justify-self:stretch!important;
+    width:100%!important;max-width:100%!important;gap:7px!important;
+  }
+  header.wrap.top>.brand .brand-logo-link{
+    flex:0 0 66px!important;width:66px!important;max-width:66px!important;
+  }
+  header.wrap.top>.brand .brand-logo-link img{
+    width:66px!important;max-width:66px!important;height:44px!important;max-height:44px!important;
+  }
+  header.wrap.top>.brand b{font-size:12px!important;letter-spacing:1px!important}
+  header.wrap.top>.brand small{font-size:9px!important;white-space:normal!important;line-height:1.3!important}
+  header.wrap.top>.store-account-button{
+    grid-column:1!important;grid-row:2!important;justify-self:stretch!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    min-height:44px!important;padding:8px 7px!important;font-size:11px!important;
+  }
+  header.wrap.top>.cart-open{
+    grid-column:2!important;grid-row:2!important;justify-self:stretch!important;
+    width:100%!important;min-width:0!important;min-height:44px!important;
+    justify-content:center!important;padding:8px 7px!important;font-size:11px!important;
+  }
+}
+@media(max-width:360px){
+  header.wrap.top>.brand .brand-logo-link{flex-basis:56px!important;width:56px!important;max-width:56px!important}
+  header.wrap.top>.brand .brand-logo-link img{width:56px!important;max-width:56px!important;height:40px!important;max-height:40px!important}
+  header.wrap.top>.brand b{font-size:11px!important}
+  header.wrap.top>.brand small{font-size:8px!important}
+  header.wrap.top>.cart-open span{display:none!important}
 }
 </style>
 </body></html>
