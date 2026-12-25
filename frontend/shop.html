@@ -3621,9 +3621,8 @@ function storeDocumentStyles(){return '<style>'+
     img.src=img.dataset.aibOriginalSrc+(img.dataset.aibOriginalSrc.includes('?')?'&':'?')+'aib_img_retry='+Date.now()+'_'+(attempts+1);
   },true);
 })();
-</script>
 
-<script id="aib-product-open-touch-fix-20261225">
+/* AIB product-card touch delegation */
 (function(){
   if(window.__aibProductOpenDelegationV1)return;
   window.__aibProductOpenDelegationV1=true;
@@ -3652,7 +3651,6 @@ function storeDocumentStyles(){return '<style>'+
     openProduct(index);
   },{capture:true,passive:false});
 })();
-</script>
 <style id="aib-product-modal-visibility-fix-20261225">
 #productModal.product-modal.open,
 #productModal.product-modal[aria-hidden="false"]{
