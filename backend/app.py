@@ -4746,11 +4746,11 @@ def _public_search_like_pattern(value: str) -> str:
 
 
 @app.get("/public/products")
-def public_products(q:Optional[str]=None, category:Optional[str]=None, response:Response=None, s:Session=Depends(db)):
+def public_products(q:Optional[str]=None, category:Optional[str]=None, latest:bool=False, response:Response=None, s:Session=Depends(db)):
     import time
     started=time.perf_counter()
     q = _normalize_public_search_query(q)
-    cache_key=((q or "").strip().casefold(),(category or "").strip().casefold())
+    cache_key=((q or "").strip().casefold(),(category or "").strip().casefold(),bool(latest))
     now=time.monotonic()
     cached=_public_products_cache["value"].get(cache_key)
     if cached is not None and now-_public_products_cache["at"].get(cache_key,0)<_PUBLIC_PRODUCTS_CACHE_TTL:
