@@ -559,7 +559,9 @@ function setCategory(c){activeCategory=c;loadProducts()}
 function fmt(n){return Number(n||0).toLocaleString('ar-SY',{maximumFractionDigits:2})}
 async function loadStats(){try{const r=await fetch('/public/stats');if(!r.ok)throw Error();const d=await r.json();document.getElementById('companyStatsSection').hidden=d.visible===false;customers.textContent=fmt(d.customers);sales.textContent=fmt(d.sales);purchases.textContent=fmt(d.purchases)}catch(e){['customers','sales','purchases'].forEach(id=>document.getElementById(id).textContent='—')}}
 async function loadProducts(){const grid=document.getElementById('productGrid');try{const p=new URLSearchParams();const q=document.getElementById('productSearch').value.trim();if(q)p.set('q',q);if(activeCategory)p.set('category',activeCategory);const r=await fetch('/public/products?'+p);if(!r.ok)throw Error();const rows=await r.json();grid.innerHTML=rows.length?rows.map(x=>'<article class="product"><div class="sku">'+escapeHtml(x.sku)+'</div><h3>'+escapeHtml(x.name)+'</h3><p>'+escapeHtml(x.model||'')+'</p>'+(x.description?'<p class="product-description">'+escapeHtml(x.description)+'</p>':'')+'<p>المتوفر: <b>'+fmt(x.stock)+'</b></p>'+(x.sale_price?'<strong>'+fmt(x.sale_price)+' '+escapeHtml(x.currency)+'</strong>':'<strong>السعر عند التواصل</strong>')+'</article>').join(''):'<div class="empty">لا توجد منتجات مسجلة في هذا القسم حالياً.</div>'}catch(e){grid.innerHTML='<div class="empty">تعذر تحميل المخزون حالياً.</div>'}}
-document.getElementById('aibImportForm')?.addEventListener('submit',function(e){
+const aibImportForm=document.getElementById('aibImportForm');
+if(aibImportForm)aibImportForm.dataset.openedAt=String(Date.now());
+aibImportForm?.addEventListener('submit',function(e){
  e.preventDefault();
  const form=e.currentTarget, data=new FormData(form), get=k=>String(data.get(k)||'').trim();
  const status=document.getElementById('aibImportStatus');
