@@ -2387,7 +2387,60 @@ html body .store-address-panel .store-address-actions button{
 .aib-review-actions{display:flex;gap:9px;margin-top:16px}
 .aib-review-actions button{flex:1;padding:12px;border:0;border-radius:10px;font:700 13px Tahoma;cursor:pointer}
 .aib-review-submit{background:#ed7b38;color:#fff}.aib-review-cancel{background:#f0f3f5;color:#394954}
-</style>\n<style id="aib-policy-quick-style">.aib-policy-quick{margin:14px 0 20px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dfe7ed;border-right:4px solid #e66b25;border-radius:13px;box-shadow:0 5px 18px rgba(24,46,62,.06)}.aib-policy-quick>div{display:grid;gap:4px}.aib-policy-quick strong{font-size:15px;color:#1c3446}.aib-policy-quick span{font-size:12px;color:#647584;line-height:1.7}.aib-policy-quick button{flex:0 0 auto;border:0;border-radius:9px;padding:11px 16px;background:#193b52;color:#fff;font-size:12px;font-weight:800;cursor:pointer}.aib-policy-quick button span{color:#fff;font-size:16px;margin-right:5px}@media(max-width:600px){.aib-policy-quick{align-items:stretch;flex-direction:column}.aib-policy-quick button{width:100%}}</style>\n<style id="aib-legal-footer-style">.aib-legal-footer{display:flex;justify-content:center;align-items:center;gap:10px 22px;flex-wrap:wrap;width:min(760px,100%);margin:8px auto 0;padding-top:14px;border-top:1px solid #e3e9ee}.aib-legal-footer a{color:#287fb6!important;text-decoration:none;font-size:12px;font-weight:800;padding:5px 2px}.aib-legal-footer a:hover{text-decoration:underline;color:#d96d32!important}.aib-legal-copyright{color:#87939d;font-size:10px}@media(max-width:520px){.aib-legal-footer{gap:8px 14px}.aib-legal-footer a{font-size:11px}}</style></head><body><header class="wrap top"><button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false">
+</style>\n<style id="aib-policy-quick-style">.aib-policy-quick{margin:14px 0 20px;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid #dfe7ed;border-right:4px solid #e66b25;border-radius:13px;box-shadow:0 5px 18px rgba(24,46,62,.06)}.aib-policy-quick>div{display:grid;gap:4px}.aib-policy-quick strong{font-size:15px;color:#1c3446}.aib-policy-quick span{font-size:12px;color:#647584;line-height:1.7}.aib-policy-quick button{flex:0 0 auto;border:0;border-radius:9px;padding:11px 16px;background:#193b52;color:#fff;font-size:12px;font-weight:800;cursor:pointer}.aib-policy-quick button span{color:#fff;font-size:16px;margin-right:5px}@media(max-width:600px){.aib-policy-quick{align-items:stretch;flex-direction:column}.aib-policy-quick button{width:100%}}</style>\n<style id="aib-legal-footer-style">.aib-legal-footer{display:flex;justify-content:center;align-items:center;gap:10px 22px;flex-wrap:wrap;width:min(760px,100%);margin:8px auto 0;padding-top:14px;border-top:1px solid #e3e9ee}.aib-legal-footer a{color:#287fb6!important;text-decoration:none;font-size:12px;font-weight:800;padding:5px 2px}.aib-legal-footer a:hover{text-decoration:underline;color:#d96d32!important}.aib-legal-copyright{color:#87939d;font-size:10px}@media(max-width:520px){.aib-legal-footer{gap:8px 14px}.aib-legal-footer a{font-size:11px}}</style><!-- Google Analytics 4 - AIB -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M2L5CTJSXB"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-M2L5CTJSXB',{send_page_view:true});
+(function(){
+  if(window.__aibGaEventsInstalled)return;
+  window.__aibGaEventsInstalled=true;
+  function send(name,params){if(typeof window.gtag==='function')window.gtag('event',name,Object.assign({page_location:location.href,page_title:document.title},params||{}));}
+  function clean(s){return String(s||'').replace(/\\s+/g,' ').trim().slice(0,180);}
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('a,button,[role="button"],.cat,.compact-product,.product'):null;
+    if(!el)return;
+    var href=el.href||el.getAttribute('href')||'';
+    var label=clean(el.innerText||el.getAttribute('aria-label')||el.title);
+    var context=clean(el.closest('article,.product,.compact-product,.product-detail-page,.contact-item,.social-block')?.innerText||'');
+    if(/wa\\.me|whatsapp/i.test(href+' '+label)){
+      send('whatsapp_click',{link_url:href,link_text:label,product_or_section:context});
+    }else if(/^tel:/i.test(href)||/اتصل|اتصال|call/i.test(label)){
+      send('phone_click',{link_url:href,link_text:label,product_or_section:context});
+    }else if(el.matches('.cat,[data-category],.category-card')){
+      send('select_category',{category_name:label,category_id:el.getAttribute('data-category')||''});
+    }else if(el.matches('.compact-product,.product')||el.closest('.compact-product,.product')){
+      send('select_item',{item_name:label||clean(el.closest('.compact-product,.product')?.innerText),item_list_name:clean(document.querySelector('h2,h3')?.innerText)});
+    }else if(/cart|سلة|أضف للسلة|اضافة للسلة/i.test(label)){
+      send('add_to_cart',{item_name:context||label});
+    }
+    if(href && /^https?:/i.test(href) && new URL(href,location.href).origin!==location.origin){
+      send('outbound_contact_or_link',{link_url:href,link_text:label});
+    }
+  },true);
+  function observeSections(){
+    if(!('IntersectionObserver'in window))return;
+    var seen=new WeakSet();
+    var nodes=document.querySelectorAll('main section,section[id], [data-section]');
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){
+      if(entry.isIntersecting&&!seen.has(entry.target)){seen.add(entry.target);send('section_view',{section_name:clean(entry.target.querySelector('h1,h2,h3')?.innerText||entry.target.id||entry.target.getAttribute('data-section'))});}
+    });},{threshold:.45});
+    nodes.forEach(function(n){io.observe(n);});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observeSections,{once:true});else observeSections();
+  var lastItem='';
+  var mo=new MutationObserver(function(){
+    var modal=document.querySelector('.product-modal.open,.product-modal[aria-hidden="false"],.product-detail-page');
+    if(!modal)return;
+    var title=clean(modal.querySelector('h1,h2,h3')?.innerText);
+    if(title&&title!==lastItem){lastItem=title;send('view_item',{item_name:title,item_id:location.pathname+location.search});}
+  });
+  if(document.documentElement)mo.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','aria-hidden'],childList:true});
+})();
+</script>
+</head><body><header class="wrap top"><button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false">
  <span></span><span></span><span></span>
 </button><div class="brand"><a class="brand-logo-link" href="/shop" aria-label="العودة إلى الصفحة الرئيسية للمتجر"><img src="/aib-logo.png?v=20261113-aib2" alt="AIB" width="145" height="58" decoding="async" fetchpriority="high"></a><div><b>AIB GROUP</b><small>المتجر الإلكتروني الرسمي</small></div></div><button class="store-account-button" id="storeAccountButton" type="button" onclick="openStoreAuth()" aria-label="حساب العميل">جارٍ التحقق من الحساب…</button><button class="cart-open" type="button" onclick="openCart()" aria-label="فتح سلة التسوق">🛒 <span>سلة التسوق</span><b id="cartCount">0</b></button></header>
 
