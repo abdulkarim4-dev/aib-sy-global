@@ -650,7 +650,7 @@ aibImportForm?.addEventListener('submit',function(e){
  window.open('https://wa.me/963997439627?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
 });
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>{const label=(img.alt||'')+' '+(img.parentElement?.innerText||'');const fallback=/معدات|حفارات|ثقيلة/.test(label)?'https://www.jcb.com/globalassets/digizuite/64785-hill-head-image-/Img_1000x750':/قطع|محركات|سرعة|gear/i.test(label)?'https://pgtme.com/wp-content/uploads/2025/04/How-to-Verify-the-Authenticity-of-Auto-Spare-Parts-from-Suppliers-Premier-Globe-Equipment-Trading-LLC.jpg':'https://images.pexels.com/photos/4116207/pexels-photo-4116207.jpeg?auto=compress&cs=tinysrgb&w=1100';if(!img.dataset.fallbackUsed){img.dataset.fallbackUsed='1';img.src=fallback;}},{once:true})});loadStats();
+document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>{if(img.closest('.aib-brand-logo-card')){img.hidden=true;const brandFallback=img.nextElementSibling;if(brandFallback)brandFallback.hidden=false;return;}const label=(img.alt||'')+' '+(img.parentElement?.innerText||'');const fallback=/معدات|حفارات|ثقيلة/.test(label)?'https://www.jcb.com/globalassets/digizuite/64785-hill-head-image-/Img_1000x750':/قطع|محركات|سرعة|gear/i.test(label)?'https://pgtme.com/wp-content/uploads/2025/04/How-to-Verify-the-Authenticity-of-Auto-Spare-Parts-from-Suppliers-Premier-Globe-Equipment-Trading-LLC.jpg':'https://images.pexels.com/photos/4116207/pexels-photo-4116207.jpeg?auto=compress&cs=tinysrgb&w=1100';if(!img.dataset.fallbackUsed){img.dataset.fallbackUsed='1';img.src=fallback;}},{once:true})});loadStats();
 </script><script src="/customer-i18n.js?v=20261115" defer></script>
 <style id="aib-category-label-cleanup">
 /* Category cards: clear photos and plain text labels, no framed or blurred label panel */
@@ -771,6 +771,15 @@ body > main.wrap iframe{
  body > main.wrap .aib-import-grid{grid-template-columns:minmax(0,1fr)!important}
  body > main.wrap .aib-import-wide{grid-column:1!important}
 }
+
+<style id="aib-brand-logo-image-fix">
+/* Brand marks must never receive generic workshop-photo fallbacks. */
+.aib-brand-logo-card{min-width:0!important;overflow:hidden!important;flex-direction:column!important;gap:6px!important}
+.aib-brand-logo-card img{display:block!important;flex:0 0 auto!important;width:auto!important;max-width:76%!important;height:48px!important;max-height:48px!important;object-fit:contain!important;object-position:center!important}
+.aib-brand-logo-card img[hidden]{display:none!important}
+.aib-brand-logo-card span{display:block!important;max-width:100%!important;font-size:clamp(11px,2.2vw,15px)!important;font-weight:800!important;line-height:1.2!important;letter-spacing:0!important;text-align:center!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;color:#263746!important}
+@media(max-width:520px){.aib-brand-logo-card{min-height:88px!important;padding:12px 6px!important}.aib-brand-logo-card img{height:44px!important;max-height:44px!important}.aib-brand-logo-card span{font-size:12px!important}}
+</style>
 </style>
 </body></html>
 <style id="aib-maintenance-photo-cards">
