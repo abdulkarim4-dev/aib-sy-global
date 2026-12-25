@@ -632,7 +632,59 @@ document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>
 .aib-maintenance-booking .btn{flex:0 0 auto;background:linear-gradient(135deg,#218653,#14633d)}
 @media(max-width:700px){.aib-maintenance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aib-maintenance-booking{align-items:flex-start;flex-direction:column}}
 @media(max-width:440px){.aib-maintenance-grid{grid-template-columns:1fr!important}}
-</style></body></html>
+</style>
+<style id="aib-full-width-layout-repair">
+/* Repair narrow/side-aligned public homepage layout on mobile and desktop. */
+html,body{
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ margin:0!important;
+ overflow-x:hidden!important;
+}
+body{display:block!important}
+.wrap,
+header.wrap,
+main.wrap{
+ display:block;
+ width:calc(100% - 32px)!important;
+ max-width:1240px!important;
+ min-width:0!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+}
+header.wrap.top{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+}
+main.wrap{
+ box-sizing:border-box!important;
+}
+main.wrap>.hero,
+main.wrap>.section{
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+}
+main.wrap .section-head,
+main.wrap .aib-import-form,
+main.wrap .aib-import-grid,
+main.wrap .store-services-grid,
+main.wrap .contact-premium{
+ min-width:0!important;
+ max-width:100%!important;
+}
+main.wrap img{max-width:100%}
+@media(max-width:600px){
+ .wrap,header.wrap,main.wrap{
+  width:calc(100% - 24px)!important;
+ }
+ .hero{width:100%!important}
+ .section{width:100%!important}
+}
+</style>
+</body></html>
 <style id="aib-maintenance-photo-cards">
 .aib-maintenance-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important;padding:0!important;overflow:visible!important}
 .aib-maintenance-grid .store-service-card{display:flex!important;flex-direction:column!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;border:1px solid #40586a!important;border-radius:17px!important;overflow:hidden!important;background:linear-gradient(155deg,#202c35,#151c22)!important;box-shadow:0 12px 30px #0005!important;scroll-snap-align:none!important;transition:transform .22s,border-color .22s,box-shadow .22s!important}
