@@ -516,6 +516,7 @@ input:focus,select:focus,textarea:focus{
 <section id="special-import" class="section aib-import-section">
 <div class="section-head"><div><h2>طلب استيراد قطعة خاصة</h2><p>أرسل بيانات القطعة أو الآلية، وسيقوم فريق AIB بمراجعة الطلب والتواصل معك بعرض السعر ومدة التوفير المتوقعة.</p></div></div>
 <form id="aibImportForm" class="aib-import-form">
+<div aria-hidden="true" style="position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;"><label>اترك هذا الحقل فارغاً<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 <div class="aib-import-grid">
 <label>الاسم الكامل *<input name="customer_name" autocomplete="name" required maxlength="100" placeholder="اسمك الكامل"></label>
 <label>رقم الهاتف / واتساب *<input name="phone" type="tel" autocomplete="tel" required maxlength="30" placeholder="+963 ..."></label>
@@ -561,12 +562,20 @@ async function loadProducts(){const grid=document.getElementById('productGrid');
 document.getElementById('aibImportForm')?.addEventListener('submit',function(e){
  e.preventDefault();
  const form=e.currentTarget, data=new FormData(form), get=k=>String(data.get(k)||'').trim();
+ const status=document.getElementById('aibImportStatus');
+ // Honeypot, minimum completion time and a short local cooldown deter simple automated submissions.
+ if(get('website')){status.textContent='تعذر إرسال الطلب. حاول مرة أخرى.';return;}
+ if(!form.dataset.openedAt)form.dataset.openedAt=String(Date.now());
+ if(Date.now()-Number(form.dataset.openedAt)<2500){status.textContent='يرجى مراجعة البيانات قبل الإرسال.';return;}
+ const cooldownKey='aibImportLastSubmitAt',lastSubmit=Number(sessionStorage.getItem(cooldownKey)||0);
+ if(Date.now()-lastSubmit<30000){status.textContent='يرجى الانتظار قليلاً قبل إرسال طلب آخر.';return;}
  const vin=get('vin'), part=get('part_number'), photo=form.elements.part_photo.files?.[0];
  if(!vin&&!part&&!photo){document.getElementById('aibImportStatus').textContent='أدخل رقم الشاصي أو رقم القطعة أو أرفق صورة للقطعة.';return;}
  const lines=['طلب استيراد قطعة خاصة - مجموعة AIB','الاسم: '+get('customer_name'),'الهاتف: '+get('phone'),'نوع الآلية: '+get('machine_type'),'الماركة: '+(get('brand')||'غير محدد'),'الموديل: '+(get('model')||'غير محدد'),'سنة الصنع: '+(get('year')||'غير محددة'),'VIN: '+(vin||'غير متوفر'),'رقم القطعة: '+(part||'غير متوفر'),'القطعة والكمية والتفاصيل: '+get('details')];
  if(photo) lines.push('مرفق صورة: '+photo.name+' (سأرفقها في المحادثة)');
  lines.push('يرجى تزويدي بعرض السعر ومدة التوفير المتوقعة.');
- document.getElementById('aibImportStatus').textContent=photo?'سيتم فتح واتساب. أرفق صورة القطعة في المحادثة ثم أرسل الرسالة.':'جارٍ فتح واتساب لإرسال الطلب…';
+ sessionStorage.setItem(cooldownKey,String(Date.now()));
+ status.textContent=photo?'سيتم فتح واتساب. أرفق صورة القطعة في المحادثة ثم أرسل الرسالة.':'جارٍ فتح واتساب لإرسال الطلب…';
  window.open('https://wa.me/963997439627?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
 });
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
