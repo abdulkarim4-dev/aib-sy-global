@@ -2083,18 +2083,18 @@ async def convert_inventory_image_upload(file:UploadFile=File(...), u:User=Depen
     try:
         with Image.open(io.BytesIO(raw)) as source:
             image=ImageOps.exif_transpose(source).convert("RGB")
-            image.thumbnail((1800,1800),Image.Resampling.LANCZOS)
+            image.thumbnail((1600,1600),Image.Resampling.LANCZOS)
             output=io.BytesIO()
-            quality=88
-            image.save(output,format="JPEG",quality=quality,optimize=True)
+            quality=80
+            image.save(output,format="WEBP",quality=quality,method=5)
             while output.tell()>4*1024*1024 and quality>40:
                 quality=max(40,quality-8)
                 output=io.BytesIO()
-                image.save(output,format="JPEG",quality=quality,optimize=True)
+                image.save(output,format="WEBP",quality=quality,method=5)
             converted=output.getvalue()
             if len(converted)>4*1024*1024:
                 raise HTTPException(413,"تعذر ضغط الصورة إلى الحجم المسموح")
-        return {"image":"data:image/jpeg;base64,"+base64.b64encode(converted).decode("ascii"),"content_type":"image/jpeg"}
+        return {"image":"data:image/webp;base64,"+base64.b64encode(converted).decode("ascii"),"content_type":"image/webp"}
     except HTTPException:
         raise
     except Exception as exc:
@@ -2116,18 +2116,18 @@ def convert_inventory_image(p:InventoryImageConvertPayload, u:User=Depends(requi
             raise HTTPException(413,"حجم الصورة الأصلية يجب ألا يتجاوز 20 ميغابايت")
         with Image.open(io.BytesIO(raw)) as source:
             image=ImageOps.exif_transpose(source).convert("RGB")
-            image.thumbnail((1800,1800),Image.Resampling.LANCZOS)
+            image.thumbnail((1600,1600),Image.Resampling.LANCZOS)
             output=io.BytesIO()
-            quality=88
-            image.save(output,format="JPEG",quality=quality,optimize=True)
+            quality=80
+            image.save(output,format="WEBP",quality=quality,method=5)
             while output.tell()>4*1024*1024 and quality>40:
-                quality-=8
+                quality=max(40,quality-8)
                 output=io.BytesIO()
-                image.save(output,format="JPEG",quality=quality,optimize=True)
+                image.save(output,format="WEBP",quality=quality,method=5)
             converted=output.getvalue()
             if len(converted)>4*1024*1024:
                 raise HTTPException(413,"تعذر ضغط الصورة إلى الحجم المسموح")
-        return {"image":"data:image/jpeg;base64,"+base64.b64encode(converted).decode("ascii"),"content_type":"image/jpeg"}
+        return {"image":"data:image/webp;base64,"+base64.b64encode(converted).decode("ascii"),"content_type":"image/webp"}
     except HTTPException:
         raise
     except Exception as exc:
