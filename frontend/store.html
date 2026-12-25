@@ -633,55 +633,75 @@ document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>
 @media(max-width:700px){.aib-maintenance-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.aib-maintenance-booking{align-items:flex-start;flex-direction:column}}
 @media(max-width:440px){.aib-maintenance-grid{grid-template-columns:1fr!important}}
 </style>
-<style id="aib-full-width-layout-repair">
-/* Repair narrow/side-aligned public homepage layout on mobile and desktop. */
-html,body{
+<style id="aib-full-width-layout-repair-v2">
+/* Use the actual device viewport as the containing width, not a narrowed parent. */
+html{
  width:100%!important;
- min-width:0!important;
+ min-width:100%!important;
  max-width:100%!important;
  margin:0!important;
- overflow-x:hidden!important;
+ padding:0!important;
 }
-body{display:block!important}
-.wrap,
-header.wrap,
-main.wrap{
- display:block;
- width:calc(100% - 32px)!important;
+body{
+ display:block!important;
+ width:100%!important;
+ min-width:100%!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:0!important;
+ overflow-x:hidden!important;
+ transform:none!important;
+ zoom:1!important;
+}
+body > header.wrap.top,
+body > main.wrap{
+ box-sizing:border-box!important;
+ display:block!important;
+ position:relative!important;
+ inset:auto!important;
+ float:none!important;
+ transform:none!important;
+ zoom:1!important;
+ width:calc(100vw - 24px)!important;
  max-width:1240px!important;
  min-width:0!important;
  margin-left:auto!important;
  margin-right:auto!important;
 }
-header.wrap.top{
+body > header.wrap.top{
  display:flex!important;
  align-items:center!important;
  justify-content:space-between!important;
 }
-main.wrap{
+body > main.wrap{
+ padding-left:0!important;
+ padding-right:0!important;
+}
+body > main.wrap > *,
+body > main.wrap .section,
+body > main.wrap .hero{
  box-sizing:border-box!important;
-}
-main.wrap>.hero,
-main.wrap>.section{
  width:100%!important;
- min-width:0!important;
- max-width:none!important;
-}
-main.wrap .section-head,
-main.wrap .aib-import-form,
-main.wrap .aib-import-grid,
-main.wrap .store-services-grid,
-main.wrap .contact-premium{
  min-width:0!important;
  max-width:100%!important;
 }
-main.wrap img{max-width:100%}
+body > main.wrap img,
+body > main.wrap video,
+body > main.wrap iframe{
+ max-width:100%!important;
+}
 @media(max-width:600px){
- .wrap,header.wrap,main.wrap{
-  width:calc(100% - 24px)!important;
+ body > header.wrap.top,
+ body > main.wrap{
+  width:calc(100vw - 24px)!important;
+  max-width:none!important;
+  margin-left:12px!important;
+  margin-right:12px!important;
  }
- .hero{width:100%!important}
- .section{width:100%!important}
+ body > main.wrap .cats,
+ body > main.wrap .services{
+  max-width:100%!important;
+ }
 }
 </style>
 </body></html>
