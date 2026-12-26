@@ -297,6 +297,15 @@ class InventoryProduct(Base):
     cross_reference_skus: Mapped[list]=mapped_column(JSON, default=list, nullable=False)
     created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True), default=lambda:datetime.now(timezone.utc))
 
+class FieldActivityPhoto(Base):
+    __tablename__="field_activity_photos"
+    id: Mapped[int]=mapped_column(primary_key=True)
+    caption: Mapped[str]=mapped_column(String(180), default="", nullable=False)
+    storage_path: Mapped[str]=mapped_column(String(500), unique=True, nullable=False)
+    published: Mapped[bool]=mapped_column(Boolean, default=True, nullable=False, index=True)
+    owner_user_id: Mapped[int]=mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True), default=lambda:datetime.now(timezone.utc), index=True)
+
 class InvoicePayment(Base):
     __tablename__="invoice_payments"
     id: Mapped[int]=mapped_column(primary_key=True)
@@ -720,6 +729,95 @@ def startup():
         with SessionLocal() as s:
             if not s.scalar(select(User).where(User.username==settings.owner_username)):
                 s.add(User(username=settings.owner_username,full_name=settings.owner_name,password_hash=password_hash.hash(settings.owner_password),role="owner")); s.commit()
+
+class FieldActivityPhotoCreate(BaseModel):
+    image_data: str=Field(min_length=100,max_length=6000000)
+    caption: str=Field(default="",max_length=180)
+
+class FieldActivityPhotoVisibility(BaseModel):
+    published: bool
+
+def _upload_field_activity_image(image_data:str)->str:
+    raw,media_type=_image_data_to_bytes(image_data)
+    base,key=_supabase_storage_config()
+    path=f"field-activity/{secrets.token_hex(16)}.webp"
+    req=UrlRequest(
+        f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}/{path}",
+        data=raw,
+        headers={"apikey":key,"Authorization":f"Bearer {key}","Content-Type":media_type,"x-upsert":"false","cache-control":"31536000"},
+        method="POST"
+    )
+    with urlopen(req,timeout=30) as response:
+        if response.status not in (200,201):
+            raise RuntimeError(f"Storage upload HTTP {response.status}")
+    return path
+
+def _delete_field_activity_image(path:str)->None:
+    base,key=_supabase_storage_config()
+    payload=json.dumps({"prefixes":[path]}).encode("utf-8")
+    req=UrlRequest(
+        f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}",
+        data=payload,
+        headers={"apikey":key,"Authorization":f"Bearer {key}","Content-Type":"application/json"},
+        method="DELETE"
+    )
+    with urlopen(req,timeout=20) as response:
+        if response.status not in (200,204):
+            raise RuntimeError(f"Storage delete HTTP {response.status}")
+
+def _field_activity_payload(photo:FieldActivityPhoto)->dict:
+    return {"id":photo.id,"caption":photo.caption or "","image_url":_storage_public_url(photo.storage_path),
+            "published":bool(photo.published),"created_at":photo.created_at.isoformat() if photo.created_at else None}
+
+@app.get("/field-activity/photos")
+def list_public_field_activity_photos(s:Session=Depends(db)):
+    photos=s.scalars(select(FieldActivityPhoto).where(FieldActivityPhoto.published.is_(True)).order_by(FieldActivityPhoto.created_at.desc(),FieldActivityPhoto.id.desc()).limit(60)).all()
+    return [_field_activity_payload(photo) for photo in photos]
+
+@app.get("/field-activity/photos/manage")
+def list_manage_field_activity_photos(s:Session=Depends(db),u:User=Depends(manager)):
+    photos=s.scalars(select(FieldActivityPhoto).order_by(FieldActivityPhoto.created_at.desc(),FieldActivityPhoto.id.desc()).limit(120)).all()
+    return [_field_activity_payload(photo) for photo in photos]
+
+@app.post("/field-activity/photos")
+def create_field_activity_photo(p:FieldActivityPhotoCreate,s:Session=Depends(db),u:User=Depends(manager)):
+    try:
+        path=_upload_field_activity_image(p.image_data)
+    except Exception:
+        logging.exception("AIB field activity image upload failed")
+        raise HTTPException(502,"تعذر رفع الصورة إلى التخزين. تحقق من اتصال التخزين ثم أعد المحاولة.")
+    photo=FieldActivityPhoto(caption=p.caption.strip(),storage_path=path,published=True,owner_user_id=u.id)
+    s.add(photo)
+    try:
+        s.commit()
+        s.refresh(photo)
+    except Exception:
+        s.rollback()
+        try: _delete_field_activity_image(path)
+        except Exception: logging.exception("Could not clean up failed field activity upload")
+        raise HTTPException(500,"تعذر حفظ سجل الصورة. لم يتم اعتماد النشر.")
+    return _field_activity_payload(photo)
+
+@app.put("/field-activity/photos/{photo_id}/visibility")
+def set_field_activity_photo_visibility(photo_id:int,p:FieldActivityPhotoVisibility,s:Session=Depends(db),u:User=Depends(manager)):
+    photo=s.get(FieldActivityPhoto,photo_id)
+    if not photo: raise HTTPException(404,"الصورة غير موجودة")
+    photo.published=p.published
+    s.commit()
+    return _field_activity_payload(photo)
+
+@app.delete("/field-activity/photos/{photo_id}")
+def delete_field_activity_photo(photo_id:int,s:Session=Depends(db),u:User=Depends(manager)):
+    photo=s.get(FieldActivityPhoto,photo_id)
+    if not photo: raise HTTPException(404,"الصورة غير موجودة")
+    try:
+        _delete_field_activity_image(photo.storage_path)
+    except Exception:
+        logging.exception("AIB field activity image delete failed")
+        raise HTTPException(502,"تعذر حذف ملف الصورة من التخزين؛ لم نحذف سجلها.")
+    s.delete(photo)
+    s.commit()
+    return {"ok":True,"id":photo_id}
 
 @app.get("/health")
 def health(s:Session=Depends(db)):
