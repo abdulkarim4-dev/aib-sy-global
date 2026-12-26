@@ -5661,4 +5661,169 @@ img,video,svg,canvas{max-width:100%}
 .detail-similar-request{display:flex!important;align-items:center;justify-content:center;background:#b85b24!important;border-color:#df8a50!important;color:#fff!important;font-weight:900!important}
 #productModal .detail-purchase-control[hidden],#productModal #detailSimilarRequest[hidden],#productModal #detailSoldNotice[hidden]{display:none!important}
 </style>
+
+<style id="aib-customer-compare-v1">
+.aib-compare-card,.aib-detail-compare{width:100%;min-height:38px;margin-top:8px;padding:9px 12px;border:1px solid #d77a39;border-radius:10px;background:#fff7f0;color:#8c4318;font:800 13px Tahoma,Arial,sans-serif;cursor:pointer}
+.aib-compare-card.is-added,.aib-detail-compare.is-added{background:#edf7f1;border-color:#32966a;color:#176343}
+#aibCompareBar{position:fixed;z-index:2147482000;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 13px;border:1px solid #d77a39;border-radius:14px;background:#17232d;color:#fff;box-shadow:0 12px 35px #0005;font:800 13px Tahoma,Arial,sans-serif}
+#aibCompareBar[hidden],#aibCompareOverlay[hidden]{display:none!important}
+#aibCompareBar button,#aibCompareOverlay button{font:800 13px Tahoma,Arial,sans-serif;cursor:pointer}
+#aibCompareBar .aib-compare-open{border:0;border-radius:9px;padding:10px 14px;background:#e87936;color:#fff}
+#aibCompareBar .aib-compare-clear{border:1px solid #697987;border-radius:9px;padding:9px 11px;background:#263541;color:#fff}
+#aibCompareOverlay{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(8,14,20,.78);direction:rtl}
+#aibCompareOverlay .aib-compare-dialog{width:min(1100px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid #d6dde2;border-radius:18px;background:#fff;color:#202a32;box-shadow:0 24px 80px #0008}
+#aibCompareOverlay .aib-compare-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #e5e9ed;background:#f7f9fa}
+#aibCompareOverlay .aib-compare-head h2{margin:0;font-size:19px}
+#aibCompareOverlay .aib-compare-head p{margin:5px 0 0;color:#687681;font-size:12px}
+#aibCompareOverlay .aib-compare-close{width:38px;height:38px;border:1px solid #d6dde2;border-radius:10px;background:#fff;color:#29343d;font-size:24px}
+#aibCompareOverlay .aib-compare-content{overflow:auto;padding:14px}
+#aibCompareOverlay .aib-compare-table{width:100%;min-width:590px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+#aibCompareOverlay .aib-compare-table th,#aibCompareOverlay .aib-compare-table td{padding:11px 10px;border-bottom:1px solid #e7ebee;text-align:center;vertical-align:middle;overflow-wrap:anywhere}
+#aibCompareOverlay .aib-compare-table thead th{background:#f5f7f8}
+#aibCompareOverlay .aib-compare-table th:first-child{width:128px;text-align:right;color:#53616c}
+#aibCompareOverlay .aib-compare-table tbody th{background:#fafbfc;font-size:12px}
+#aibCompareOverlay .aib-compare-item img{display:block;width:100%;max-width:145px;height:92px;object-fit:contain;margin:0 auto 8px;border-radius:9px;background:#f1f3f5}
+#aibCompareOverlay .aib-compare-item strong{display:block;font-size:13px;line-height:1.5}
+#aibCompareOverlay .aib-compare-item a{display:inline-block;margin-top:7px;color:#176b9c;font-size:12px;text-decoration:underline}
+#aibCompareOverlay .aib-compare-remove{display:block;margin:8px auto 0;padding:6px 9px;border:1px solid #e4c3c0;border-radius:8px;background:#fff5f4;color:#a13c34}
+#aibCompareOverlay .aib-compare-empty{padding:28px 14px;text-align:center;color:#63717c;line-height:1.9}
+#aibCompareToast{position:fixed;z-index:2147483002;left:50%;bottom:78px;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:11px 16px;border-radius:11px;background:#17232d;color:#fff;box-shadow:0 8px 28px #0005;font:700 13px Tahoma,Arial,sans-serif;text-align:center}
+@media(max-width:600px){
+ #aibCompareBar{left:8px;right:8px;bottom:8px;max-width:none;transform:none;justify-content:space-between;gap:7px;padding:8px 9px;font-size:12px}
+ #aibCompareBar .aib-compare-open{padding:10px 11px}
+ #aibCompareBar .aib-compare-clear{padding:9px 8px}
+ #aibCompareOverlay{padding:7px}
+ #aibCompareOverlay .aib-compare-dialog{max-height:94vh;border-radius:13px}
+ #aibCompareOverlay .aib-compare-head{padding:12px}
+ #aibCompareOverlay .aib-compare-head h2{font-size:16px}
+ #aibCompareOverlay .aib-compare-content{padding:7px}
+ #aibCompareOverlay .aib-compare-table th,#aibCompareOverlay .aib-compare-table td{padding:8px 6px;font-size:12px}
+ #aibCompareOverlay .aib-compare-table th:first-child{width:95px}
+}
+</style>
+<script id="aib-customer-compare-v1">
+(function(){
+ 'use strict';
+ if(window.__aibCustomerCompareV1)return;
+ window.__aibCustomerCompareV1=true;
+ const STORAGE_KEY='aib_store_compare_v1';
+ const MAX_ITEMS=4;
+ let items=[];
+ try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');items=Array.isArray(saved)?saved.slice(0,MAX_ITEMS):[]}catch(e){items=[]}
+ function escText(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]})}
+ function productKey(p){const raw=p.id??p.product_id??p.sku??((p.name||'منتج')+'|'+(p.model||''));return String(raw)}
+ function productUrl(p){const u=new URL('/shop',location.origin);const key=p.id??p.product_id??p.sku;if(key!=null&&String(key).trim())u.searchParams.set('product_id',String(key));else u.searchParams.set('product_name',String(p.name||''));return u.pathname+u.search}
+ function firstValue(values){for(const v of values){if(v!==undefined&&v!==null&&String(v).trim()!==''&&String(v).trim()!=='—'&&String(v).trim()!=='-')return v}return ''}
+ function powerValue(p){
+  const d=p.vehicle_details||{};
+  const v=firstValue([p.horsepower,p.hp,p.engine_power_hp,p.power_hp,p.engine_hp,p.vehicle_power_hp,p.max_power_hp,p.engine_power,p.power_output,p.rated_power_hp,d.horsepower,d.hp,d.engine_power_hp,d.power_hp,d.engine_hp,d.vehicle_power_hp,d.max_power_hp,d.engine_power,d.power_output,d.rated_power_hp]);
+  if(v==='')return 'غير محدد';
+  const str=String(v).trim();
+  return /^\d+(?:[.,]\d+)?$/.test(str)?str+' حصان':str;
+ }
+ function yearValue(p){
+  try{if(typeof window.aibProductYear==='function'){const y=window.aibProductYear(p);if(y)return String(y)}}catch(e){}
+  const d=p.vehicle_details||{};
+  return String(firstValue([p.vehicle_year,d.vehicle_year,p.year,p.manufacture_year,p.model_year,p.production_year])||'غير محدد');
+ }
+ function snapshot(p){
+  const d=p.vehicle_details||{};
+  const key=productKey(p);
+  const id=p.id??p.product_id??'';
+  const model=firstValue([p.model,p.vehicle_model,d.vehicle_model,p.model_name,p.make_model,p.trim,p.variant]);
+  const brand=firstValue([p.manufacturer,p.vehicle_make,d.vehicle_make,p.brand,p.make,d.manufacturer]);
+  const price=firstValue([p.sale_price,p.price,p.selling_price,p.amount]);
+  const currency=firstValue([p.currency,p.sale_currency,d.currency])||'USD';
+  const image=(Array.isArray(p.images)&&p.images[0])||p.image_url||p.image||'';
+  const condition=String(p.condition||'').toLowerCase();
+  return {key:key,id:id,sku:p.sku||'',name:p.name||'منتج من متجر AIB',brand:String(brand||'غير محدد'),model:String(model||'غير محدد'),power:powerValue(p),year:yearValue(p),price:price===''?'السعر عند التواصل':(Number.isFinite(Number(price))?Number(price).toLocaleString('en-US')+' '+currency:String(price)+' '+currency),condition:condition==='used'?'مستعمل':condition==='new'?'جديد':(p.sold?'تم البيع':'غير محدد'),category:String(p.category||''),image:String(image||''),url:productUrl(p)};
+ }
+ function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(items))}catch(e){notice('تعذر حفظ المقارنة في هذا المتصفح. تحقق من مساحة التخزين أو إعدادات الخصوصية.')}renderBar();updateButtons()}
+ function notice(message){
+  let el=document.getElementById('aibCompareToast');
+  if(!el){el=document.createElement('div');el.id='aibCompareToast';el.hidden=true;document.body.appendChild(el)}
+  el.textContent=message;el.hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(function(){el.hidden=true},2600);
+ }
+ function isAdded(p){const key=productKey(p);return items.some(x=>String(x.key)===key)}
+ function updateButtons(){
+  document.querySelectorAll('.aib-compare-card').forEach(function(btn){const i=Number(btn.dataset.productIndex);const p=(window.currentProducts||[])[i];const added=!!p&&isAdded(p);btn.classList.toggle('is-added',added);btn.textContent=added?'✓ إزالة من المقارنة':'＋ قارن';});
+  const detail=document.getElementById('aibDetailCompare');
+  if(detail){const i=Number(document.getElementById('productModal')?.dataset.index);const p=(window.currentProducts||[])[i];const added=!!p&&isAdded(p);detail.classList.toggle('is-added',added);detail.textContent=added?'✓ إزالة من المقارنة':'＋ أضف إلى المقارنة';}
+ }
+ function toggleProduct(p){
+  if(!p)return;
+  const key=productKey(p),index=items.findIndex(x=>String(x.key)===key);
+  if(index>=0){items.splice(index,1);notice('أُزيل المنتج من قائمة المقارنة');}
+  else{
+   if(items.length>=MAX_ITEMS){notice('يمكن مقارنة 4 منتجات كحد أقصى في المرة الواحدة');return}
+   items.push(snapshot(p));notice('تم حفظ المنتج للمقارنة على هذا الجهاز');
+  }
+  persist();
+ }
+ function renderBar(){
+  let bar=document.getElementById('aibCompareBar');
+  if(!bar){bar=document.createElement('div');bar.id='aibCompareBar';bar.hidden=true;bar.innerHTML='<span class="aib-compare-count"></span><button type="button" class="aib-compare-open" data-aib-action="open">عرض المقارنة</button><button type="button" class="aib-compare-clear" data-aib-action="clear">مسح الكل</button>';document.body.appendChild(bar)}
+  bar.hidden=items.length===0;
+  const count=bar.querySelector('.aib-compare-count');
+  if(count)count.textContent='المقارنة · '+items.length+' / '+MAX_ITEMS;
+ }
+ function renderPanel(){
+  const overlay=document.getElementById('aibCompareOverlay');
+  if(!overlay)return;
+  const body=overlay.querySelector('.aib-compare-content');
+  if(!items.length){body.innerHTML='<div class="aib-compare-empty">قائمة المقارنة فارغة حالياً.<br>أضف محركاً أو معدة من بطاقات المنتجات للبدء.</div>';return}
+  const rows=[['الماركة',x=>x.brand],['الموديل',x=>x.model],['القوة',x=>x.power],['سنة الصنع',x=>x.year],['السعر',x=>x.price],['الحالة',x=>x.condition],['رقم المنتج',x=>x.sku||'غير محدد']];
+  const head='<thead><tr><th>المواصفة</th>'+items.map(function(x){const photo=x.image?'<img src="'+escText(x.image)+'" alt="'+escText(x.name)+'">':'<div class="aib-compare-no-image">لا توجد صورة</div>';return '<td><div class="aib-compare-item">'+photo+'<strong>'+escText(x.name)+'</strong><a href="'+escText(x.url)+'">فتح بطاقة المنتج</a><button type="button" class="aib-compare-remove" data-aib-action="remove" data-key="'+escText(x.key)+'">إزالة</button></div></td>'}).join('')+'</tr></thead>';
+  const bodyRows=rows.map(function(row){return '<tr><th scope="row">'+row[0]+'</th>'+items.map(function(x){return '<td>'+escText(row[1](x))+'</td>'}).join('')+'</tr>'}).join('');
+  body.innerHTML='<div class="aib-compare-scroll"><table class="aib-compare-table">'+head+'<tbody>'+bodyRows+'</tbody></table></div>';
+ }
+ function ensurePanel(){
+  if(document.getElementById('aibCompareOverlay'))return;
+  const overlay=document.createElement('div');overlay.id='aibCompareOverlay';overlay.hidden=true;
+  overlay.innerHTML='<section class="aib-compare-dialog" role="dialog" aria-modal="true" aria-labelledby="aibCompareTitle"><header class="aib-compare-head"><div><h2 id="aibCompareTitle">مقارنة المحركات والمعدات</h2><p>قارن المواصفات والأسعار جنباً إلى جنب قبل اتخاذ قرار الشراء.</p></div><button type="button" class="aib-compare-close" data-aib-action="close" aria-label="إغلاق">×</button></header><div class="aib-compare-content"></div></section>';
+  document.body.appendChild(overlay);
+ }
+ function openPanel(){ensurePanel();renderPanel();document.getElementById('aibCompareOverlay').hidden=false;document.body.style.overflow='hidden'}
+ function closePanel(){const overlay=document.getElementById('aibCompareOverlay');if(overlay)overlay.hidden=true;document.body.style.overflow=''}
+ function addCardButtons(root){
+  (root||document).querySelectorAll('.compact-product[data-product-index]').forEach(function(card){
+   if(card.querySelector('.aib-compare-card'))return;
+   const btn=document.createElement('button');btn.type='button';btn.className='aib-compare-card';btn.dataset.aibAction='toggle-card';btn.dataset.productIndex=card.dataset.productIndex;btn.textContent='＋ قارن';btn.setAttribute('aria-label','إضافة المنتج إلى المقارنة');
+   const purchase=card.querySelector('.purchase-control');if(purchase)card.insertBefore(btn,purchase);else card.appendChild(btn);
+  });
+  updateButtons();
+ }
+ function addDetailButton(){
+  const info=document.querySelector('#productModal .detail-information');
+  if(!info||document.getElementById('aibDetailCompare'))return;
+  const btn=document.createElement('button');btn.type='button';btn.id='aibDetailCompare';btn.className='aib-detail-compare';btn.dataset.aibAction='toggle-detail';btn.textContent='＋ أضف إلى المقارنة';
+  const purchase=info.querySelector('.detail-purchase-control');if(purchase)info.insertBefore(btn,purchase);else info.appendChild(btn);
+  updateButtons();
+ }
+ document.addEventListener('click',function(event){
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  const btn=target.closest('[data-aib-action]');if(!btn)return;
+  const action=btn.dataset.aibAction;
+  if(action==='toggle-card'||action==='toggle-detail'){
+   event.preventDefault();event.stopPropagation();
+   const index=action==='toggle-card'?Number(btn.dataset.productIndex):Number(document.getElementById('productModal')?.dataset.index);
+   toggleProduct((window.currentProducts||[])[index]);return;
+  }
+  if(action==='open'){event.preventDefault();event.stopPropagation();openPanel();return}
+  if(action==='close'){event.preventDefault();event.stopPropagation();closePanel();return}
+  if(action==='clear'){event.preventDefault();event.stopPropagation();items=[];persist();renderPanel();notice('تم مسح قائمة المقارنة');return}
+  if(action==='remove'){event.preventDefault();event.stopPropagation();items=items.filter(function(x){return String(x.key)!==String(btn.dataset.key)});persist();renderPanel();return}
+ },true);
+ document.addEventListener('click',function(event){const overlay=document.getElementById('aibCompareOverlay');if(overlay&&!overlay.hidden&&event.target===overlay)closePanel()});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape')closePanel()});
+ const grid=document.getElementById('grid');
+ if(grid){addCardButtons(grid);new MutationObserver(function(){addCardButtons(grid)}).observe(grid,{childList:true,subtree:true})}
+ addDetailButton();
+ const modal=document.getElementById('productModal');
+ if(modal)new MutationObserver(function(){addDetailButton();updateButtons()}).observe(modal,{attributes:true,attributeFilter:['data-index','class'],childList:true,subtree:true});
+ renderBar();updateButtons();
+ window.aibOpenCompare=openPanel;
+})();
+</script>
+
 </body></html>
