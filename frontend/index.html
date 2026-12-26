@@ -820,7 +820,7 @@ async function fieldActivityImageData(file){
  catch(error){
   // HEIC/HEIF may be selectable on Android even when the browser cannot decode it.
   // Send the original file to the API; Pillow + pillow-heif converts it server-side.
-  if(!/^data:image\\/(heic|heif|heic-sequence|heif-sequence);base64,/i.test(source))throw new Error('تعذر فتح الصورة في المتصفح. اختر JPG أو PNG أو WEBP أو HEIC.');
+  if(!/^data:image\/(heic|heif|heic-sequence|heif-sequence);base64,/i.test(source))throw new Error('تعذر فتح الصورة في المتصفح. اختر JPG أو PNG أو WEBP أو HEIC.');
   if(source.length>5900000)throw new Error('ملف HEIC كبير جداً؛ اختر نسخة أصغر من الصورة');
   return source;
  }
