@@ -1174,37 +1174,49 @@ async function addInventoryImages(files){
  const selected=Array.from(files||[]);if(!selected.length)return;
  const id=window.inventoryImageProductId;
  if(!id||window.inventoryImagesLoading||window.inventoryImagesSaving)return;
- const remaining=20-(window.inventoryImageDraft||[]).length;
+ const beforeCount=(window.inventoryImageDraft||[]).length;
+ const remaining=20-beforeCount;
  if(selected.length>remaining){aibAlert('الحد الأقصى 20 صورة لكل قطعة. يمكنك إضافة '+remaining+' صورة فقط.');return}
  const input=document.getElementById('inventoryImageFiles');
  const modalClose=document.querySelector('#modal .modal-head button');
  const previousCloseDisabled=modalClose?modalClose.disabled:false;
  const showProgress=(message)=>{showInventoryImageNotice(message,'progress');const status=document.getElementById('inventoryImageProcessing');if(status)status.textContent=message};
- let notificationAllowed=false;
+ let uploaded=0;
  try{
-  if('Notification' in window&&Notification.permission==='default'){
-   try{notificationAllowed=await Notification.requestPermission()==='granted'}catch(e){}
-  }else notificationAllowed='Notification' in window&&Notification.permission==='granted';
   window.inventoryImagesSaving=true;
-  if(modalClose)modalClose.disabled=false;
-  showProgress('جاري تجهيز '+selected.length+' صورة. بعد الحفظ ستنتقل إلى طابور الرفع الخلفي ويمكنك مغادرة التطبيق.');
+  if(modalClose)modalClose.disabled=true;
   if(input)input.disabled=true;
+  showProgress('جاري تجهيز '+selected.length+' صورة قبل حفظها مباشرة في المنتج.');
   const prepared=new Array(selected.length);let nextIndex=0,completed=0;
   const mobile=window.matchMedia&&window.matchMedia('(max-width:900px)').matches;
   const workers=Array.from({length:Math.min(selected.length,mobile?2:3)},async()=>{
    while(true){const i=nextIndex++;if(i>=selected.length)return;
     prepared[i]=await compressInventoryImage(selected[i]);completed++;
-    showProgress('جاري تجهيز الصور: '+completed+' من '+selected.length+'. لا تغلق التطبيق قبل ظهور إشعار بدء الرفع.');
+    showProgress('جاري تجهيز الصور: '+completed+' من '+selected.length+'.');
    }
   });
   await Promise.all(workers);
   if(!token)throw new Error('انتهت جلسة الدخول. سجّل الدخول مجدداً ثم أعد إضافة الصور.');
-  await aibQueueInventoryImages(id,prepared,token);
-  showProgress('تم حفظ '+prepared.length+' صورة في طابور الرفع. سيكمل المتصفح الرفع عند إغلاق التطبيق أو مغادرته عندما يسمح Android بالمزامنة.');
-  showInventoryImageNotice('تم حفظ الصور في طابور الرفع الخلفي. سيظهر إشعار الهاتف عند بدء الرفع وتقدمه.','success');
-  if(window.inventoryImageProductId===id&&!document.getElementById('modal')?.classList.contains('hidden'))closeModal();
+  for(let offset=0;offset<prepared.length;offset+=2){
+   const batch=prepared.slice(offset,offset+2);
+   showProgress('جاري رفع الصور وحفظها داخل المنتج: '+uploaded+' من '+selected.length+'.');
+   const result=await api('/inventory/products/'+id+'/images/add',{method:'POST',body:{images:batch}});
+   if(!result||result.ok!==true||Number(result.added)!==batch.length)throw new Error('لم يؤكد الخادم حفظ جميع الصور في المنتج. أعد المحاولة.');
+   uploaded+=Number(result.added);
+   showProgress('تم حفظ '+uploaded+' من '+selected.length+' صورة داخل المنتج.');
+  }
+  const verified=await api('/inventory/products/'+id+'/images');
+  const expected=beforeCount+uploaded;
+  if(Number(verified.count)!==expected)throw new Error('وصلت الصور إلى الخادم لكن تعذر تأكيد ظهورها في المنتج. الصور المحفوظة: '+Number(verified.count||0)+'.');
+  const product=(window.inventoryProducts||[]).find(x=>Number(x.id)===Number(id));
+  if(product)product.image_count=Number(verified.count);
+  await openInventoryImages(id);
+  filterInventoryRows();
+  showInventoryImageNotice('تم رفع وحفظ '+uploaded+' صورة داخل المنتج، وتم التحقق من ظهورها.','success');
  }catch(e){
-  showInventoryImageNotice(e?.message||'تعذر حفظ الصور في طابور الرفع.','error');
+  const detail=e?.message||'تعذر حفظ الصور داخل المنتج.';
+  showInventoryImageNotice(uploaded?('تم حفظ '+uploaded+' صورة، لكن تعذر إكمال الباقي: '+detail):detail,'error');
+  if(uploaded){try{await openInventoryImages(id);filterInventoryRows()}catch(refreshError){}}
  }finally{
   window.inventoryImagesSaving=false;
   const current=document.getElementById('inventoryImageFiles');if(current)current.disabled=false;
