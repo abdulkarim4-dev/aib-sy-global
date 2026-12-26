@@ -2454,8 +2454,8 @@ def append_inventory_product_images(product_id:int,p:InventoryImagesAppendPayloa
         if not isinstance(image_data,str) or "," not in image_data:
             raise HTTPException(400,"صيغة إحدى الصور غير صالحة")
         header,encoded=image_data.split(",",1)
-        if header!="data:image/jpeg;base64":
-            raise HTTPException(400,"يجب تجهيز الصور بصيغة JPEG قبل رفعها")
+        if header not in ("data:image/jpeg;base64","data:image/webp;base64"):
+            raise HTTPException(400,"صيغة الصورة غير مدعومة. يجب أن تكون JPEG أو WebP بعد التحويل.")
         try:
             raw=base64.b64decode(encoded,validate=True)
         except (binascii.Error,ValueError):
