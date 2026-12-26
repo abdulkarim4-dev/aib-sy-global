@@ -854,12 +854,7 @@ def accounting_login_user_payload(u:User):
 
 @app.post("/auth/login")
 def login(form:OAuth2PasswordRequestForm=Depends(), request:Request=None, s:Session=Depends(db)):
-    login_identifier=(form.username or "").strip()
-    normalized_identifier=login_identifier.casefold()
-    u=s.scalar(select(User).where(or_(
-        func.lower(User.username)==normalized_identifier,
-        (func.lower(User.email)==normalized_identifier) & (User.email_verified==True)
-    )))
+    u=s.scalar(select(User).where(or_(User.username==form.username, (User.email==form.username) & (User.email_verified==True))))
     now=datetime.now(timezone.utc)
     if not u:
         audit(s,None,"login_failed","user",None,{"username":form.username},request); s.commit(); raise HTTPException(401,"اسم المستخدم أو كلمة المرور غير صحيحة")
