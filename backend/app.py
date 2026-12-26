@@ -5163,6 +5163,7 @@ def shop_page(request: Request, s: Session = Depends(db)):
                     "url": canonical,
                     "price": str(product.sale_price),
                     "priceCurrency": str(product.sale_currency or "USD"),
+                    "availability": "https://schema.org/OutOfStock" if (float(product.owned_stock or 0) + float(product.consigned_stock or 0)) <= 0 else "https://schema.org/InStock",
                 }
             tags.append('<script type="application/ld+json">' + json.dumps(product_data, ensure_ascii=False).replace("</", "<\\/") + '</script>')
             page = page.replace("</head>", "".join(tags) + "</head>", 1)
