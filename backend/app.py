@@ -58,7 +58,7 @@ def _image_data_to_bytes(image_data:str):
     if not isinstance(image_data,str) or "," not in image_data: raise ValueError("Invalid image data")
     header,encoded=image_data.split(",",1)
     media_type=header.removeprefix("data:").removesuffix(";base64").lower()
-    if media_type not in {"image/jpeg","image/png","image/webp"}: raise ValueError("Unsupported image type")
+    if media_type not in {"image/jpeg","image/png","image/webp","image/heic","image/heif","image/heic-sequence","image/heif-sequence"}: raise ValueError("Unsupported image type")
     raw=base64.b64decode(encoded,validate=True)
     if not raw or len(raw)>4*1024*1024: raise ValueError("Image size is outside Storage limits")
     # Create a web-optimized derivative; the original Base64 remains untouched in PostgreSQL.
