@@ -3786,6 +3786,11 @@ function storeDocumentStyles(){return '<style>'+
 html body #aibGeminiStoreFab,
 html body #aibGeminiDockHide{display:none!important}
 </style>
+
+<style id="aib-hide-store-hero-banner">
+/* إزالة بانر تسوّق من مجموعة AIB المحدد في صورة المستخدم */
+html body main.wrap > section.hero{display:none!important}
+</style>
 </head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div>
 <style id="aib-field-visibility-v1">
 /* Outdoor / workshop readability: high-contrast text and solid control surfaces */
