@@ -815,7 +815,15 @@ async function load(){[records,cash]=await Promise.all([api('/records'),api('/ca
 async function fieldActivityImageData(file){
  if(!file||(file.type&&!/^image\//i.test(file.type)))throw new Error('اختر ملف صورة من الهاتف');
  const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة'));reader.readAsDataURL(file)});
- const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('تعذر فتح الصورة؛ اختر صورة بصيغة JPG أو PNG أو WEBP'));img.src=source});
+ let image;
+ try{image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('browser-decode'));img.src=source})}
+ catch(error){
+  // HEIC/HEIF may be selectable on Android even when the browser cannot decode it.
+  // Send the original file to the API; Pillow + pillow-heif converts it server-side.
+  if(!/^data:image\\/(heic|heif|heic-sequence|heif-sequence);base64,/i.test(source))throw new Error('تعذر فتح الصورة في المتصفح. اختر JPG أو PNG أو WEBP أو HEIC.');
+  if(source.length>5900000)throw new Error('ملف HEIC كبير جداً؛ اختر نسخة أصغر من الصورة');
+  return source;
+ }
  const scale=Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
