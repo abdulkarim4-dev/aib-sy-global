@@ -5724,6 +5724,12 @@ img,video,svg,canvas{max-width:100%}
  .top .brand>div{max-width:calc(100% - 116px)!important}
  .top .brand b{font-size:13px!important}
 }
+
+/* Center the AIB GROUP wordmark on the actual viewport, independent of logo/menu widths. */
+.top .brand{position:absolute!important;left:0!important;right:0!important;width:100vw!important;margin-left:0!important;margin-right:0!important}
+.top .brand>div{position:absolute!important;left:50vw!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100vw - 250px)!important;text-align:center!important}
+@media(max-width:420px){.top .brand>div{left:50vw!important;right:auto!important;max-width:calc(100vw - 132px)!important}}
+@media(max-width:350px){.top .brand>div{left:50vw!important;right:auto!important;max-width:calc(100vw - 116px)!important}}
 </style>
 
 </body></html>
