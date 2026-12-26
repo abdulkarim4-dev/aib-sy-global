@@ -54,19 +54,19 @@ def _supabase_storage_config():
     if not base or not key: raise RuntimeError("Supabase Storage credentials are not configured")
     return base,key
 
-def _image_data_to_bytes(image_data:str):
+def _image_data_to_bytes(image_data:str,max_input_bytes:int=4*1024*1024):
     if not isinstance(image_data,str) or "," not in image_data: raise ValueError("Invalid image data")
     header,encoded=image_data.split(",",1)
     media_type=header.removeprefix("data:").removesuffix(";base64").lower()
     if media_type not in {"image/jpeg","image/png","image/webp","image/heic","image/heif","image/heic-sequence","image/heif-sequence"}: raise ValueError("Unsupported image type")
     raw=base64.b64decode(encoded,validate=True)
-    if not raw or len(raw)>4*1024*1024: raise ValueError("Image size is outside Storage limits")
-    # Create a web-optimized derivative; the original Base64 remains untouched in PostgreSQL.
+    if not raw or len(raw)>max_input_bytes: raise ValueError("Image size is outside the allowed upload limit")
+    # Decode HEIC/HEIF when needed, then store only a web-optimized WebP derivative.
     with Image.open(io.BytesIO(raw)) as source:
         image=ImageOps.exif_transpose(source).convert("RGB")
-        image.thumbnail((1400,1400),Image.Resampling.LANCZOS)
+        image.thumbnail((1600,1600),Image.Resampling.LANCZOS)
         output=io.BytesIO()
-        image.save(output,format="WEBP",quality=78,method=5)
+        image.save(output,format="WEBP",quality=82,method=5)
         raw=output.getvalue()
     if not raw or len(raw)>4*1024*1024: raise ValueError("Optimized image exceeds Storage limit")
     return raw,"image/webp"
@@ -731,14 +731,14 @@ def startup():
                 s.add(User(username=settings.owner_username,full_name=settings.owner_name,password_hash=password_hash.hash(settings.owner_password),role="owner")); s.commit()
 
 class FieldActivityPhotoCreate(BaseModel):
-    image_data: str=Field(min_length=100,max_length=6000000)
+    image_data: str=Field(min_length=100,max_length=26000000)
     caption: str=Field(default="",max_length=180)
 
 class FieldActivityPhotoVisibility(BaseModel):
     published: bool
 
 def _upload_field_activity_image(image_data:str)->str:
-    raw,media_type=_image_data_to_bytes(image_data)
+    raw,media_type=_image_data_to_bytes(image_data,max_input_bytes=18*1024*1024)
     base,key=_supabase_storage_config()
     path=f"field-activity/{secrets.token_hex(16)}.webp"
     req=UrlRequest(
