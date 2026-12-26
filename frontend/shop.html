@@ -5745,10 +5745,11 @@ img,video,svg,canvas{max-width:100%}
   el.textContent=message;el.hidden=false;clearTimeout(notice.timer);notice.timer=setTimeout(function(){el.hidden=true},2600);
  }
  function isAdded(p){const key=productKey(p);return items.some(x=>String(x.key)===key)}
+ function setButtonLabel(btn,label){if(btn.textContent!==label)btn.textContent=label}
  function updateButtons(){
-  document.querySelectorAll('.aib-compare-card').forEach(function(btn){const i=Number(btn.dataset.productIndex);const p=(window.currentProducts||[])[i];const added=!!p&&isAdded(p);btn.classList.toggle('is-added',added);btn.textContent=added?'✓ إزالة من المقارنة':'＋ قارن';});
+  document.querySelectorAll('.aib-compare-card').forEach(function(btn){const i=Number(btn.dataset.productIndex);const p=(window.currentProducts||[])[i];const added=!!p&&isAdded(p);btn.classList.toggle('is-added',added);setButtonLabel(btn,added?'✓ إزالة من المقارنة':'＋ قارن');});
   const detail=document.getElementById('aibDetailCompare');
-  if(detail){const i=Number(document.getElementById('productModal')?.dataset.index);const p=(window.currentProducts||[])[i];const added=!!p&&isAdded(p);detail.classList.toggle('is-added',added);detail.textContent=added?'✓ إزالة من المقارنة':'＋ أضف إلى المقارنة';}
+  if(detail){const i=Number(document.getElementById('productModal')?.dataset.index);const p=(window.currentProducts||[])[i];const added=!!p&&isAdded(p);detail.classList.toggle('is-added',added);setButtonLabel(detail,added?'✓ إزالة من المقارنة':'＋ أضف إلى المقارنة');}
  }
  function toggleProduct(p){
   if(!p)return;
