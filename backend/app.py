@@ -2030,11 +2030,14 @@ class InventoryProductCreate(BaseModel):
     store_category: str
     manufacturer: str=Field(min_length=1,max_length=160)
     vehicle_details: Optional[dict]=None
+    used_condition: Optional[str]=Field(default=None,max_length=40)
 
 @app.post("/inventory/products")
 def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=Depends(db),u:User=Depends(require_permission("inventory","create"))):
     if p.sale_currency not in {"USD","SYP"}: raise HTTPException(400,"عملة سعر البيع غير مدعومة")
     if p.condition not in {"new","used"}: raise HTTPException(400,"اختر حالة المنتج: جديد أو مستعمل")
+    allowed_used_conditions={"near_new","clean_used","good_used","inspected","inspected_warranty","minor_repair","major_repair","parts_only"}
+    if p.condition=="used" and p.used_condition not in allowed_used_conditions: raise HTTPException(400,"اختر الحالة التفصيلية للمنتج المستعمل")
     allowed_fuels={"gasoline","diesel","electric","hybrid","cng","lpg","other"}
     if p.fuel_type not in allowed_fuels: raise HTTPException(400,"اختر نوع وقود صحيحاً")
     if u.role!="owner":
@@ -2052,6 +2055,7 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
     if u.role!="owner" and "manufacturer:"+next((key for key,name in catalog_manufacturers.items() if name.casefold()==manufacturer.casefold()),"") not in set(u.business_scopes or []):
         raise HTTPException(403,"هذه الشركة المصنّعة غير مسموح لك بالنشر باسمها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
     vehicle_details={str(k):str(v).strip() for k,v in (p.vehicle_details or {}).items() if k in {"manufacturer","vehicle_name","vehicle_type","vehicle_make","vehicle_model","vehicle_class","vehicle_generation","vehicle_year","vehicle_odometer","vehicle_fuel","vehicle_color","chassis"} and v not in (None,"")}
+    if p.condition=="used": vehicle_details["used_condition"]=p.used_condition
     vehicle_details["manufacturer"]=manufacturer_item
     vehicle_details["vehicle_fuel"]={"gasoline":"بنزين","diesel":"ديزل","electric":"كهرباء","hybrid":"هجين","cng":"غاز طبيعي","lpg":"غاز بترولي","other":"أخرى"}[p.fuel_type]
     if is_complete_vehicle:
@@ -2136,6 +2140,7 @@ class InventoryProductUpdate(BaseModel):
     store_category: str
     vehicle_details: Optional[dict]=None
     cross_reference_skus: Optional[list[str]]=Field(default=None,max_length=30)
+    used_condition: Optional[str]=Field(default=None,max_length=40)
     owned_stock: Optional[float]=Field(default=None,ge=0)
     consigned_stock: Optional[float]=Field(default=None,ge=0)
 
@@ -2148,6 +2153,9 @@ def edit_inventory_product(product_id:int,p:InventoryProductUpdate,request:Reque
         raise HTTPException(400,"عملة سعر البيع غير مدعومة")
     if p.condition not in {"new","used"}:
         raise HTTPException(400,"اختر حالة المنتج: جديد أو مستعمل")
+    allowed_used_conditions={"near_new","clean_used","good_used","inspected","inspected_warranty","minor_repair","major_repair","parts_only"}
+    if p.condition=="used" and p.used_condition not in allowed_used_conditions:
+        raise HTTPException(400,"اختر الحالة التفصيلية للمنتج المستعمل")
     allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
     if p.store_category not in allowed.get(p.store_family,set()):
         raise HTTPException(400,"اختر قسم المتجر بشكل صحيح")
@@ -2200,6 +2208,9 @@ def edit_inventory_product(product_id:int,p:InventoryProductUpdate,request:Reque
         product.vehicle_details={str(k):str(v).strip() for k,v in p.vehicle_details.items() if k in {"vehicle_name","vehicle_type","vehicle_make","vehicle_model","vehicle_class","vehicle_generation","vehicle_year","vehicle_odometer","vehicle_fuel","vehicle_color","chassis"} and v not in (None,"")} if is_complete_vehicle else {}
     elif not is_complete_vehicle:
         product.vehicle_details={}
+    product.vehicle_details=dict(product.vehicle_details or {})
+    if p.condition=="used": product.vehicle_details["used_condition"]=p.used_condition
+    else: product.vehicle_details.pop("used_condition",None)
     audit(s,u,"inventory_product_updated","inventory_product",product.id,{"sku":product.sku,"before":before,"after":{"name":product.name,"model":product.model,"sale_price":float(product.sale_price) if product.sale_price is not None else None,"profit_margin":float(product.profit_margin),"sale_currency":product.sale_currency,"condition":p.condition,"store_family":p.store_family,"store_category":p.store_category,"owned_stock":new_owned,"consigned_stock":new_consigned},"stock_adjustment":stock_adjustment},request)
     if abs(stock_adjustment["owned_delta"])>0.0001 or abs(stock_adjustment["consigned_delta"])>0.0001:
         audit(s,u,"inventory_stock_adjustment","inventory_product",product.id,{"sku":product.sku,"stock_adjustment":stock_adjustment},request)
