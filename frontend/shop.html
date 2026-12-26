@@ -5536,184 +5536,76 @@ img,video,svg,canvas{max-width:100%}
 
 
 <style id="aib-mobile-brand-logo-layout-20261226">
-/* Reference-matched AIB header: hamburger / centered wordmark / full logo, then two action buttons. */
+/* AIB header arranged to match the supplied reference: menu left, wordmark centered, logo right; cart and login below. */
 .top{
- position:relative!important;
- display:grid!important;
+ position:relative!important;display:grid!important;
  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
  grid-template-rows:66px 56px!important;
  grid-template-areas:"menu menu" "cart account"!important;
- align-items:center!important;
- gap:8px 12px!important;
- width:100%!important;
- min-height:0!important;
- height:auto!important;
- box-sizing:border-box!important;
- padding:9px 14px 12px!important;
- overflow:visible!important;
- background:#fff!important;
+ align-items:center!important;gap:8px 12px!important;
+ width:100%!important;min-height:0!important;height:auto!important;
+ box-sizing:border-box!important;padding:9px 14px 12px!important;
+ overflow:visible!important;background:#fff!important
 }
 .top .aib-menu-trigger{
- grid-area:menu!important;
- position:absolute!important;
- left:14px!important;
- top:12px!important;
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
- width:54px!important;
- min-width:54px!important;
- height:54px!important;
- min-height:54px!important;
- margin:0!important;
- padding:12px!important;
- z-index:3!important;
+ grid-area:menu!important;position:absolute!important;left:3.5%!important;top:8px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:54px!important;min-width:54px!important;height:54px!important;min-height:54px!important;
+ margin:0!important;padding:12px!important;z-index:3!important
 }
 .top .brand{
- position:absolute!important;
- left:0!important;
- right:0!important;
- top:8px!important;
- width:100%!important;
- height:64px!important;
- display:block!important;
- margin:0!important;
- padding:0!important;
- overflow:visible!important;
- pointer-events:none!important;
+ position:absolute!important;left:0!important;right:0!important;top:8px!important;
+ width:100%!important;height:64px!important;display:block!important;
+ margin:0!important;padding:0!important;overflow:visible!important;pointer-events:none!important
 }
 .top .brand-logo-link{
- position:absolute!important;
- right:14px!important;
- top:0!important;
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
- width:116px!important;
- min-width:116px!important;
- max-width:116px!important;
- height:62px!important;
- margin:0!important;
- padding:0!important;
- overflow:visible!important;
- pointer-events:auto!important;
+ position:absolute!important;right:4%!important;top:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:145px!important;min-width:145px!important;max-width:145px!important;height:64px!important;
+ margin:0!important;padding:0!important;overflow:visible!important;pointer-events:auto!important
 }
 .top .brand-logo-link img,.top .brand img{
- display:block!important;
- width:116px!important;
- min-width:116px!important;
- max-width:116px!important;
- height:62px!important;
- max-height:62px!important;
- object-fit:contain!important;
- object-position:center!important;
- flex:none!important;
- margin:0!important;
- padding:0!important;
- border:0!important;
- background:transparent!important;
+ display:block!important;width:145px!important;min-width:145px!important;max-width:145px!important;
+ height:64px!important;max-height:64px!important;object-fit:contain!important;object-position:center!important;
+ flex:none!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important
 }
 .top .brand>div{
- position:absolute!important;
- left:50%!important;
- top:50%!important;
- transform:translate(-50%,-50%)!important;
- display:block!important;
- width:max-content!important;
- max-width:calc(100% - 170px)!important;
- min-width:0!important;
- margin:0!important;
- padding:0!important;
- text-align:center!important;
- white-space:nowrap!important;
- overflow:visible!important;
+ position:absolute!important;left:50%!important;right:auto!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;display:block!important;width:max-content!important;
+ max-width:calc(100% - 300px)!important;min-width:0!important;margin:0!important;padding:0!important;
+ text-align:center!important;white-space:nowrap!important;overflow:visible!important
 }
 .top .brand b{
- display:block!important;
- margin:0!important;
- color:#26333b!important;
- font-size:clamp(17px,4vw,27px)!important;
- font-weight:800!important;
- line-height:1.15!important;
- letter-spacing:1.2px!important;
+ display:block!important;margin:0!important;color:#26333b!important;
+ font-size:clamp(20px,3vw,34px)!important;font-weight:800!important;
+ line-height:1.15!important;letter-spacing:1.2px!important
 }
 .top .brand small{display:none!important}
-.top .store-account-button{
- grid-area:account!important;
- position:static!important;
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
- justify-self:stretch!important;
- align-self:stretch!important;
- box-sizing:border-box!important;
- width:100%!important;
- min-width:0!important;
- max-width:none!important;
- min-height:56px!important;
- height:auto!important;
- margin:0!important;
- padding:10px 14px!important;
- color:#25323a!important;
- background:#fff!important;
- border:1px solid #d9dfe2!important;
- border-radius:18px!important;
+.top .store-account-button,.top .cart-open{
+ position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ justify-self:stretch!important;align-self:stretch!important;box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;max-width:none!important;min-height:56px!important;height:auto!important;
+ margin:0!important;padding:10px 12px!important;color:#25323a!important;background:#fff!important;
+ border:1px solid #d9dfe2!important;border-radius:18px!important;
  box-shadow:0 2px 5px rgba(20,35,45,.06)!important;
- font-size:clamp(12px,2.7vw,17px)!important;
- font-weight:700!important;
- line-height:1.35!important;
- white-space:normal!important;
- text-align:center!important;
+ font-size:clamp(12px,2.7vw,17px)!important;font-weight:700!important;line-height:1.3!important;text-align:center!important
 }
-.top .cart-open{
- grid-area:cart!important;
- position:static!important;
- display:flex!important;
- align-items:center!important;
- justify-content:center!important;
- justify-self:stretch!important;
- align-self:stretch!important;
- box-sizing:border-box!important;
- width:100%!important;
- min-width:0!important;
- max-width:none!important;
- min-height:56px!important;
- height:auto!important;
- margin:0!important;
- padding:10px 12px!important;
- color:#25323a!important;
- background:#fff!important;
- border:1px solid #d9dfe2!important;
- border-radius:18px!important;
- box-shadow:0 2px 5px rgba(20,35,45,.06)!important;
- font-size:clamp(12px,2.7vw,17px)!important;
- font-weight:700!important;
- line-height:1.3!important;
- white-space:nowrap!important;
- gap:8px!important;
- text-align:center!important;
-}
+.top .store-account-button{grid-area:account!important;white-space:normal!important}
+.top .cart-open{grid-area:cart!important;white-space:nowrap!important;gap:8px!important}
 .top .cart-open span{display:inline!important;font-size:inherit!important}
 .top .cart-open b{
- display:inline-flex!important;
- align-items:center!important;
- justify-content:center!important;
- min-width:34px!important;
- min-height:34px!important;
- border-radius:50%!important;
- background:#ee8751!important;
- color:#17252d!important;
- font-size:16px!important;
- font-weight:800!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:34px!important;min-height:34px!important;border-radius:50%!important;
+ background:#ee8751!important;color:#17252d!important;font-size:16px!important;font-weight:800!important
 }
-@media(max-width:420px){
+@media(max-width:768px){
  .top{grid-template-rows:58px 50px!important;gap:7px 9px!important;padding:7px 9px 9px!important}
- .top .aib-menu-trigger{left:9px!important;top:8px!important;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:10px!important}
- .top .brand{top:5px!important;height:56px!important}
- .top .brand-logo-link{right:9px!important;width:91px!important;min-width:91px!important;max-width:91px!important;height:55px!important}
- .top .brand-logo-link img,.top .brand img{width:91px!important;min-width:91px!important;max-width:91px!important;height:55px!important;max-height:55px!important}
- .top .brand>div{max-width:calc(100% - 132px)!important}
- .top .brand b{font-size:clamp(14px,4.2vw,18px)!important;letter-spacing:.5px!important}
+ .top .aib-menu-trigger{left:3%!important;top:5px!important;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;padding:10px!important}
+ .top .brand{left:0!important;right:0!important;top:4px!important;width:100%!important;height:54px!important}
+ .top .brand-logo-link{right:2%!important;width:94px!important;min-width:94px!important;max-width:94px!important;height:53px!important}
+ .top .brand-logo-link img,.top .brand img{width:94px!important;min-width:94px!important;max-width:94px!important;height:53px!important;max-height:53px!important}
+ .top .brand>div{left:50%!important;right:auto!important;max-width:calc(100% - 128px)!important}
+ .top .brand b{font-size:clamp(15px,4vw,21px)!important;letter-spacing:.6px!important}
  .top .store-account-button,.top .cart-open{min-height:50px!important;border-radius:15px!important;padding:7px 6px!important;font-size:11px!important}
  .top .cart-open{gap:5px!important}
  .top .cart-open b{min-width:28px!important;min-height:28px!important;font-size:13px!important}
@@ -5721,32 +5613,8 @@ img,video,svg,canvas{max-width:100%}
 @media(max-width:350px){
  .top .brand-logo-link{width:78px!important;min-width:78px!important;max-width:78px!important}
  .top .brand-logo-link img,.top .brand img{width:78px!important;min-width:78px!important;max-width:78px!important}
- .top .brand>div{max-width:calc(100% - 116px)!important}
+ .top .brand>div{max-width:calc(100% - 108px)!important}
  .top .brand b{font-size:13px!important}
-}
-
-/* Center the AIB GROUP wordmark on the actual viewport, independent of logo/menu widths. */
-.top .brand{position:absolute!important;left:0!important;right:0!important;width:100vw!important;margin-left:0!important;margin-right:0!important}
-.top .brand>div{position:absolute!important;left:50vw!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100vw - 250px)!important;text-align:center!important}
-@media(max-width:420px){.top .brand>div{left:50vw!important;right:auto!important;max-width:calc(100vw - 132px)!important}}
-@media(max-width:350px){.top .brand>div{left:50vw!important;right:auto!important;max-width:calc(100vw - 116px)!important}}
-
-/* Nudge the AIB GROUP wordmark left toward the screen center, not right. */
-.top .brand{left:calc(50% - 50vw)!important;right:auto!important;width:100vw!important}
-.top .brand>div{left:calc(50% - 26px)!important;right:auto!important;transform:translate(-50%,-50%)!important;max-width:calc(100vw - 250px)!important}
-@media(max-width:420px){.top .brand>div{left:calc(50% - 18px)!important;right:auto!important;max-width:calc(100vw - 132px)!important}}
-@media(max-width:350px){.top .brand>div{left:calc(50% - 14px)!important;right:auto!important;max-width:calc(100vw - 116px)!important}}
-
-/* Final requested alignment: logo at the far right, AIB GROUP centered on screen. */
-.top .brand-logo-link{right:4px!important}
-.top .brand>div{left:50vw!important;right:auto!important;transform:translate(-50%,-50%)!important;max-width:calc(100vw - 250px)!important}
-@media(max-width:420px){
- .top .brand-logo-link{right:4px!important}
- .top .brand>div{left:50vw!important;right:auto!important;transform:translate(-50%,-50%)!important;max-width:calc(100vw - 132px)!important}
-}
-@media(max-width:350px){
- .top .brand-logo-link{right:2px!important}
- .top .brand>div{left:50vw!important;right:auto!important;max-width:calc(100vw - 116px)!important}
 }
 </style>
 
