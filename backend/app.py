@@ -294,6 +294,7 @@ class InventoryProduct(Base):
     store_family: Mapped[Optional[str]]=mapped_column(String(40), nullable=True)
     store_category: Mapped[Optional[str]]=mapped_column(String(60), nullable=True)
     vehicle_details: Mapped[dict]=mapped_column(JSON, default=dict, nullable=False)
+    cross_reference_skus: Mapped[list]=mapped_column(JSON, default=list, nullable=False)
     created_at: Mapped[datetime]=mapped_column(DateTime(timezone=True), default=lambda:datetime.now(timezone.utc))
 
 class InvoicePayment(Base):
@@ -634,6 +635,7 @@ def startup():
         conn.execute(text("ALTER TABLE inventory_products ADD COLUMN IF NOT EXISTS store_family VARCHAR(40)"))
         conn.execute(text("ALTER TABLE inventory_products ADD COLUMN IF NOT EXISTS store_category VARCHAR(60)"))
         conn.execute(text("ALTER TABLE inventory_products ADD COLUMN IF NOT EXISTS vehicle_details JSONB NOT NULL DEFAULT '{}'::jsonb"))
+        conn.execute(text("ALTER TABLE inventory_products ADD COLUMN IF NOT EXISTS cross_reference_skus JSONB NOT NULL DEFAULT '[]'::jsonb"))
         conn.execute(text("ALTER TABLE store_password_resets ADD COLUMN IF NOT EXISTS pending_password_hash VARCHAR(300)"))
         conn.execute(text("ALTER TABLE store_customers ADD COLUMN IF NOT EXISTS first_name VARCHAR(80) NOT NULL DEFAULT ''"))
         conn.execute(text("ALTER TABLE store_customers ADD COLUMN IF NOT EXISTS last_name VARCHAR(80) NOT NULL DEFAULT ''"))
@@ -2022,7 +2024,7 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
     invoiced_skus=visibility_cached
     rows=[p for p in rows if (u.role=="owner" and p.owner_user_id is None and (str(p.sku or "").strip().upper() in invoiced_skus or _owner_product_has_stock(p))) or (u.role!="owner" and p.owner_user_id==u.id)]
     store_categories,latest_purchase=latest_store_catalog_data(s)
-    return [{"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","owner_user_id":p.owner_user_id,"condition":p.condition or "new","is_store_visible":bool(p.is_store_visible),"opening_quantity":float(p.opening_quantity or 0),"store_family":p.store_family,"store_category":p.store_category,"owned_stock":float(p.owned_stock or 0),**({"consigned_stock":float(p.consigned_stock or 0)} if u.role=="owner" else {}),"image_count":image_counts.get(p.id,0),"shipping_included":bool(p.shipping_included),"video_url":p.video_url or "",**store_categories.get(p.sku,{}),"vehicle_details":(p.vehicle_details or store_categories.get(p.sku,{}).get("vehicle_details") or {}),**latest_purchase.get(p.sku,{"purchase_price":0,"sale_price":0,"currency":"—"}),"sale_price":round(float(latest_purchase[p.sku]["purchase_price"])*(1+float(p.profit_margin if p.profit_margin is not None else 35)/100),2) if p.sku in latest_purchase and latest_purchase[p.sku].get("purchase_price") else (float(p.sale_price) if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("sale_price")),**({"profit_margin":float(p.profit_margin or 35)} if u.role=="owner" else {}),"sale_currency":p.sale_currency if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("currency","")} for p in rows]
+    return [{"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"description":p.description or "","owner_user_id":p.owner_user_id,"condition":p.condition or "new","is_store_visible":bool(p.is_store_visible),"opening_quantity":float(p.opening_quantity or 0),"store_family":p.store_family,"store_category":p.store_category,"owned_stock":float(p.owned_stock or 0),**({"consigned_stock":float(p.consigned_stock or 0)} if u.role=="owner" else {}),"image_count":image_counts.get(p.id,0),"shipping_included":bool(p.shipping_included),"video_url":p.video_url or "",**store_categories.get(p.sku,{}),"vehicle_details":(p.vehicle_details or store_categories.get(p.sku,{}).get("vehicle_details") or {}),"cross_reference_skus":list(p.cross_reference_skus or []),**latest_purchase.get(p.sku,{"purchase_price":0,"sale_price":0,"currency":"—"}),"sale_price":round(float(latest_purchase[p.sku]["purchase_price"])*(1+float(p.profit_margin if p.profit_margin is not None else 35)/100),2) if p.sku in latest_purchase and latest_purchase[p.sku].get("purchase_price") else (float(p.sale_price) if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("sale_price")),**({"profit_margin":float(p.profit_margin or 35)} if u.role=="owner" else {}),"sale_currency":p.sale_currency if p.sale_price is not None else latest_purchase.get(p.sku,{}).get("currency","")} for p in rows]
 
 class InventoryProductUpdate(BaseModel):
     name: str=Field(min_length=2,max_length=240)
@@ -2035,6 +2037,7 @@ class InventoryProductUpdate(BaseModel):
     store_family: str
     store_category: str
     vehicle_details: Optional[dict]=None
+    cross_reference_skus: Optional[list[str]]=Field(default=None,max_length=30)
     owned_stock: Optional[float]=Field(default=None,ge=0)
     consigned_stock: Optional[float]=Field(default=None,ge=0)
 
@@ -2082,6 +2085,17 @@ def edit_inventory_product(product_id:int,p:InventoryProductUpdate,request:Reque
     product.condition=p.condition
     product.store_family=p.store_family
     product.store_category=p.store_category
+    if p.cross_reference_skus is not None:
+        refs=[]
+        for raw_sku in p.cross_reference_skus:
+            ref_sku=str(raw_sku or "").strip().upper()
+            if not ref_sku or ref_sku==str(product.sku).upper() or ref_sku in refs:
+                continue
+            target=s.scalar(select(InventoryProduct).where(InventoryProduct.sku==ref_sku,InventoryProduct.active.is_(True)))
+            if not target or (u.role!="owner" and target.owner_user_id!=u.id):
+                raise HTTPException(400,f"رقم القطعة البديلة غير موجود في مخزونك: {ref_sku}")
+            refs.append(ref_sku)
+        product.cross_reference_skus=refs
     vehicle_categories={"car":"cars","truck":"trucks","heavy":"heavy","agri":"agri","motorcycle":"motorcycles"}
     is_complete_vehicle=p.store_category==vehicle_categories.get(p.store_family)
     if p.vehicle_details is not None:
@@ -4948,7 +4962,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, latest:bo
         stock=float(p.owned_stock or 0)+float(p.consigned_stock or 0)
         price=latest_purchase.get(p.sku,{})
         product_details={**(store_categories.get(p.sku,{}).get("vehicle_details") or {}),**(p.vehicle_details or {})}
-        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"created_at":p.created_at.isoformat() if p.created_at else None,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
+        out.append({"id":p.id,"sku":p.sku,"name":p.name,"model":p.model,"created_at":p.created_at.isoformat() if p.created_at else None,"description":p.description or "","category":cat,"stock":stock,"condition":p.condition or "new","manufacturer":product_details.get("manufacturer") or product_details.get("vehicle_make") or "","fuel_type":product_details.get("vehicle_fuel") or product_details.get("fuel_type") or "","images":[f"/public/products/{p.id}/image/{i}" for i in range(image_counts.get(p.id,0))],"video_url":p.video_url or "","shipping_included":bool(p.shipping_included),"vehicle_details":product_details,"cross_reference_skus":list(p.cross_reference_skus or []),"sale_price":float(p.sale_price) if p.sale_price is not None else price.get("sale_price"),"currency":p.sale_currency if p.sale_price is not None else price.get("currency","")})
     # Bound memory and retain only a short freshness window so stock/price edits appear quickly.
     if len(_public_products_cache["value"])>=_PUBLIC_PRODUCTS_CACHE_MAX:
         _public_products_cache["value"].clear();_public_products_cache["at"].clear()
