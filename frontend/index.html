@@ -685,9 +685,19 @@ document.getElementById('forgotPasswordForm')?.addEventListener('submit',async e
 const resetTokenFromUrl=new URLSearchParams(location.search).get('reset_token');
 if(resetTokenFromUrl){document.getElementById('login')?.classList.remove('hidden');document.getElementById('loginForm')?.classList.add('hidden');document.getElementById('forgotPasswordWrap')?.classList.add('hidden');document.getElementById('resetPasswordWrap')?.classList.remove('hidden');}
 document.getElementById('resetPasswordForm')?.addEventListener('submit',async e=>{e.preventDefault();const password=document.getElementById('resetNewPassword').value,confirm=document.getElementById('resetConfirmPassword').value;if(password!==confirm){document.getElementById('loginMsg').innerHTML='<div class="notice error">كلمتا المرور غير متطابقتين.</div>';return;}if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,256}$/.test(password)){document.getElementById('loginMsg').innerHTML='<div class="notice error">كلمة المرور يجب أن تتضمن 8 خانات على الأقل وحرفاً كبيراً وصغيراً ورقماً ورمزاً.</div>';return;}const btn=e.submitter;btn.disabled=true;try{const response=await fetch('/auth/password-reset/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:resetTokenFromUrl,new_password:password})});const data=await response.json();if(!response.ok)throw new Error(aibMessageText(data.detail)||'تعذر تعيين كلمة المرور');history.replaceState({},'',location.pathname);document.getElementById('resetPasswordWrap').classList.add('hidden');document.getElementById('loginForm').classList.remove('hidden');document.getElementById('loginMsg').innerHTML='<div class="notice">'+esc(data.message||'تم تعيين كلمة المرور الجديدة بنجاح. يمكنك تسجيل الدخول الآن.')+'</div>';}catch(err){document.getElementById('loginMsg').innerHTML='<div class="notice error">'+esc(err.message)+'</div>';}finally{btn.disabled=false;}});
+function saveAccountingDeviceToken(value){
+ try{localStorage.setItem('aib_accounting_device_token',value);return true}
+ catch(error){console.warn('AIB: تعذر حفظ جلسة هذا الجهاز؛ سيستمر الدخول لهذه الجلسة.',error);return false}
+}
+function readAccountingDeviceToken(){
+ try{return localStorage.getItem('aib_accounting_device_token')}catch(error){console.warn('AIB: تعذر قراءة جلسة هذا الجهاز.',error);return null}
+}
+function clearAccountingDeviceToken(){
+ try{localStorage.removeItem('aib_accounting_device_token')}catch(error){console.warn('AIB: تعذر حذف رمز الجلسة المحفوظ.',error)}
+}
 async function completeAccountingLogin(d){
  token=d.access_token;me=d.user;
- localStorage.setItem('aib_accounting_device_token',token);
+ saveAccountingDeviceToken(token);
  if(d.pin_setup_required){
   while(true){
    const pin=await aibPrompt('لأول دخول، أنشئ رمزاً شخصياً من أربعة أرقام. استخدم رمزاً لا تشاركه مع الآخرين.',{title:'إعداد رمز الدخول',placeholder:'أربعة أرقام',password:true});
@@ -696,7 +706,7 @@ async function completeAccountingLogin(d){
    const confirm=await aibPrompt('أعد إدخال الرمز لتأكيده.',{title:'تأكيد رمز الدخول',placeholder:'أربعة أرقام',password:true});
    if(confirm===null)continue;
    if(String(confirm)!==String(pin)){await aibAlert('الرمزان غير متطابقين. حاول مرة أخرى.');continue}
-   try{const setup=await api('/auth/pin/setup',{method:'POST',body:{pin:String(pin)}});if(setup.access_token){token=setup.access_token;localStorage.setItem('aib_accounting_device_token',token)}break}catch(err){await aibAlert(err.message,'تعذر حفظ الرمز')}
+   try{const setup=await api('/auth/pin/setup',{method:'POST',body:{pin:String(pin)}});if(setup.access_token){token=setup.access_token;saveAccountingDeviceToken(token)}break}catch(err){await aibAlert(err.message,'تعذر حفظ الرمز')}
   }
  }
  if(me?.must_change_password){await forceEmployeePasswordChange();return}
@@ -794,12 +804,12 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  }catch(err){msg.innerHTML='<div class="notice error">'+esc(err.message)+'</div>'}
 });
 async function restoreRememberedSession(){
- const deviceToken=localStorage.getItem('aib_accounting_device_token');
+ const deviceToken=readAccountingDeviceToken();
  token='';me=null;document.getElementById('app').classList.add('hidden');
  if(!deviceToken){document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden');return}
  token=deviceToken;
  try{me=await api('/auth/me');if(me?.must_change_password){await forceEmployeePasswordChange()}else showPinGate()}
- catch(err){token='';me=null;localStorage.removeItem('aib_accounting_device_token');document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
+ catch(err){token='';me=null;clearAccountingDeviceToken();document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
 }
 restoreRememberedSession();
 async function forceEmployeePasswordChange(){
@@ -818,7 +828,7 @@ async function forceEmployeePasswordChange(){
  return true;
 }
 function hasPerm(module,action){return me?.role==='owner'||!!me?.permissions?.[module]?.[action]}function showApp(){if(me?.must_change_password){forceEmployeePasswordChange();return}registerAibBackgroundWorker();syncAccountingPasskeyButton();document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('who').textContent=me.name+' · '+(me.role==='owner'?tr('owner'):tr('employee'));let impersonationBanner=document.getElementById('ownerImpersonationBanner');if(me.is_impersonating){if(!impersonationBanner){impersonationBanner=document.createElement('div');impersonationBanner.id='ownerImpersonationBanner';impersonationBanner.className='notice';impersonationBanner.style.cssText='margin:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #d97706;background:#fff7ed;color:#7c2d12';const layout=document.querySelector('#app > .layout');document.getElementById('app').insertBefore(impersonationBanner,layout)}impersonationBanner.innerHTML='<span>أنت تتصفح الآن حساب المستخدم: <b>'+esc(me.name||me.username)+'</b> بصلاحياته.</span><button class="btn secondary" onclick="returnToOwnerAccount()">العودة إلى حساب المالك</button>'}else if(impersonationBanner)impersonationBanner.remove();document.querySelectorAll('.owner-only').forEach(x=>x.classList.toggle('hidden',me.role!=='owner'));const walletNav=document.querySelector('[data-page="wallets"]');if(walletNav)walletNav.textContent=me.role==='owner'?'محافظ المستخدمين / محفظتي':'محفظتي';document.querySelector('[data-page="userProfile"]')?.classList.toggle('hidden',me.role==='owner'||!hasPerm('vehicles','sell'));document.querySelector('[data-page="inventory"]')?.classList.toggle('hidden',!hasPerm('inventory','view'));document.querySelector('[data-page="records"]')?.classList.toggle('hidden',me.role!=='owner');document.querySelector('[data-page="cash"]')?.classList.toggle('hidden',!hasPerm('cash','view'));const savedPage=sessionStorage.getItem('aib_current_page')||'dashboard';const validPages=['dashboard','records','inventory','cash','wallets','users','requests','audit','companyProfile','fieldActivity','settings','onlineOrders','userProfile'];const allowed=page=>page==='dashboard'||page==='settings'||(page==='requests'&&me.role==='owner')||(page==='userProfile'&&me.role!=='owner'&&hasPerm('vehicles','sell'))||(page==='records'&&me.role==='owner')||(page==='inventory'&&hasPerm('inventory','view'))||(page==='cash'&&hasPerm('cash','view'))||(page==='wallets')||page==='onlineOrders'||(me.role==='owner'&&['users','audit','companyProfile','fieldActivity'].includes(page));const target=validPages.includes(savedPage)&&allowed(savedPage)?savedPage:'dashboard';go(target,document.querySelector('[data-page="'+target+'"]'));refreshRequestBadge();refreshOnlineOrderBadge();refreshInventoryPendingBadge()}
-function logout(){clearAibInventoryQueue();token='';me=null;records=[];sessionStorage.removeItem('aib_current_page');sessionStorage.removeItem('aib_session_token');localStorage.removeItem('aib_remembered_token');localStorage.removeItem('aib_accounting_device_token');document.getElementById('app').classList.add('hidden');document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('password').value=''}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fmt(v){return Number(v||0).toLocaleString(lang==='ar'?'ar-SY':'en-US',{maximumFractionDigits:2})}function go(p,b){currentPage=p;sessionStorage.setItem('aib_current_page',p);document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));renderPage(p)}
+function logout(){clearAibInventoryQueue();token='';me=null;records=[];sessionStorage.removeItem('aib_current_page');sessionStorage.removeItem('aib_session_token');localStorage.removeItem('aib_remembered_token');clearAccountingDeviceToken();document.getElementById('app').classList.add('hidden');document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('password').value=''}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fmt(v){return Number(v||0).toLocaleString(lang==='ar'?'ar-SY':'en-US',{maximumFractionDigits:2})}function go(p,b){currentPage=p;sessionStorage.setItem('aib_current_page',p);document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));renderPage(p)}
 async function load(){[records,cash]=await Promise.all([api('/records'),api('/cash-movements')]);}
 async function fieldActivityImageData(file){
  if(!file||(file.type&&!/^image\//i.test(file.type)))throw new Error('اختر ملف صورة من الهاتف');
