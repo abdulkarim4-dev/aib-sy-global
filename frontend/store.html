@@ -869,15 +869,42 @@ body > main.wrap iframe{
  .then(photos=>{
   if(!Array.isArray(photos)||!photos.length){section.hidden=true;return}
   grid.innerHTML=photos.map(photo=>'<article class="aib-field-activity-card"><img class="aib-field-activity-image" src="'+esc(photo.image_url)+'" alt="'+esc(photo.caption||'عملية تحميل أو تسليم من مجموعة AIB')+'" loading="lazy" decoding="async"><div class="aib-field-activity-shade"></div><div class="aib-field-activity-brand"><strong>AIB</strong><span>ONLINE STORE</span></div><div class="aib-field-activity-copy"><span>من أرض الواقع</span><p>'+esc(photo.caption||'عمليات تحميل وتسليم المحركات والمعدات بثقة وخبرة مجموعة AIB التجارية.')+'</p><small>مجموعة AIB التجارية</small></div></article>').join('');
-  const cards=Array.from(grid.querySelectorAll('.aib-field-activity-card'));let active=0;
-  const showCard=step=>{active=Math.max(0,Math.min(cards.length-1,active+step));cards[active]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});};
-  document.getElementById('aibFieldActivityPrev')?.addEventListener('click',()=>showCard(-1));
-  document.getElementById('aibFieldActivityNext')?.addEventListener('click',()=>showCard(1));
+  const cards=Array.from(grid.querySelectorAll('.aib-field-activity-card'));let active=0,timer=null,resumeTimer=null;
+  const showCard=step=>{
+   if(!cards.length)return;
+   active=(active+step+cards.length)%cards.length;
+   cards[active]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  };
+  const stopAuto=()=>{if(timer){clearInterval(timer);timer=null;}};
+  const startAuto=()=>{stopAuto();if(cards.length>1&&!document.hidden)timer=setInterval(()=>showCard(1),4500);};
+  const pauseBriefly=()=>{stopAuto();if(resumeTimer)clearTimeout(resumeTimer);resumeTimer=setTimeout(startAuto,9000);};
+  grid.addEventListener('pointerdown',pauseBriefly,{passive:true});
+  grid.addEventListener('touchstart',pauseBriefly,{passive:true});
+  grid.addEventListener('mouseenter',stopAuto);
+  grid.addEventListener('mouseleave',startAuto);
+  document.addEventListener('visibilitychange',()=>document.hidden?stopAuto():startAuto());
   section.hidden=false;
+  startAuto();
  })
  .catch(error=>{section.hidden=true;console.warn('AIB public field activity gallery unavailable',error)});
 })();
 </script>
+
+<style id="aib-field-activity-auto-slider-v2">
+/* Large, full-width field-activity cards with automatic movement and no visible arrows. */
+#aibFieldActivitySection .aib-field-activity-controls{display:none!important}
+#aibFieldActivitySection .aib-field-activity-grid{scrollbar-width:none!important;-ms-overflow-style:none!important;scroll-snap-type:x mandatory!important}
+#aibFieldActivitySection .aib-field-activity-grid::-webkit-scrollbar{display:none!important}
+#aibFieldActivitySection .aib-field-activity-card{scroll-snap-align:center!important}
+@media(max-width:760px){
+ #aibFieldActivitySection{width:100%!important;max-width:100%!important;margin:18px 0 24px!important}
+ #aibFieldActivitySection .aib-field-activity-head{padding-inline:2px!important}
+ #aibFieldActivitySection .aib-field-activity-grid{width:100%!important;gap:10px!important;padding:4px 0 12px!important;overflow-x:auto!important}
+ #aibFieldActivitySection .aib-field-activity-card{flex:0 0 100%!important;width:100%!important;max-width:100%!important;height:min(72svh,620px)!important;min-height:430px!important;max-height:620px!important;aspect-ratio:auto!important;border-radius:16px!important}
+ #aibFieldActivitySection .aib-field-activity-image{object-fit:contain!important;background:#f4f5f6!important}
+ #aibFieldActivitySection .aib-field-activity-copy{left:15px!important;right:15px!important;bottom:15px!important}
+}
+</style>
 </body></html>
 <style id="aib-maintenance-photo-cards">
 .aib-maintenance-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important;padding:0!important;overflow:visible!important}
