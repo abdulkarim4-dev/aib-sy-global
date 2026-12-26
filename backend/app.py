@@ -5801,3 +5801,89 @@ def cash_profit_report(s:Session=Depends(db),u:User=Depends(manager)):
             })
     return out
 
+# AIB_CUSTOM_BROWSER_404_V1: helpful storefront landing page for missing browser URLs.
+@app.exception_handler(404)
+async def aib_browser_not_found(request: Request, exc):
+    accept = request.headers.get("accept", "")
+    fetch_mode = request.headers.get("sec-fetch-mode", "")
+    is_page_navigation = request.method in {"GET", "HEAD"} and (
+        fetch_mode == "navigate" or "text/html" in accept.lower()
+    )
+    if not is_page_navigation:
+        from fastapi.responses import JSONResponse
+        return JSONResponse(
+            {"detail": getattr(exc, "detail", "Not Found")},
+            status_code=404,
+            headers=getattr(exc, "headers", None),
+        )
+
+    page = """<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121820">
+<meta name="robots" content="noindex,follow">
+<title>الصفحة غير موجودة | AIB Trading Group</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#192630;--line:#344b5c;--text:#f4f7f9;--muted:#b3c0ca;--orange:#e87936;--blue:#236d9e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px;background:radial-gradient(ellipse at 50% 0,#1d3b50 0,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center}
+main{width:min(760px,100%);margin:auto}
+.panel{background:linear-gradient(145deg,#1d2c37,#151f28);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 20px 60px #0005;text-align:center}
+.logo{display:block;width:min(190px,55vw);height:90px;object-fit:contain;margin:0 auto 12px}
+.code{display:inline-block;color:#ffad77;font-size:13px;font-weight:900;letter-spacing:2px;border:1px solid #805033;border-radius:30px;padding:6px 13px}
+h1{font-size:clamp(25px,5vw,36px);margin:15px 0 8px}
+.lead{color:var(--muted);line-height:1.9;margin:0 auto 22px;max-width:560px;font-size:14px}
+.search{display:flex;gap:9px;max-width:580px;margin:0 auto 25px}
+.search input{min-width:0;flex:1;background:#101a22;border:1px solid #526778;border-radius:11px;padding:14px;color:white;font:inherit;outline:none}
+.search input:focus{border-color:#e87936;box-shadow:0 0 0 3px #e8793626}
+.search button,.whatsapp{border:0;border-radius:11px;padding:13px 19px;background:var(--orange);color:#171b1f;font:inherit;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+h2{font-size:16px;margin:24px 0 12px;text-align:right}
+.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.categories a{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 8px;border:1px solid #40596c;border-radius:11px;background:#202f3b;color:#eaf1f5;text-decoration:none;font-size:13px;font-weight:800;transition:background .15s,border-color .15s}
+.categories a:hover{background:#29485d;border-color:#e87936}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.home{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border:1px solid #60717e;border-radius:11px;color:#f4f7f9;text-decoration:none;font-weight:800}
+.whatsapp{background:#25d366;color:#082414}
+.note{margin:20px 0 0;color:#8797a3;font-size:11px;line-height:1.8}
+@media(max-width:560px){body{padding:12px}.panel{border-radius:17px;padding:22px 15px}.search{flex-direction:column}.search button{width:100%;min-height:48px}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.categories a{min-height:50px}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel" aria-labelledby="page-title">
+<img class="logo" src="/aib-logo.png" alt="AIB Trading Group">
+<span class="code">ERROR 404</span>
+<h1 id="page-title">هذه الصفحة غير موجودة</h1>
+<p class="lead">قد يكون الرابط قديماً أو غير صحيح. يمكنك البحث مباشرة في متجر AIB أو الانتقال إلى أحد الأقسام الرئيسية.</p>
+<form class="search" action="/shop" method="get">
+<input type="hidden" name="search" value="1">
+<input type="search" name="q" placeholder="ابحث عن محرك أو قطعة أو معدة..." aria-label="ابحث في متجر AIB" required>
+<button type="submit">بحث في المتجر</button>
+</form>
+<h2>تصفح الأقسام الرئيسية</h2>
+<nav class="categories" aria-label="الأقسام الرئيسية">
+<a href="/shop?category=cars">السيارات وقطعها</a>
+<a href="/shop?category=trucks">الشاحنات وقطعها</a>
+<a href="/shop?category=heavy">المعدات الثقيلة</a>
+<a href="/shop?category=agri">الجرارات والمعدات الزراعية</a>
+<a href="/shop?category=harvesters">الحصادات الزراعية</a>
+<a href="/shop?category=special">المولدات والمضخات</a>
+<a href="/shop?category=forklifts">الرافعات والفوركليفت</a>
+<a href="/shop?category=trailers">المقطورات</a>
+</nav>
+<div class="actions">
+<a class="home" href="/">العودة إلى الرئيسية</a>
+<a class="whatsapp" href="https://wa.me/963997439627?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D9%88%D8%B5%D9%84%D8%AA%20%D8%A5%D9%84%D9%89%20%D8%B1%D8%A7%D8%A8%D8%B7%20%D8%BA%D9%8A%D8%B1%20%D9%85%D9%88%D8%AC%D9%88%D8%AF%20%D9%81%D9%8A%20%D9%85%D8%AA%D8%AC%D8%B1%20AIB" target="_blank" rel="noopener noreferrer">التواصل عبر واتساب</a>
+</div>
+<p class="note">مجموعة AIB التجارية · إذا استمر ظهور المشكلة، أرسل الرابط إلى فريق الدعم.</p>
+</section>
+</main>
+</body>
+</html>"""
+    return HTMLResponse(
+        content=page,
+        status_code=404,
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
+    )
