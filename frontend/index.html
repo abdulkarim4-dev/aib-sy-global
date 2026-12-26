@@ -813,7 +813,7 @@ function hasPerm(module,action){return me?.role==='owner'||!!me?.permissions?.[m
 function logout(){clearAibInventoryQueue();token='';me=null;records=[];sessionStorage.removeItem('aib_current_page');sessionStorage.removeItem('aib_session_token');localStorage.removeItem('aib_remembered_token');localStorage.removeItem('aib_accounting_device_token');document.getElementById('app').classList.add('hidden');document.getElementById('pinGate').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('password').value=''}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fmt(v){return Number(v||0).toLocaleString(lang==='ar'?'ar-SY':'en-US',{maximumFractionDigits:2})}function go(p,b){currentPage=p;sessionStorage.setItem('aib_current_page',p);document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));renderPage(p)}
 async function load(){[records,cash]=await Promise.all([api('/records'),api('/cash-movements')]);}
 async function fieldActivityImageData(file){
- if(!file||!/^image\/(jpeg|png|webp)$/i.test(file.type))throw new Error('اختر صورة JPG أو PNG أو WEBP');
+ if(!file||(file.type&&!/^image\//i.test(file.type)))throw new Error('اختر ملف صورة من الهاتف');
  const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة'));reader.readAsDataURL(file)});
  const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('تعذر فتح الصورة؛ اختر صورة بصيغة JPG أو PNG أو WEBP'));img.src=source});
  const scale=Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
@@ -829,7 +829,7 @@ async function renderFieldActivityPage(c){
  c.innerHTML=`<div class="page-head"><h2>من أرض الواقع – التحميل والتسليم</h2><button class="btn secondary" onclick="renderPage('fieldActivity')">تحديث</button></div>
  <div class="notice">أضف صوراً حقيقية لعمليات تحميل وتسليم المحركات والمعدات. الصور المنشورة تظهر تلقائياً في صفحة عرض المتجر، بينما تبقى الصور المخفية متاحة لإدارة المالك فقط.</div>
  <section class="card" id="fieldActivityUploadCard"><h3>إضافة صور جديدة</h3><form id="fieldActivityUploadForm">
- <div class="field"><label>اختر الصور من الكاميرا أو معرض الهاتف</label><input id="fieldActivityFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small class="muted">سيتم ضغط الصور وتحويلها إلى WebP قبل رفعها. اختر صوراً واضحة لعمليات التحميل أو التسليم.</small></div>
+ <div class="field"><label>اختر الصور من الكاميرا أو معرض الهاتف</label><input id="fieldActivityFiles" type="file" accept="image/*" multiple required><small class="muted">اعرض كل صور الهاتف عبر خيار الصور. سيتم ضغط الصور التي يستطيع المتصفح فتحها وتحويلها إلى WebP قبل رفعها.</small></div>
  <div class="field"><label>وصف مختصر (اختياري)</label><input id="fieldActivityCaption" maxlength="180" placeholder="مثال: تحميل محرك ديزل / تسليم معدّة"></div>
  <button class="btn" id="fieldActivityUploadButton" type="submit">رفع ونشر الصور</button><p id="fieldActivityUploadStatus" class="muted" aria-live="polite"></p></form></section>
  <section class="card"><h3>الصور المنشورة والمحفوظة (${photos.length})</h3>
