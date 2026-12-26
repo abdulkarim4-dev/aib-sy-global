@@ -3757,7 +3757,7 @@ function storeDocumentStyles(){return '<style>'+
   addSpec(rows,'ناقل الحركة',p.transmission||vd.transmission);
   addSpec(rows,'عداد الكيلومتر',vd.vehicle_odometer?clean(vd.vehicle_odometer)+' كم':'');
   addSpec(rows,'اللون',vd.vehicle_color||p.color);
-  addSpec(rows,'الحالة',p.sold?'تم البيع':(p.condition==='used'?'مستعمل':p.condition==='new'?'جديد':p.condition));
+  const usedConditionLabels={near_new:'شبه جديد',clean_used:'مستعمل نظيف',good_used:'مستعمل بحالة جيدة',inspected:'مفحوص فنياً',inspected_warranty:'مفحوص ومضمون',minor_repair:'يحتاج صيانة بسيطة',major_repair:'يحتاج صيانة شاملة',parts_only:'قطع غيار أو للتشليح'};addSpec(rows,'الحالة',p.sold?'تم البيع':(p.condition==='used'?(usedConditionLabels[p.vehicle_details?.used_condition]||'مستعمل'):p.condition==='new'?'جديد':p.condition));
   addSpec(rows,'الكمية المتوفرة',Number.isFinite(Number(p.stock))?String(Math.max(0,Number(p.stock))):'');
   addSpec(rows,'السعر',formatPrice(p));
   const extra=p.technical_specs||p.specifications||p.specs;
