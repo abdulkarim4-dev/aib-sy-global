@@ -3719,7 +3719,137 @@ function storeDocumentStyles(){return '<style>'+
   const logo=window.location.origin+'/aib-logo.png';
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تفاصيل المنتج - '+esc(title)+'</title><style>'+
    '*{box-sizing:border-box}html,body{margin:0;background:#eef1f3;color:#202a31;font-family:Tahoma,Arial,sans-serif}body{padding:18px}.sheet{width:min(210mm,100%);min-height:270mm;margin:0 auto;background:#fff;padding:14mm;box-shadow:0 8px 30px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid #e87936}.brand{display:flex;align-items:center;gap:12px}.brand img{width:68px;height:58px;object-fit:contain}.brand strong{display:block;font-size:21px;letter-spacing:1px;color:#263b49}.brand small{display:block;margin-top:5px;color:#687782;font-size:10px}.doc-title{text-align:left;color:#53636d;font-size:12px;line-height:1.8}.doc-title b{display:block;color:#263b49;font-size:16px}.product-title{margin:18px 0 5px;font-size:22px;color:#202c34;line-height:1.5}.sku{direction:ltr;text-align:right;color:#657681;font-size:11px}.price{margin:12px 0;padding:11px 14px;background:#f4f7f9;border-right:4px solid #e87936;border-radius:7px;font-size:17px;font-weight:800;color:#a95020}.section-title{margin:18px 0 9px;padding-bottom:7px;border-bottom:1px solid #dce3e7;color:#344c5b;font-size:14px}.specs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e2e7ea;border-radius:7px;background:#fbfcfd;font-size:11px}.spec span{color:#687782}.spec strong{color:#26343d;text-align:left;overflow-wrap:anywhere}.description{font-size:12px;line-height:1.9;white-space:pre-wrap;color:#34434c}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.photos figure{margin:0;padding:6px;border:1px solid #e1e6e9;border-radius:8px;break-inside:avoid}.photos img{display:block;width:100%;height:115px;object-fit:contain;background:#f5f7f8}.photos figcaption{text-align:center;color:#74818a;font-size:9px;padding-top:5px}.muted{color:#87939b;font-size:11px}.foot{margin-top:22px;padding-top:10px;border-top:1px solid #dce3e7;display:flex;justify-content:space-between;gap:10px;color:#65737d;font-size:10px;line-height:1.8}.foot a{color:#286b91;overflow-wrap:anywhere}.actions{width:min(210mm,100%);margin:12px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:11px 17px;background:#245d7d;color:white;font:700 12px Tahoma;cursor:pointer}.actions .close{background:#65737d}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;padding:0!important}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.actions{display:none}.spec,.price,.photos figure{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-title,.spec,.photos figure{break-inside:avoid}}@media(max-width:600px){body{padding:8px}.sheet{padding:18px}.specs{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,1fr)}.head{align-items:flex-start}.brand img{width:52px}}'+
-   '</style></head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div></body></html>';
+   '</style></head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div>
+<style id="aib-field-visibility-v1">
+/* Outdoor / workshop readability: high-contrast text and solid control surfaces */
+@media screen{
+ :root{
+  --aib-field-ink:#17232c;
+  --aib-field-muted:#43535f;
+  --aib-field-border:#647887;
+ }
+ body{ -webkit-text-size-adjust:100%; text-rendering:optimizeLegibility; }
+ button,a,[role="button"],input,select,textarea{
+  -webkit-tap-highlight-color:rgba(20,75,105,.18);
+ }
+ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,
+ input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #f07832!important;outline-offset:3px!important;
+ }
+ /* Category photo tiles: keep labels readable over every photo */
+ .category-zone .cat>span:not(.cat-icon){
+  color:#fff!important;text-shadow:0 2px 3px #000,0 0 8px #000!important;
+  font-weight:900!important;
+ }
+ .category-zone .cat::after{
+  background:linear-gradient(90deg,rgba(8,15,21,.88),rgba(8,15,21,.70) 55%,rgba(8,15,21,.86))!important;
+ }
+ /* Product cards: dark text on a clean opaque surface, never on the image */
+ .products-section .compact-product{
+  background:#fff!important;color:#17232c!important;
+  border:1px solid #aab8c2!important;
+  box-shadow:0 2px 8px rgba(14,28,38,.12)!important;
+ }
+ .products-section .compact-product h3,
+ .products-section .compact-product .sku,
+ .products-section .compact-product .compact-model,
+ .products-section .compact-product .compact-stock{
+  color:#17232c!important;text-shadow:none!important;
+ }
+ .products-section .compact-product .product-media{
+  background:#edf1f4!important;
+ }
+ .products-section .compact-product .category-label{
+  background:#e8f1f7!important;color:#164d70!important;
+  border:1px solid #8aa9bd!important;text-shadow:none!important;
+ }
+ .products-section .compact-product .shipping-included-note{
+  background:#e8f6ec!important;color:#145b32!important;
+  border:1px solid #79ae8a!important;
+ }
+ .products-section .compact-product .view-product,
+ .products-section .compact-product .product-video-link,
+ .products-section .compact-product .card-inquiry{
+  color:#12496a!important;text-shadow:none!important;font-weight:900!important;
+ }
+ .products-section .compact-product button,
+ .products-section .compact-product a{
+  text-shadow:none!important;
+ }
+ .add-cart,.card-add-cart{
+  background:#08613f!important;color:#fff!important;border:2px solid #064b31!important;
+  box-shadow:0 1px 2px #0002!important;
+ }
+ .buy-now,.card-buy-now{
+  background:#873b12!important;color:#fff!important;border:2px solid #6b2e0d!important;
+ }
+ /* Modal: preserve dark brand theme but lift contrast */
+ #productModal .product-detail-page{
+  background:#f8fafb!important;color:#17232c!important;
+  border:2px solid #526b7b!important;
+  box-shadow:0 14px 40px rgba(0,0,0,.42)!important;
+ }
+ #productModal .detail-topbar{
+  background:#e8eff4!important;color:#173b52!important;
+  border-bottom:2px solid #8da4b4!important;backdrop-filter:none!important;
+ }
+ #productModal .detail-topbar span{color:#173b52!important;font-weight:900!important}
+ #productModal .detail-close{
+  background:#263c4b!important;color:#fff!important;border:2px solid #536f81!important;
+ }
+ #productModal .detail-information h2{color:#14232d!important}
+ #productModal .detail-information .sku,
+ #productModal #detailSku{color:#354c5b!important}
+ #productModal .detail-price{
+  background:#fff0e6!important;color:#9b3e12!important;
+  border:2px solid #d99b75!important;
+ }
+ #productModal .detail-description{
+  background:#fff!important;color:#263944!important;
+  border:1px solid #aabac4!important;border-right:4px solid #286b91!important;
+ }
+ #productModal .detail-specs>div{
+  background:#edf2f5!important;border:1px solid #9aabb6!important;
+ }
+ #productModal .detail-specs small{color:#435563!important;font-weight:800!important}
+ #productModal .detail-specs strong{color:#172630!important}
+ #productModal .detail-contact{
+  background:#e8f2f8!important;color:#124d70!important;
+  border:2px solid #7098b0!important;text-shadow:none!important;
+ }
+ #productModal .detail-purchase-control button,
+ #productModal #aibProductPrintPdf{
+  min-height:48px!important;font-weight:900!important;
+ }
+ #aibProductPrintPdf{
+  background:#eaf2f7!important;color:#173f59!important;
+  border:2px solid #7899ad!important;
+ }
+ /* Buttons and labels over photographic hero backgrounds */
+ .hero .btn,.hero button,.hero a[role="button"]{
+  text-shadow:none!important;box-shadow:0 2px 5px #0004!important;
+ }
+ .hero h1,.hero h2,.hero p{
+  text-shadow:0 2px 5px #000!important;
+ }
+ /* Ensure touch targets remain practical in bright outdoor use */
+ .products-section .compact-product button,
+ .products-section .compact-product a,
+ #productModal button,#productModal a{
+  min-height:42px;
+ }
+}
+@media(prefers-contrast:more){
+ button,a,input,select,textarea,.product-card,.compact-product{
+  border-width:2px!important;
+ }
+}
+@media(forced-colors:active){
+ button,a{forced-color-adjust:auto}
+}
+</style>
+
+</body></html>';
  }
  function printCurrentProduct(){
   const index=Number(modal&&modal.dataset.index);
