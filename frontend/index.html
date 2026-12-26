@@ -822,20 +822,22 @@ function logout(){clearAibInventoryQueue();token='';me=null;records=[];sessionSt
 async function load(){[records,cash]=await Promise.all([api('/records'),api('/cash-movements')]);}
 async function fieldActivityImageData(file){
  if(!file||(file.type&&!/^image\//i.test(file.type)))throw new Error('اختر ملف صورة من الهاتف');
+ const maxOriginalBytes=18*1024*1024;
+ if(file.size>maxOriginalBytes)throw new Error('حجم الصورة يتجاوز 18 ميغابايت. اختر نسخة أصغر من الصورة.');
  const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة'));reader.readAsDataURL(file)});
  let image;
  try{image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('browser-decode'));img.src=source})}
  catch(error){
-  // HEIC/HEIF may be selectable on Android even when the browser cannot decode it.
-  // Send the original file to the API; Pillow + pillow-heif converts it server-side.
-  if(!/^data:image\/(heic|heif|heic-sequence|heif-sequence);base64,/i.test(source))throw new Error('تعذر فتح الصورة في المتصفح. اختر JPG أو PNG أو WEBP أو HEIC.');
-  if(source.length>5900000)throw new Error('ملف HEIC كبير جداً؛ اختر نسخة أصغر من الصورة');
+  // Some Android browsers cannot decode HEIC locally. Send the original (up to 18 MB)
+  // for server-side conversion through pillow-heif, then store only an optimized WebP.
+  const isHeic=/\.(heic|heif)$/i.test(file.name||'')||/^data:image\/(heic|heif|heic-sequence|heif-sequence);base64,/i.test(source);
+  if(!isHeic)throw new Error('تعذر فتح الصورة في المتصفح. اختر JPG أو PNG أو WEBP أو HEIC.');
   return source;
  }
- const scale=Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
+ const scale=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
- const data=canvas.toDataURL('image/webp',.78);
+ const data=canvas.toDataURL('image/webp',.82);
  if(data.length>5600000)throw new Error('الصورة كبيرة جداً بعد الضغط؛ اختر صورة أصغر');
  return data;
 }
