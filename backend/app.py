@@ -2276,37 +2276,32 @@ def get_inventory_product_image(product_id:int,image_index:int,thumbnail:bool=Fa
 def get_public_product_image(product_id:int,image_index:int,s:Session=Depends(db)):
     if image_index<0:
         raise HTTPException(404,"الصورة غير موجودة")
-    image_result=s.execute(text("SELECT images ->> :image_index, image_storage_paths ->> :image_index FROM inventory_products WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE"),{"product_id":product_id,"image_index":image_index})
-    image_row=image_result.first() if hasattr(image_result,"first") else None
-    image_data=(image_row[0] if image_row else (image_result.scalar_one_or_none() if image_result is None or not hasattr(image_result,"first") else None))
-    storage_path=(image_row[1] if image_row else None)
-    if storage_path:
-        try:
-            base,key=_supabase_storage_config()
-            from urllib.parse import quote
-            safe_path="/".join(quote(part,safe="") for part in str(storage_path).split("/") if part)
-            storage_url=f"{base}/storage/v1/object/{SUPABASE_IMAGE_BUCKET}/{safe_path}"
-            storage_request=UrlRequest(storage_url,headers={"apikey":key,"Authorization":f"Bearer {key}"})
-            with urlopen(storage_request,timeout=20) as storage_response:
-                storage_bytes=storage_response.read()
-                storage_type=storage_response.headers.get_content_type() or "image/webp"
-            if storage_bytes:
-                return Response(content=storage_bytes,media_type=storage_type,headers={"Cache-Control":"public, max-age=31536000, immutable"})
-        except Exception as exc:
-            logging.warning("Public Storage image proxy failed for product %s image %s: %s",product_id,image_index,exc)
+    # The database image array is the canonical ordered source used by accounting.
+    # Storage objects may be stale after an image is replaced or deleted at the same index.
+    image_data=s.execute(text("""
+        SELECT images ->> :image_index
+        FROM inventory_products
+        WHERE id=:product_id AND active IS TRUE AND is_store_visible IS TRUE
+    """),{"product_id":product_id,"image_index":image_index}).scalar_one_or_none()
     if image_data is None:
         raise HTTPException(404,"الصورة غير موجودة")
     if not isinstance(image_data,str) or "," not in image_data:
         raise HTTPException(404,"الصورة غير صالحة")
     header,encoded=image_data.split(",",1)
-    media_type={"data:image/jpeg;base64":"image/jpeg","data:image/png;base64":"image/png","data:image/webp;base64":"image/webp"}.get(header)
+    media_type={"data:image/jpeg;base64":"image/jpeg","data:image/png;base64":"image/png","data:image/webp;base64":"image/webp"}.get(header.lower())
     if not media_type:
         raise HTTPException(404,"صيغة الصورة غير مدعومة")
     try:
-        raw=base64.b64decode(encoded,validate=True)
+        raw=base64.b64decode(re.sub(r"\\s+","",encoded),validate=True)
+        if not raw:
+            raise ValueError("Empty image")
     except (binascii.Error,ValueError):
         raise HTTPException(404,"بيانات الصورة غير صالحة")
-    return Response(content=raw,media_type=media_type,headers={"Cache-Control":"public, max-age=60"})
+    return Response(content=raw,media_type=media_type,headers={
+        "Cache-Control":"no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma":"no-cache",
+        "Vary":"Accept-Encoding"
+    })
 
 
 
