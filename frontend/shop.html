@@ -2456,7 +2456,13 @@ gtag('config','G-M2L5CTJSXB',{send_page_view:true});
 .cross-reference-card small{font-size:10px;color:#b8c8d2}
 .cross-reference-card .cross-ref-stock{color:#9fe0b1}
 @media(max-width:600px){.cross-reference-section{padding:11px}.cross-reference-list{grid-template-columns:1fr}}
-</style></head><body><header class="wrap top"><button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false">
+</style>
+<style id="aib-first-paint-modal-safety">
+/* AIB FIRST-PAINT MODAL SAFETY: hidden UI must stay hidden before JavaScript runs. */
+[hidden]{display:none!important}
+.product-modal[aria-hidden="true"],.cart-modal[aria-hidden="true"],.store-auth-modal[aria-hidden="true"],.store-address-modal[aria-hidden="true"],.customer-orders-modal[aria-hidden="true"],.aib-store-policies-modal[aria-hidden="true"],.aib-bulk-modal[aria-hidden="true"],.menu-backdrop[aria-hidden="true"],.menu-drawer[aria-hidden="true"],.aib-store-drawer[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+</head><body><header class="wrap top"><button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false">
  <span></span><span></span><span></span>
 </button><div class="brand"><a class="brand-logo-link" href="/shop" aria-label="العودة إلى الصفحة الرئيسية للمتجر"><img src="/aib-logo.png?v=20261113-aib2" alt="AIB" width="145" height="58" decoding="async" fetchpriority="high"></a><div><b>AIB GROUP</b><small>المتجر الإلكتروني الرسمي</small></div></div><button class="store-account-button" id="storeAccountButton" type="button" onclick="openStoreAuth()" aria-label="حساب العميل">جارٍ التحقق من الحساب…</button><button class="cart-open" type="button" onclick="openCart()" aria-label="فتح سلة التسوق">🛒 <span>سلة التسوق</span><b id="cartCount">0</b></button></header>
 
