@@ -1885,7 +1885,7 @@ def prepare_record_inventory(s:Session, section:str, raw_data:dict, allow_legacy
         item["sku"]=sku
         family=str(item.get("store_family") or "").strip()
         category=str(item.get("store_category") or "").strip()
-        allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
+        allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"trailer":{"trailers","car_trailers","caravans","cargo_trailers","flatbed_trailers","equipment_trailers","tanker_trailers","dump_trailers","livestock_trailers","other_trailers"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
         if section in {"purchase","deposit"} and name and (not family or not category):
             raise HTTPException(400,"يجب اختيار القسم الرئيسي والقسم الفرعي للمنتج عند الشراء أو وضع الأمانة")
         if family or category:
@@ -1986,7 +1986,7 @@ def latest_store_catalog_data(s:Session)->tuple[dict,dict]:
         return cached
     latest_categories={}
     latest_prices={}
-    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
+    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"trailer":{"trailers","car_trailers","caravans","cargo_trailers","flatbed_trailers","equipment_trailers","tanker_trailers","dump_trailers","livestock_trailers","other_trailers"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
     rows=s.scalars(select(Record).where(
         Record.deleted.is_(False),
         Record.section.in_(["purchase","carPurchase","deposit"])
@@ -2045,9 +2045,9 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
         scopes=set(u.business_scopes or [])
         if "fuel:"+p.fuel_type not in scopes: raise HTTPException(403,"نوع الوقود هذا غير مسموح لك بالنشر به. اطلب من المالك تفعيله في صلاحيات المستخدم.")
         if "condition:"+p.condition not in scopes: raise HTTPException(403,"حالة القطعة أو السيارة هذه غير مسموح لك بالنشر بها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
-    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
+    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
     if p.store_category not in allowed.get(p.store_family,set()): raise HTTPException(400,"اختر قسم المتجر بشكل صحيح")
-    vehicle_categories={"car":"cars","truck":"trucks","heavy":"heavy","agri":"agri","motorcycle":"motorcycles","forklift":"forklifts"}
+    vehicle_categories={"car":"cars","truck":"trucks","heavy":"heavy","agri":"agri","harvester":"harvesters","motorcycle":"motorcycles","forklift":"forklifts"}
     is_complete_vehicle=p.store_category==vehicle_categories.get(p.store_family)
     manufacturer=p.manufacturer.strip()
     catalog_manufacturers={str(item.get("key")):str(item.get("name")) for item in json.loads((FRONTEND_DIR / "data" / "manufacturers.json").read_text(encoding="utf-8")).get("manufacturers",[]) if item.get("key") and item.get("name")}
@@ -2157,7 +2157,7 @@ def edit_inventory_product(product_id:int,p:InventoryProductUpdate,request:Reque
     allowed_used_conditions={"near_new","clean_used","good_used","inspected","inspected_warranty","minor_repair","major_repair","parts_only"}
     if p.condition=="used" and p.used_condition not in allowed_used_conditions:
         raise HTTPException(400,"اختر الحالة التفصيلية للمنتج المستعمل")
-    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
+    allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
     if p.store_category not in allowed.get(p.store_family,set()):
         raise HTTPException(400,"اختر قسم المتجر بشكل صحيح")
     if u.role!="owner":
