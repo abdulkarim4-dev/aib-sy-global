@@ -22,7 +22,18 @@ class AIBRegressionTests(unittest.TestCase):
         product = SimpleNamespace(owned_stock=0, opening_quantity=0)
         self.assertFalse(aib._owner_product_has_stock(product))
 
-    def test_store_registration_requires_recipient_phone_and_shipping_address(self):
+    def test_store_registration_allows_account_creation_without_recipient_or_address(self):
+        # Account creation is intentionally lightweight; recipient and shipping
+        # details are collected when the customer places an order.
+        minimal = aib.StoreRegisterPayload(
+            email="buyer@example.com",
+            password="StrongPass123",
+        )
+        self.assertEqual(minimal.full_name, "")
+        self.assertEqual(minimal.phone_country_code, "")
+        self.assertEqual(minimal.phone_number, "")
+        self.assertIsNone(minimal.shipping_address_data)
+
         address = {
             "country": "تركيا",
             "province": "أنقرة",
@@ -31,14 +42,14 @@ class AIBRegressionTests(unittest.TestCase):
             "address_line1": "شارع الاختبار 10",
             "address_line2": "الطابق الأول",
         }
-        with self.assertRaises(Exception):
-            aib.StoreRegisterPayload(full_name="اسم المستلم",email="buyer@example.com",password="StrongPass123")
-        with self.assertRaises(Exception):
-            aib.StoreRegisterPayload(full_name="اسم المستلم",phone_country_code="+90",phone_number="5321234567",email="buyer@example.com",password="StrongPass123")
         payload=aib.StoreRegisterPayload(full_name="اسم المستلم",phone_country_code="+90",phone_number="5321234567",shipping_address_data=address,email="buyer@example.com",password="StrongPass123")
         self.assertEqual(payload.phone_country_code,"+90")
         self.assertEqual(aib._store_phone_e164(payload.phone_country_code,payload.phone_number),"+905321234567")
         self.assertTrue(aib._store_address_complete(payload.shipping_address_data))
+
+        # Checkout, unlike account creation, must carry the recipient details.
+        for field in ("first_name", "last_name", "shipping_address", "phone_country_code", "phone_number"):
+            self.assertTrue(aib.OnlineOrderPayload.model_fields[field].is_required(), field)
 
     def test_store_phone_removes_trunk_zero_and_respects_e164_maximum_length(self):
         self.assertEqual(aib._store_phone_e164("+963", "0912345678"), "+963912345678")
@@ -85,8 +96,11 @@ class AIBRegressionTests(unittest.TestCase):
         source = (ROOT / "frontend" / "shop.html").read_text(encoding="utf-8")
         self.assertIn('id="storeRecipientFirstName" type="text"', source)
         self.assertIn('id="storeRecipientLastName" type="text"', source)
-        self.assertIn("storeRecipientFirstName').required=reg", source)
-        self.assertIn("storeRecipientLastName').required=reg", source)
+        self.assertIn("document.getElementById('storeRecipientFirstName').required=false", source)
+        self.assertIn("document.getElementById('storeRecipientLastName').required=false", source)
+        self.assertIn("if(phoneField)phoneField.hidden=true", source)
+        self.assertIn("if(phoneCountry)phoneCountry.required=false", source)
+        self.assertIn("recipientPhone.required=false", source)
         self.assertIn("].filter(Boolean).join(' ')", source)
         self.assertIn('id="storeRecipientPhone" type="tel"', source)
         self.assertIn('id="storeSignupAddressField"', source)
@@ -109,7 +123,7 @@ class AIBRegressionTests(unittest.TestCase):
         self.assertIn("renderStoreRequiredProfileWizard()", source)
         self.assertIn("closeButton.hidden=addressMissing||phoneMissing", source)
         self.assertIn("settings.hidden=addressMissing||phoneMissing", source)
-        self.assertIn("!isStoreAddressComplete(storeCustomer.shipping_address_data)||!storeCustomer.phone_number", source)
+        self.assertIn("const addressMissing=!isStoreAddressComplete(storeCustomer.shipping_address_data),phoneMissing=!String(storeCustomer.phone_number||'').trim()", source)
 
     def test_all_application_invoices_use_only_the_aib_issuer_identity(self):
         source = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
