@@ -20,6 +20,7 @@ pillow_heif.register_heif_opener()
 from pwdlib import PasswordHash
 from sqlalchemy import create_engine, String, Boolean, DateTime, Integer, ForeignKey, JSON, Text, Numeric, UniqueConstraint, select, func, text, or_, case
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session, defer
+from sqlalchemy.dialects.postgresql import JSONB
 from webauthn import generate_registration_options, verify_registration_response, generate_authentication_options, verify_authentication_response
 from webauthn.helpers import options_to_json
 from webauthn.helpers.structs import AuthenticatorSelectionCriteria, UserVerificationRequirement, ResidentKeyRequirement, PublicKeyCredentialDescriptor, AuthenticatorTransport
@@ -2090,7 +2091,7 @@ def list_inventory_products(q:Optional[str]=None, s:Session=Depends(db), u:User=
         term=f"%{q.strip()}%"
         query=query.where(or_(InventoryProduct.sku.ilike(term),InventoryProduct.name.ilike(term),InventoryProduct.model.ilike(term)))
     rows_with_counts=s.execute(
-        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"),InventoryProduct.image_storage_paths)
+        query.add_columns(func.coalesce(func.jsonb_array_length(InventoryProduct.images.cast(JSONB)),0).label("image_count"),InventoryProduct.image_storage_paths)
         .options(defer(InventoryProduct.images))
         .order_by(InventoryProduct.sku).limit(300)
     ).all()
