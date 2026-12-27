@@ -2046,7 +2046,10 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
         if "fuel:"+p.fuel_type not in scopes: raise HTTPException(403,"نوع الوقود هذا غير مسموح لك بالنشر به. اطلب من المالك تفعيله في صلاحيات المستخدم.")
         if "condition:"+p.condition not in scopes: raise HTTPException(403,"حالة القطعة أو السيارة هذه غير مسموح لك بالنشر بها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
     allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"trailer":{"trailers","car_trailers","caravans","cargo_trailers","flatbed_trailers","equipment_trailers","tanker_trailers","dump_trailers","livestock_trailers","other_trailers"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
-    if p.store_category not in allowed.get(p.store_family,set()): raise HTTPException(400,"اختر قسم المتجر بشكل صحيح")
+    # Treat the selected subcategory as the source of truth. This avoids rejecting a valid category when a stale or mismatched parent value is submitted by the mobile form.
+    category_family=next((family for family,categories in allowed.items() if p.store_category in categories),None)
+    if category_family is None: raise HTTPException(400,"اختر قسماً فرعياً صحيحاً من قائمة المتجر")
+    if p.store_family != category_family: p.store_family=category_family
     vehicle_categories={"car":"cars","truck":"trucks","heavy":"heavy","agri":"agri","harvester":"harvesters","motorcycle":"motorcycles","forklift":"forklifts"}
     is_complete_vehicle=p.store_category==vehicle_categories.get(p.store_family)
     manufacturer=p.manufacturer.strip()
@@ -2063,8 +2066,9 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
         vehicle_details["vehicle_make"]=manufacturer_item
     if is_complete_vehicle and not vehicle_details.get("vehicle_name"):
         raise HTTPException(400,"أدخل اسم السيارة أو المركبة")
-    if not is_complete_vehicle and any(k not in {"manufacturer","vehicle_fuel","used_condition"} for k in vehicle_details):
-        raise HTTPException(400,"بيانات المركبة متاحة للأقسام الكاملة فقط")
+    if not is_complete_vehicle:
+        # Parts and components must not carry full-vehicle fields. Ignore stale hidden form values instead of blocking inventory creation.
+        vehicle_details={k:v for k,v in vehicle_details.items() if k in {"manufacturer","vehicle_fuel","used_condition"}}
     if u.role!="owner":
         scopes=set(u.business_scopes or [])
         if p.store_family not in scopes and p.store_category not in scopes: raise HTTPException(403,"هذا القسم خارج مجالات العمل المصرح بها لحسابك")
