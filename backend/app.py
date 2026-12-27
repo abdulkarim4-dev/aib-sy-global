@@ -4151,9 +4151,17 @@ def store_google_callback(request:Request, code:str="", state:str="", error:str=
         customer.failed_logins=0
         customer.locked_until=None
         s.commit()
+        from urllib.parse import urlsplit, urlunsplit, parse_qsl
+        parts=urlsplit(return_path)
+        query=dict(parse_qsl(parts.query,keep_blank_values=True))
+        query["google"]="success"
+        return_path=urlunsplit((parts.scheme,parts.netloc,parts.path,urlencode(query),parts.fragment))
         response=RedirectResponse(return_path,303)
         set_store_session(response,customer)
+        response.headers["Cache-Control"]="no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"]="no-cache"
         response.delete_cookie("aib_google_auth_nonce",path="/store/auth/google")
+        print("Google OAuth success: customer_id="+str(customer.id)+" session_cookie_set=true",flush=True)
         return response
     except Exception as exc:
         s.rollback()
