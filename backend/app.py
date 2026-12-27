@@ -4902,7 +4902,7 @@ def public_products(q:Optional[str]=None, category:Optional[str]=None, latest:bo
         InventoryProduct.is_store_visible.is_(True)
     )
     products_query=query.add_columns(
-        func.coalesce(func.jsonb_array_length(InventoryProduct.images),0).label("image_count"),
+        func.coalesce(func.jsonb_array_length(InventoryProduct.images.cast(JSONB)),0).label("image_count"),
         InventoryProduct.image_storage_paths.label("image_paths"),
     ).options(defer(InventoryProduct.images))
     if latest:
