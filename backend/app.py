@@ -4080,11 +4080,15 @@ def store_google_login_start():
     return response
 
 @app.get("/store/auth/google/login/redirect")
-def store_google_login_redirect():
+def store_google_login_redirect(next: str = "/shop"):
     if not settings.google_client_id or not settings.google_client_secret or not settings.google_redirect_uri:
         raise HTTPException(503,"تسجيل Google غير مهيأ بعد. تحقق من إعدادات OAuth في Render")
+    # Keep the post-login destination on this site; reject external or malformed redirects.
+    next_path=str(next or "/shop").strip()
+    if not next_path.startswith("/") or next_path.startswith("//") or chr(92) in next_path or chr(10) in next_path or chr(13) in next_path:
+        next_path="/shop"
     nonce=secrets.token_urlsafe(32)
-    state=jwt.encode({"typ":"store_google_auth","nonce":nonce,"exp":datetime.now(timezone.utc)+timedelta(minutes=10)},settings.jwt_secret,algorithm="HS256")
+    state=jwt.encode({"typ":"store_google_auth","nonce":nonce,"next":next_path,"exp":datetime.now(timezone.utc)+timedelta(minutes=10)},settings.jwt_secret,algorithm="HS256")
     params={"client_id":settings.google_client_id,"redirect_uri":settings.google_redirect_uri,"response_type":"code","scope":"openid email profile","state":state,"prompt":"select_account"}
     response=RedirectResponse("https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params),303)
     response.set_cookie("aib_google_auth_nonce",nonce,max_age=600,httponly=True,secure=True,samesite="lax",path="/store/auth/google")
@@ -4098,6 +4102,9 @@ def store_google_callback(request:Request, code:str="", state:str="", error:str=
     try:
         payload=jwt.decode(state,settings.jwt_secret,algorithms=["HS256"])
         flow=payload.get("typ")
+        return_path=str(payload.get("next") or "/shop") if flow=="store_google_auth" else "/shop"
+        if not return_path.startswith("/") or return_path.startswith("//") or chr(92) in return_path:
+            return_path="/shop"
         if flow=="store_google_auth":
             nonce_cookie=request.cookies.get("aib_google_auth_nonce","")
         elif flow=="store_google_link":
@@ -4144,13 +4151,14 @@ def store_google_callback(request:Request, code:str="", state:str="", error:str=
         customer.failed_logins=0
         customer.locked_until=None
         s.commit()
-        response=RedirectResponse("/shop",303)
+        response=RedirectResponse(return_path,303)
         set_store_session(response,customer)
         response.delete_cookie("aib_google_auth_nonce",path="/store/auth/google")
         return response
     except Exception as exc:
         s.rollback()
-        print("Google OAuth failed: "+type(exc).__name__,flush=True)
+        safe_detail=str(exc).replace(code,"[redacted]")[:240] if code else str(exc)[:240]
+        print("Google OAuth failed: "+type(exc).__name__+": "+safe_detail,flush=True)
         response=RedirectResponse(fail_url,303)
         response.delete_cookie("aib_google_auth_nonce",path="/store/auth/google")
         return response
