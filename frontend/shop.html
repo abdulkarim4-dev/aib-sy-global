@@ -3700,8 +3700,131 @@ function storeDocumentStyles(){return '<style>'+
 </script>
 
 
+<style id="aib-product-print-pdf-v1">
+#aibProductPrintPdf{
+ width:100%;min-height:44px;margin:8px 0 10px;padding:11px 14px;
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ border:1px solid #d8e2e8;border-radius:11px;
+ background:linear-gradient(135deg,#f7fafc,#eaf1f5);color:#29485d;
+ font:800 13px Tahoma,Arial,sans-serif;cursor:pointer;
+}
+#aibProductPrintPdf:hover{background:#e3eef5;border-color:#9bb8ca}
+@media(max-width:650px){#aibProductPrintPdf{min-height:50px;font-size:14px}}
+</style>
+<script id="aib-product-print-pdf-v1">
+(function(){
+ 'use strict';
+ if(window.__aibProductPrintPdfV1)return;
+ window.__aibProductPrintPdfV1=true;
+ const modal=document.getElementById('productModal');
+ function clean(v){
+  if(v===undefined||v===null)return '';
+  if(typeof v==='object')return '';
+  const s=String(v).trim();
+  return !s||s==='—'||s==='-'?'':s;
+ }
+ function esc(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+ }
+ function imageUrl(v){
+  const s=clean(v);
+  return /^https?:\/\//i.test(s)||(/^\/(?!\/)/.test(s))?s:'';
+ }
+ function formatPrice(p){
+  const amount=clean(p.sale_price);
+  return amount?(typeof fmt==='function'?fmt(p.sale_price):amount)+' '+(clean(p.currency)||''):'السعر عند التواصل';
+ }
+ function productLink(p){
+  const u=new URL('/shop',window.location.origin);
+  const key=p.id??p.product_id??p.sku;
+  if(key!==undefined&&key!==null&&String(key).trim())u.searchParams.set('product_id',String(key));
+  else u.searchParams.set('product_name',String(p.name||'منتج AIB'));
+  return u.href;
+ }
+ function addSpec(rows,label,value){
+  const v=clean(value);
+  if(v)rows.push('<div class="spec"><span>'+esc(label)+'</span><strong>'+esc(v)+'</strong></div>');
+ }
+ function makeReport(p){
+  const vd=p.vehicle_details&&typeof p.vehicle_details==='object'?p.vehicle_details:{};
+  const rows=[];
+  addSpec(rows,'الفئة',typeof categoryName==='function'?categoryName(p.category):p.category);
+  addSpec(rows,'الشركة المصنعة',p.manufacturer||p.brand||vd.vehicle_make);
+  addSpec(rows,'الموديل',p.model||vd.vehicle_model);
+  addSpec(rows,'النوع',vd.vehicle_type||p.product_type);
+  addSpec(rows,'الجيل',vd.vehicle_generation||p.generation);
+  addSpec(rows,'سنة الصنع',vd.vehicle_year||p.vehicle_year||p.manufacture_year||p.year);
+  if(typeof aibIsHeavyEquipment==='function'&&aibIsHeavyEquipment(p)&&typeof aibHeavyEquipmentSpecs==='function'){aibHeavyEquipmentSpecs(p).slice(1).forEach(function(field){addSpec(rows,field.label,field.value)});}
+  addSpec(rows,'رقم القطعة / SKU',p.sku||p.part_number);
+  addSpec(rows,'رقم المحرك',p.engine_code||vd.engine_code);
+  addSpec(rows,'نوع المحرك',p.engine_type||vd.engine_type);
+  addSpec(rows,'سعة المحرك',p.engine_displacement||vd.engine_displacement||p.displacement);
+  addSpec(rows,'القدرة',p.horsepower||p.hp||p.power||vd.horsepower||vd.hp);
+  addSpec(rows,'الوقود',vd.vehicle_fuel||p.fuel_type||p.fuel);
+  addSpec(rows,'ناقل الحركة',p.transmission||vd.transmission);
+  addSpec(rows,'عداد الكيلومتر',vd.vehicle_odometer?clean(vd.vehicle_odometer)+' كم':'');
+  addSpec(rows,'اللون',vd.vehicle_color||p.color);
+  const usedConditionLabels={near_new:'شبه جديد',clean_used:'مستعمل نظيف',good_used:'مستعمل بحالة جيدة',inspected:'مفحوص فنياً',inspected_warranty:'مفحوص ومضمون',minor_repair:'يحتاج صيانة بسيطة',major_repair:'يحتاج صيانة شاملة',parts_only:'قطع غيار أو للتشليح'};addSpec(rows,'الحالة',p.sold?'تم البيع':(p.condition==='used'?(usedConditionLabels[p.vehicle_details?.used_condition]||'مستعمل'):p.condition==='new'?'جديد':p.condition));
+  addSpec(rows,'الكمية المتوفرة',Number.isFinite(Number(p.stock))?String(Math.max(0,Number(p.stock))):'');
+  addSpec(rows,'السعر',formatPrice(p));
+  const extra=p.technical_specs||p.specifications||p.specs;
+  if(extra&&typeof extra==='object'&&!Array.isArray(extra)){
+   const labels={'engine_model':'موديل المحرك','engine_number':'رقم المحرك','cylinders':'عدد الأسطوانات','displacement':'السعة','power':'القدرة','horsepower':'القدرة الحصانية','fuel_type':'نوع الوقود','cooling':'نظام التبريد','transmission':'ناقل الحركة','weight':'الوزن','dimensions':'الأبعاد','capacity':'السعة التشغيلية','working_width':'عرض العمل','hours':'ساعات التشغيل','serial_number':'الرقم التسلسلي'};
+   Object.keys(labels).forEach(function(k){addSpec(rows,labels[k],extra[k])});
+  }
+  const description=clean(p.description)||clean(p.notes)||'لا توجد تفاصيل وصفية إضافية مسجلة.';
+  const imgs=(Array.isArray(p.images)?p.images:[]).map(imageUrl).filter(Boolean).slice(0,6);
+  const photos=imgs.length?'<div class="photos">'+imgs.map(function(src,i){return '<figure><img src="'+esc(src)+'" alt="صورة المنتج '+(i+1)+'"><figcaption>صورة '+(i+1)+'</figcaption></figure>'}).join('')+'</div>':'<p class="muted">لا توجد صور مرفقة.</p>';
+  const url=productLink(p);
+  const title=clean(p.name)||'منتج من متجر AIB';
+  const logo=window.location.origin+'/aib-logo.png';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تفاصيل المنتج - '+esc(title)+'</title><style>'+
+   '*{box-sizing:border-box}html,body{margin:0;background:#eef1f3;color:#202a31;font-family:Tahoma,Arial,sans-serif}body{padding:18px}.sheet{width:min(210mm,100%);min-height:270mm;margin:0 auto;background:#fff;padding:14mm;box-shadow:0 8px 30px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid #e87936}.brand{display:flex;align-items:center;gap:12px}.brand img{width:68px;height:58px;object-fit:contain}.brand strong{display:block;font-size:21px;letter-spacing:1px;color:#263b49}.brand small{display:block;margin-top:5px;color:#687782;font-size:10px}.doc-title{text-align:left;color:#53636d;font-size:12px;line-height:1.8}.doc-title b{display:block;color:#263b49;font-size:16px}.product-title{margin:18px 0 5px;font-size:22px;color:#202c34;line-height:1.5}.sku{direction:ltr;text-align:right;color:#657681;font-size:11px}.price{margin:12px 0;padding:11px 14px;background:#f4f7f9;border-right:4px solid #e87936;border-radius:7px;font-size:17px;font-weight:800;color:#a95020}.section-title{margin:18px 0 9px;padding-bottom:7px;border-bottom:1px solid #dce3e7;color:#344c5b;font-size:14px}.specs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e2e7ea;border-radius:7px;background:#fbfcfd;font-size:11px}.spec span{color:#687782}.spec strong{color:#26343d;text-align:left;overflow-wrap:anywhere}.description{font-size:12px;line-height:1.9;white-space:pre-wrap;color:#34434c}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.photos figure{margin:0;padding:6px;border:1px solid #e1e6e9;border-radius:8px;break-inside:avoid}.photos img{display:block;width:100%;height:115px;object-fit:contain;background:#f5f7f8}.photos figcaption{text-align:center;color:#74818a;font-size:9px;padding-top:5px}.muted{color:#87939b;font-size:11px}.foot{margin-top:22px;padding-top:10px;border-top:1px solid #dce3e7;display:flex;justify-content:space-between;gap:10px;color:#65737d;font-size:10px;line-height:1.8}.foot a{color:#286b91;overflow-wrap:anywhere}.actions{width:min(210mm,100%);margin:12px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:11px 17px;background:#245d7d;color:white;font:700 12px Tahoma;cursor:pointer}.actions .close{background:#65737d}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;padding:0!important}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.actions{display:none}.spec,.price,.photos figure{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-title,.spec,.photos figure{break-inside:avoid}}@media(max-width:600px){body{padding:8px}.sheet{padding:18px}.specs{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,1fr)}.head{align-items:flex-start}.brand img{width:52px}}'+
+   '</style></head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div></body></html>';
+ }
+ function printCurrentProduct(){
+  const index=Number(modal&&modal.dataset.index);
+  const p=(window.currentProducts||[])[index];
+  if(!p){window.alert('تعذر العثور على بيانات المنتج. أعد فتح بطاقة المنتج ثم حاول مجدداً.');return}
+  const w=window.open('','_blank');
+  if(!w){window.alert('يرجى السماح بالنوافذ المنبثقة لهذا الموقع لإعداد ملف الطباعة أو PDF.');return}
+  w.document.open();w.document.write(makeReport(p));w.document.close();
+  const runPrint=function(){
+   const images=Array.from(w.document.images);
+   Promise.all(images.map(function(img){
+    if(img.complete)return Promise.resolve();
+    return new Promise(function(resolve){img.onload=resolve;img.onerror=resolve;setTimeout(resolve,4500)});
+   })).then(function(){setTimeout(function(){try{w.focus();w.print()}catch(e){}},250)});
+  };
+  if(w.document.readyState==='complete')runPrint();else w.addEventListener('load',runPrint,{once:true});
+ }
+ function ensureButton(){
+  const info=document.querySelector('#productModal .detail-information');
+  if(!info||document.getElementById('aibProductPrintPdf'))return;
+  const btn=document.createElement('button');
+  btn.type='button';btn.id='aibProductPrintPdf';
+  btn.textContent='▤ طباعة تفاصيل المنتج / حفظ PDF';
+  btn.setAttribute('aria-label','طباعة تفاصيل المنتج أو حفظها بصيغة PDF');
+  btn.addEventListener('click',printCurrentProduct);
+  const compare=document.getElementById('aibDetailCompare');
+  const purchase=info.querySelector('.detail-purchase-control');
+  const contact=info.querySelector('#detailWhatsapp');
+  if(compare&&compare.parentElement===info)compare.insertAdjacentElement('afterend',btn);
+  else if(purchase)info.insertBefore(btn,purchase);
+  else if(contact)info.insertBefore(btn,contact);
+  else info.appendChild(btn);
+ }
+ ensureButton();
+ if(modal)new MutationObserver(function(){ensureButton()}).observe(modal,{attributes:true,attributeFilter:['class','data-index']});
+})();
+function storeDocumentHeader(title,number,date,watermark){return '<main class="invoice-sheet"><div class="accent"></div>'+(watermark?'<div class="invoice-watermark">صادرة من متجر AIB</div>':'')+'<div class="inner"><header class="head"><div class="contact"><div class="contact-title">بيانات التواصل</div><div class="contact-line"><span>الهاتف</span><b dir="ltr">+963 997 439 627</b></div><div class="contact-line"><span>البريد</span><b dir="ltr">aibtradinggroup@gmail.com</b></div><div class="contact-company">مجموعة AIB التجارية</div><div class="companydata"><div>السجل التجاري: <b>96133/2025</b></div><div class="company-address-line">العنوان: حلب – سوريا</div></div></div><div class="brandblock"><div class="brandline"><img class="brandlogo" src="/aib-logo.png?v=20261113-aib2" alt="مجموعة AIB التجارية"></div></div></header><div class="dochead"><div class="doctitle">'+title+'</div><div class="docno">'+number+'</div></div><section class="details"><div><b>التاريخ:</b> '+date+'</div>'}
+async function printCustomerOrderInvoice(orderId,kind){const w=window.open('','_blank');if(!w){showCartNotice('اسمح بفتح النوافذ المنبثقة لعرض ملف الفاتورة.','warning');return}try{w.document.write('<p dir="rtl">جارٍ جلب الفاتورة…</p>');const d=await storeApi('/store/orders/'+encodeURIComponent(orderId)+'/documents'),original=kind==='original';if(original&&(!d.record_id||!d.invoice_no||!['approved','shipping','delivered'].includes(d.status)))throw new Error('الفاتورة الأصلية غير متاحة قبل اعتماد الطلب');const rd=d.record_data||{},data=rd.data&&typeof rd.data==='object'?rd.data:rd,cd=d.customer_data||{},items=Array.isArray(data.items)&&data.items.length?data.items:(d.items||[]),invoiceNo=original?(d.invoice_no||'—'):'مبدئية #'+d.order_id,date=new Date(original?(d.record_created_at||d.created_at):d.created_at).toLocaleDateString('ar-SY'),currency=esc(d.currency||'USD'),total=Number(original?(rd.amount??rd.price??d.total):d.total)||0,paid=original?Number(d.record_paid_total||0):0,remaining=original?Number(d.record_remaining??Math.max(total-paid,0)):total,status=original?(d.record_payment_status==='paid'?'مدفوعة بالكامل':d.record_payment_status==='partial'?'مدفوعة جزئياً':'غير مدفوعة'):'فاتورة مبدئية – بانتظار تأكيد الطلب';const title=original?(['purchase','carPurchase'].includes(d.record_section)?'فاتورة شراء':'فاتورة بيع'):'فاتورة شراء مبدئية';const detailPairs=[['رقم الطلب','#'+d.order_id],['رقم الفاتورة',invoiceNo],['اسم العميل / المشتري',cd.full_name||data.customer||'—'],['رقم الهاتف',cd.full_phone||data.customer_phone||'—'],['العنوان',cd.shipping_address||data.customer_address||'—'],['القسم',data.section||d.record_section||'شراء عبر المتجر'],['العملة',currency]].filter(x=>String(x[1]??'').trim());const detailHtml=detailPairs.map(x=>'<div><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>').join('');const rows=items.map(x=>{const q=Number(x.quantity||0),p=Number(x.price||0);return '<tr><td>'+esc(x.description||x.name||x.sku||'—')+'</td><td>'+esc(x.model||x.sku||'—')+'</td><td>'+fmt(q)+'</td><td>'+fmt(p)+' '+currency+'</td><td>'+fmt(q*p)+' '+currency+'</td></tr>'}).join('');const paymentRows=(Array.isArray(d.record_payments)?d.record_payments:[]).map(x=>'<tr><td>'+fmt(x.amount)+' '+currency+'</td><td>'+esc(x.method||'—')+'</td><td>'+esc(x.cash_box||'—')+'</td><td>'+esc(x.paid_at?new Date(x.paid_at).toLocaleDateString('ar-SY'):'—')+'</td></tr>').join('')||'<tr><td colspan="4">لا توجد دفعات مسجلة</td></tr>';let html=storeDocumentHeader(title,'رقم الفاتورة: '+esc(invoiceNo),date,true)+'<div><b>العملة:</b> '+currency+'</div></section><table><thead><tr><th>البيان / نوع القطعة أو الخدمة</th><th>الموديل / رقم القطعة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+rows+'</tbody></table><div class="summary"><div class="grand"><small>إجمالي الفاتورة</small>'+fmt(total)+' '+currency+'</div><div class="grand"><small>إجمالي المدفوع</small>'+fmt(paid)+' '+currency+'</div><div class="grand"><small>المبلغ المتبقي</small>'+fmt(remaining)+' '+currency+'</div><div class="grand"><small>حالة الفاتورة</small>'+status+'</div></div><h3 style="margin:16px 0 5px;color:#29343e;font-size:14px">سجل الدفعات</h3><table><thead><tr><th>المبلغ</th><th>طريقة الدفع</th><th>الصندوق</th><th>تاريخ الدفعة</th></tr></thead><tbody>'+paymentRows+'</tbody></table>'+(String(data.notes||'').trim()?'<div style="margin-top:2mm;padding:2.5mm 3mm;background:#fff1f0;border:1px solid #e7a09b;border-right:1.4mm solid #c62828;color:#b71c1c;font-size:11px;font-weight:800"><b>ملاحظات الفاتورة:</b> '+esc(data.notes)+'</div>':'')+'<div class="bottom"><div class="seal">مجموعة AIB التجارية<br>ختم الشركة<br>السجل التجاري 96133/2025</div><div class="signbox"><div class="signline">توقيع المسؤول المعتمد</div></div></div><footer class="footer"><span>مجموعة AIB التجارية</span><span>استيراد وبيع السيارات وقطع الغيار للسيارات والشاحنات</span><span dir="ltr">+963997439627</span><span dir="ltr">aibtradinggroup@gmail.com</span></footer><div class="thanks">'+(original?'نشكركم على ثقتكم بمجموعة AIB التجارية':'هذه فاتورة مبدئية غير نهائية، تصدر الفاتورة الأصلية بعد اعتماد الطلب')+'</div></div></main>';openStoreDocumentWindow(w,html,title)}catch(e){w.close();showCartNotice(e.message||'تعذر جلب ملف الفاتورة.','warning')}};
+async function printCustomerOrderContract(orderId){const w=window.open('','_blank');if(!w){showCartNotice('اسمح بفتح النوافذ المنبثقة لعرض العقد.','warning');return}try{w.document.write('<p dir="rtl">جارٍ جلب عقد المركبة…</p>');const d=await storeApi('/store/orders/'+encodeURIComponent(orderId)+'/documents');if(!d.record_id||!['approved','shipping','delivered'].includes(d.status))throw new Error('العقد متاح بعد اعتماد الطلب فقط');const record=d.record_data||{},rd=record.data||record,cd=d.customer_data||{},ci=cd.contract_identity||{},sig=cd.buyer_electronic_signature||rd.buyer_electronic_signature||{},items=(rd.items||d.items||[]).filter(x=>['cars','trucks','heavy','agri','motorcycles','forklifts'].includes(String(x.store_category||'')));if(!items.length)throw new Error('هذا الطلب لا يتضمن مركبة كاملة');const date=new Date(d.record_created_at||d.created_at).toLocaleDateString('ar-SY'),isSale=String(rd.section||'').toLowerCase().includes('sale'),sellerName=isSale?(rd.seller_full_name||rd.supplier||''):(rd.customer||rd.source||'مجموعة AIB التجارية'),buyerName=cd.full_name||[ci.first_name,ci.last_name].filter(Boolean).join(' ')||rd.customer||'—';const identity=[['الاسم الكامل',[ci.first_name,ci.last_name].filter(Boolean).join(' ')||buyerName],['اسم الأب',ci.father_name],['اسم الأم',ci.mother_name],['الرقم الوطني',ci.national_no],['مكان وتاريخ الولادة',ci.birth_place_date],['نوع الوثيقة',ci.id_type],['رقم الوثيقة',ci.id_no],['جهة الإصدار',ci.id_issuer],['السجل',ci.registry],['الإقامة',ci.residence],['العنوان',ci.address],['الهاتف',cd.full_phone]].filter(x=>String(x[1]||'').trim()).map(([k,v])=>'<p><b>'+esc(k)+':</b> '+esc(v)+'</p>').join('');const vehicleFields=x=>{const v=x.vehicle_details&&typeof x.vehicle_details==='object'?x.vehicle_details:{};const pairs=[['نوع المركبة / المعدّة',x.vehicle_type||v.vehicle_type],['الشركة المصنعة',x.vehicle_make||x.car_make||v.manufacturer||v.vehicle_make],['الطراز / الفئة',x.vehicle_model||x.model||v.model||v.vehicle_model],['الجيل',x.vehicle_generation||v.generation],['سنة الصنع',x.vehicle_year||x.year||v.year],['رقم الشاسيه VIN',x.chassis||x.car_vin||v.chassis],['رقم المحرك',x.car_engine_no||v.engine_no],['رقم اللوحة',x.car_plate||v.plate],['اللون',x.vehicle_color||x.car_color||v.color],['قراءة العداد (كم)',x.vehicle_odometer||x.car_odometer||v.odometer],['نوع الوقود',x.vehicle_fuel||v.fuel],['بلد المنشأ / الاستيراد',x.car_origin||v.origin],['حالة المركبة',x.car_condition||v.condition],['رقم وثيقة الملكية / التسجيل',x.car_document_no||v.document_no],['مكان التسليم',x.car_delivery_place||rd.car_delivery_place],['نتيجة الفحص والملاحظات',x.car_inspection||v.inspection]].filter(z=>String(z[1]??'').trim());return pairs.map(([k,v])=>'<div class="vc-field"><b>'+esc(k)+'</b><span>'+esc(String(v))+'</span></div>').join('')};const sellerRows=[['الاسم الكامل',sellerName],['الشركة',rd.seller_company||rd.company_name],['الهاتف',rd.seller_phone||rd.customer_phone],['العنوان',rd.seller_address||rd.customer_address]].filter(x=>String(x[1]||'').trim()).map(([k,v])=>'<p><b>'+esc(k)+':</b> '+esc(v)+'</p>').join('');const buyerRows=identity+'<p><b>اسم الحساب:</b> '+esc(buyerName)+'</p><p><b>العنوان:</b> '+esc(cd.shipping_address||rd.buyer_address||'—')+'</p>';const total=Number(d.total||rd.amount||0),paid=Number(rd.paid_total??0),remaining=Number(rd.remaining??Math.max(total-paid,0));const contracts=items.map((x,index)=>{const itemTotal=Number(x.quantity||1)*Number(x.price||0),itemPaid=total?paid*itemTotal/total:0;return '<section class="vehicle-contract"><div class="vc-inner" dir="rtl"><div class="vc-top"><div class="vc-brand"><img src="/aib-logo.png?v=20261113-aib2" alt="AIB" style="display:block;width:30mm;height:auto;max-height:16mm;object-fit:contain;margin:auto auto 1mm">AIB <span>GROUP</span></div><div><div class="vc-kicker">مجموعة AIB التجارية</div><h1>عقد '+(isSale?'بيع':'شراء')+' '+esc(x.vehicle_type||'مركبة')+'</h1><div class="vc-sub">وثيقة اتفاق وتوثيق بيانات المركبة والطرفين</div></div><div class="vc-number">رقم الفاتورة<br><b>'+esc(d.invoice_no||'—')+(items.length>1?' · '+(index+1)+'/'+items.length:'')+'</b><br><small>التاريخ: '+date+'</small></div></div><div class="vc-intro">في تاريخ <b>'+date+'</b> اتفق الطرفان المبيّنة بياناتهما أدناه على '+(isSale?'بيع':'شراء')+' المركبة أو المعدّة وفق البيانات والشروط الواردة في هذا العقد.</div><section class="vc-section"><h2><span>01</span> بيانات السيارة</h2><div class="vc-vehicle">'+vehicleFields(x)+'</div></section><section class="vc-section"><h2><span>02</span> بيانات طرفي العقد</h2><div class="vc-parties"><section><h3>'+(isSale?'البائع – صاحب المركبة':'البائع – الطرف الآخر')+'</h3>'+sellerRows+'</section><section><h3>'+(isSale?'المشتري – الطرف الآخر':'المشتري')+'</h3>'+buyerRows+'</section></div></section><section class="vc-section"><h2><span>03</span> الثمن والتسديد</h2><div class="vc-money"><div><small>القيمة الإجمالية</small><b>'+fmt(itemTotal)+' '+esc(d.currency)+'</b></div><div><small>المبلغ المدفوع</small><b>'+fmt(itemPaid)+' '+esc(d.currency)+'</b></div><div><small>المبلغ المتبقي</small><b>'+fmt(Math.max(0,itemTotal-itemPaid))+' '+esc(d.currency)+'</b></div></div></section><div class="vc-terms"><b>الإقرار والشروط:</b> يقر الطرفان بصحة البيانات الواردة في هذا العقد، وبأنهما عاينا المركبة أو المعدّة أو أتيحت لهما فرصة معاينتها. يتعهد البائع بتسليمها ووثائقها المتاحة، ويتعهد المشتري بتسديد المتبقي وفق الاتفاق. ولا يُعتد بأي شرط إضافي ما لم يدوّن خطياً ويوقّع عليه الطرفان.<br><b>مكان التسليم:</b> '+esc(x.car_delivery_place||rd.car_delivery_place||'—')+'　 <b>ملاحظات وشروط إضافية:</b> '+esc(rd.notes||'لا يوجد')+'</div><div class="vc-signatures"><div class="vc-sign"><h3>البائع</h3><div class="vc-line">الاسم: '+esc(sellerName)+'</div><div class="vc-line">التوقيع: <span></span></div><div class="vc-fingerprint"><small>بصمة البائع</small></div></div><div class="vc-sign"><h3>المشتري</h3><div class="vc-line">الاسم: '+esc(buyerName)+'</div><div class="vc-line">التوقيع: '+(sig.status==='signed'?'توقيع إلكتروني معتمد – شراء عبر متجر AIB':'<span></span>')+'</div><div class="vc-line">'+(sig.status==='signed'?'رقم العملية: '+esc(sig.order_id||d.order_id)+' · التاريخ: '+esc(sig.signed_at?new Date(sig.signed_at).toLocaleString('ar-SY'):'—'):'')+'</div><div class="vc-fingerprint"><small>'+(sig.status==='signed'?'بصمة إلكترونية للشراء':'بصمة المشتري')+'</small></div></div></div><div class="vc-witness"><span>الشاهد الأول: __________________</span><span>الشاهد الثاني: __________________</span><span>تاريخ التوقيع: __________</span></div><div class="vc-foot"><span>مجموعة AIB التجارية</span><span>عقد داخلي – يحتفظ كل طرف بنسخة</span></div></div></section>'}).join('');const html='<main class="invoice-sheet"><div class="accent"></div><div class="inner"><header class="head"><div class="contact"><div class="contact-title">بيانات التواصل</div><div class="contact-line"><span>الهاتف</span><b dir="ltr">+963 997 439 627</b></div><div class="contact-line"><span>البريد</span><b dir="ltr">aibtradinggroup@gmail.com</b></div><div class="contact-company">مجموعة AIB التجارية</div><div class="companydata"><div>السجل التجاري: <b>96133/2025</b></div><div class="company-address-line">العنوان: حلب – سوريا</div></div></div><div class="brandblock"><div class="brandline"><img class="brandlogo" src="/aib-logo.png?v=20261113-aib2" alt="AIB"></div></div></header><div class="dochead"><div class="doctitle">عقد بيع مركبة</div><div class="docno">رقم الفاتورة: '+esc(d.invoice_no||'—')+'</div></div><section class="details"><div><b>رقم الطلب:</b> #'+d.order_id+'</div><div><b>التاريخ:</b> '+date+'</div><div><b>القيمة:</b> '+fmt(total)+' '+esc(d.currency)+'</div></section>'+contracts+'</div></main>';openStoreDocumentWindow(w,html,'عقد بيع مركبة - AIB')}catch(e){w.close();showCartNotice(e.message||'تعذر جلب عقد المركبة.','warning')}}
+async function loadCustomerOrders(){const list=document.getElementById('customerOrdersList');if(!list)return;if(!requireStoreLogin())return;list.innerHTML='<div class="customer-orders-empty">جارٍ تحديث سجل طلباتك…</div>';try{const orders=await storeApi('/store/orders');if(!orders.length){list.innerHTML='<div class="customer-orders-empty"><div style="font-size:30px">▤</div><strong>لا توجد طلبات حتى الآن</strong><br>عندما ترسل طلب شراء من المتجر سيظهر هنا مع تحديث حالته.</div>';return}list.innerHTML=orders.map(o=>{const st=CUSTOMER_ORDER_STATUS[o.status]||CUSTOMER_ORDER_STATUS.pending;const items=(o.items||[]).map(x=>'<li>'+esc(x.description||x.sku)+' × '+fmt(x.quantity)+'</li>').join('');const progress=o.status==='rejected'?'تم رفض الطلب بعد المراجعة':o.status==='cancelled'?'تم إلغاء الطلب قبل تأكيد المالك':o.status==='pending'?'طلبك بانتظار تأكيد المالك، ويمكنك إلغاؤه قبل اعتماده':(['تم استلام الطلب','تم قبول الطلب','الطلب في الشحن','تم التسليم']).map((x,i)=>'<span style="color:'+(i<st.step?'#7bd5b1':'#718494')+'">'+(i+1)+'. '+x+'</span>').join('　');const cancelButton=o.status==='pending'&&!o.record_id?'<div style="margin-top:12px"><button type="button" class="cart-clear" onclick="cancelCustomerOrder('+Number(o.id)+')">إلغاء الطلب</button></div>':'';const provisionalButton=o.status==='pending'?'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="printCustomerOrderInvoice('+Number(o.id)+',\'provisional\')">تحميل فاتورة شراء مبدئية</button></div>':'';const originalButton=o.record_id&&o.invoice_no&&['approved','shipping','delivered'].includes(o.status)?'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="printCustomerOrderInvoice('+Number(o.id)+',\'original\')">تحميل فاتورة الشراء الأصلية</button></div>':'';const vehicleOrder=(o.items||[]).some(x=>['cars','trucks','heavy','agri','motorcycles','forklifts'].includes(String(x.store_category||'')));const contractButton=vehicleOrder&&o.record_id&&['approved','shipping','delivered'].includes(o.status)?'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="printCustomerOrderContract('+Number(o.id)+')">تحميل عقد بيع المركبة</button></div>':'';const reviewButton=o.status==='delivered'?(o.reviewed?'<div style="margin-top:12px;color:#168447;font-size:12px;font-weight:700">✓ تم إرسال تقييمك لهذا الطلب</div>':'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="openOrderReview('+Number(o.id)+')">★ قيّم طلبك وأضف صورة</button></div>'):'';return '<article class="customer-order-card"><div class="customer-order-head"><strong>طلب رقم #'+o.id+'</strong><span class="customer-order-status '+st.cls+'">'+st.label+'</span></div><div class="customer-order-meta" style="margin-top:10px"><span>التاريخ: '+new Date(o.created_at).toLocaleString('ar')+'</span><span>الإجمالي: '+fmt(o.total)+' '+esc(o.currency)+'</span>'+(o.invoice_no?'<span>الفاتورة: '+esc(o.invoice_no)+'</span>':'')+'</div><ul class="customer-order-items">'+items+'</ul><div class="customer-order-meta" style="line-height:2">'+progress+'</div>'+(o.review_note?'<p style="color:#e9c28f;font-size:11px;line-height:1.8;margin:9px 0 0">ملاحظة فريق AIB: '+esc(o.review_note)+'</p>':'')+cancelButton+provisionalButton+originalButton+contractButton+reviewButton+'</article>'}).join('')}catch(e){list.innerHTML='<div class="customer-orders-empty">'+esc(e.message)+'</div>'}}
 
-
+</script>
 <style id="aib-mobile-sort-control-fix">
 /* Keep the sort selector readable and full-width on narrow mobile screens. */
 html body .catalog-tools .tools > .sort-field{
@@ -3835,8 +3958,13 @@ html body .top{border-bottom:0!important;box-shadow:none!important}
   background:#e8f2f8!important;color:#124d70!important;
   border:2px solid #7098b0!important;text-shadow:none!important;
  }
- #productModal .detail-purchase-control button{
+ #productModal .detail-purchase-control button,
+ #productModal #aibProductPrintPdf{
   min-height:48px!important;font-weight:900!important;
+ }
+ #aibProductPrintPdf{
+  background:#eaf2f7!important;color:#173f59!important;
+  border:2px solid #7899ad!important;
  }
  /* Buttons and labels over photographic hero backgrounds */
  .hero .btn,.hero button,.hero a[role="button"]{
