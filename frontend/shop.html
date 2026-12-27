@@ -3783,43 +3783,9 @@ function storeDocumentStyles(){return '<style>'+
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تفاصيل المنتج - '+esc(title)+'</title><style>'+
    '*{box-sizing:border-box}html,body{margin:0;background:#eef1f3;color:#202a31;font-family:Tahoma,Arial,sans-serif}body{padding:18px}.sheet{width:min(210mm,100%);min-height:270mm;margin:0 auto;background:#fff;padding:14mm;box-shadow:0 8px 30px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid #e87936}.brand{display:flex;align-items:center;gap:12px}.brand img{width:68px;height:58px;object-fit:contain}.brand strong{display:block;font-size:21px;letter-spacing:1px;color:#263b49}.brand small{display:block;margin-top:5px;color:#687782;font-size:10px}.doc-title{text-align:left;color:#53636d;font-size:12px;line-height:1.8}.doc-title b{display:block;color:#263b49;font-size:16px}.product-title{margin:18px 0 5px;font-size:22px;color:#202c34;line-height:1.5}.sku{direction:ltr;text-align:right;color:#657681;font-size:11px}.price{margin:12px 0;padding:11px 14px;background:#f4f7f9;border-right:4px solid #e87936;border-radius:7px;font-size:17px;font-weight:800;color:#a95020}.section-title{margin:18px 0 9px;padding-bottom:7px;border-bottom:1px solid #dce3e7;color:#344c5b;font-size:14px}.specs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e2e7ea;border-radius:7px;background:#fbfcfd;font-size:11px}.spec span{color:#687782}.spec strong{color:#26343d;text-align:left;overflow-wrap:anywhere}.description{font-size:12px;line-height:1.9;white-space:pre-wrap;color:#34434c}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.photos figure{margin:0;padding:6px;border:1px solid #e1e6e9;border-radius:8px;break-inside:avoid}.photos img{display:block;width:100%;height:115px;object-fit:contain;background:#f5f7f8}.photos figcaption{text-align:center;color:#74818a;font-size:9px;padding-top:5px}.muted{color:#87939b;font-size:11px}.foot{margin-top:22px;padding-top:10px;border-top:1px solid #dce3e7;display:flex;justify-content:space-between;gap:10px;color:#65737d;font-size:10px;line-height:1.8}.foot a{color:#286b91;overflow-wrap:anywhere}.actions{width:min(210mm,100%);margin:12px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:11px 17px;background:#245d7d;color:white;font:700 12px Tahoma;cursor:pointer}.actions .close{background:#65737d}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;padding:0!important}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.actions{display:none}.spec,.price,.photos figure{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-title,.spec,.photos figure{break-inside:avoid}}@media(max-width:600px){body{padding:8px}.sheet{padding:18px}.specs{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,1fr)}.head{align-items:flex-start}.brand img{width:52px}}'+
    '</style>
-<style id="aib-mobile-sort-control-fix">
-/* Keep the sort selector readable and full-width on narrow mobile screens. */
-html body .catalog-tools .tools > .sort-field{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
- align-items:stretch!important;justify-content:stretch!important;gap:7px!important;
- flex:1 1 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;
- box-sizing:border-box!important;padding:10px 12px!important;text-align:right!important;
-}
-html body .catalog-tools .tools > .sort-field > span{
- display:block!important;width:100%!important;color:#d5e2ec!important;
- font:700 12px/1.5 Tahoma,Arial,sans-serif!important;text-align:right!important;
-}
-html body .catalog-tools .tools > .sort-field > select{
- display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
- min-height:44px!important;box-sizing:border-box!important;padding:10px 12px!important;
- border:1px solid #cbd7e0!important;border-radius:9px!important;background:#fff!important;
- color:#173247!important;-webkit-text-fill-color:#173247!important;
- font:700 13px/1.4 Tahoma,Arial,sans-serif!important;text-align:right!important;
-}
-html body .catalog-tools .tools > .sort-field > select option{background:#fff!important;color:#173247!important}
-@media(max-width:600px){
- html body .catalog-tools .tools{align-items:stretch!important;width:100%!important}
- html body .catalog-tools .tools > .sort-field{margin:0!important}
-}
-</style>
 
-<style id="aib-shop-header-line-and-filter-visibility-fix">
-/* Keep category selectors discoverable inside the expandable filters panel. */
-html body #searchFiltersPanel .search-options.aib-category-fields{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
-html body #searchFiltersPanel .search-options.aib-category-fields>label,
-html body #searchFiltersPanel .search-options.aib-category-fields>label select{visibility:visible!important;opacity:1!important}
-html body #searchFiltersPanel .sort-field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
-html body #searchFiltersPanel .sort-field select{width:100%!important;min-width:0!important;min-height:44px!important;background:#fff!important;color:#173247!important}
-/* Remove the thin silver separator under the store masthead. */
-html body .top{border-bottom:0!important;box-shadow:none!important}
-@media(max-width:600px){html body #searchFiltersPanel .search-options.aib-category-fields{grid-template-columns:1fr!important}}
-</style>
+
+
 </head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div>
 <style id="aib-field-visibility-v1">
 /* Outdoor / workshop readability: high-contrast text and solid control surfaces */
@@ -3993,6 +3959,42 @@ async function printCustomerOrderContract(orderId){const w=window.open('','_blan
 async function loadCustomerOrders(){const list=document.getElementById('customerOrdersList');if(!list)return;if(!requireStoreLogin())return;list.innerHTML='<div class="customer-orders-empty">جارٍ تحديث سجل طلباتك…</div>';try{const orders=await storeApi('/store/orders');if(!orders.length){list.innerHTML='<div class="customer-orders-empty"><div style="font-size:30px">▤</div><strong>لا توجد طلبات حتى الآن</strong><br>عندما ترسل طلب شراء من المتجر سيظهر هنا مع تحديث حالته.</div>';return}list.innerHTML=orders.map(o=>{const st=CUSTOMER_ORDER_STATUS[o.status]||CUSTOMER_ORDER_STATUS.pending;const items=(o.items||[]).map(x=>'<li>'+esc(x.description||x.sku)+' × '+fmt(x.quantity)+'</li>').join('');const progress=o.status==='rejected'?'تم رفض الطلب بعد المراجعة':o.status==='cancelled'?'تم إلغاء الطلب قبل تأكيد المالك':o.status==='pending'?'طلبك بانتظار تأكيد المالك، ويمكنك إلغاؤه قبل اعتماده':(['تم استلام الطلب','تم قبول الطلب','الطلب في الشحن','تم التسليم']).map((x,i)=>'<span style="color:'+(i<st.step?'#7bd5b1':'#718494')+'">'+(i+1)+'. '+x+'</span>').join('　');const cancelButton=o.status==='pending'&&!o.record_id?'<div style="margin-top:12px"><button type="button" class="cart-clear" onclick="cancelCustomerOrder('+Number(o.id)+')">إلغاء الطلب</button></div>':'';const provisionalButton=o.status==='pending'?'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="printCustomerOrderInvoice('+Number(o.id)+',\'provisional\')">تحميل فاتورة شراء مبدئية</button></div>':'';const originalButton=o.record_id&&o.invoice_no&&['approved','shipping','delivered'].includes(o.status)?'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="printCustomerOrderInvoice('+Number(o.id)+',\'original\')">تحميل فاتورة الشراء الأصلية</button></div>':'';const vehicleOrder=(o.items||[]).some(x=>['cars','trucks','heavy','agri','motorcycles','forklifts'].includes(String(x.store_category||'')));const contractButton=vehicleOrder&&o.record_id&&['approved','shipping','delivered'].includes(o.status)?'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="printCustomerOrderContract('+Number(o.id)+')">تحميل عقد بيع المركبة</button></div>':'';const reviewButton=o.status==='delivered'?(o.reviewed?'<div style="margin-top:12px;color:#168447;font-size:12px;font-weight:700">✓ تم إرسال تقييمك لهذا الطلب</div>':'<div style="margin-top:12px"><button type="button" class="customer-orders-refresh" onclick="openOrderReview('+Number(o.id)+')">★ قيّم طلبك وأضف صورة</button></div>'):'';return '<article class="customer-order-card"><div class="customer-order-head"><strong>طلب رقم #'+o.id+'</strong><span class="customer-order-status '+st.cls+'">'+st.label+'</span></div><div class="customer-order-meta" style="margin-top:10px"><span>التاريخ: '+new Date(o.created_at).toLocaleString('ar')+'</span><span>الإجمالي: '+fmt(o.total)+' '+esc(o.currency)+'</span>'+(o.invoice_no?'<span>الفاتورة: '+esc(o.invoice_no)+'</span>':'')+'</div><ul class="customer-order-items">'+items+'</ul><div class="customer-order-meta" style="line-height:2">'+progress+'</div>'+(o.review_note?'<p style="color:#e9c28f;font-size:11px;line-height:1.8;margin:9px 0 0">ملاحظة فريق AIB: '+esc(o.review_note)+'</p>':'')+cancelButton+provisionalButton+originalButton+contractButton+reviewButton+'</article>'}).join('')}catch(e){list.innerHTML='<div class="customer-orders-empty">'+esc(e.message)+'</div>'}}
 
 </script>
+<style id="aib-mobile-sort-control-fix">
+/* Keep the sort selector readable and full-width on narrow mobile screens. */
+html body .catalog-tools .tools > .sort-field{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+ align-items:stretch!important;justify-content:stretch!important;gap:7px!important;
+ flex:1 1 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;padding:10px 12px!important;text-align:right!important;
+}
+html body .catalog-tools .tools > .sort-field > span{
+ display:block!important;width:100%!important;color:#d5e2ec!important;
+ font:700 12px/1.5 Tahoma,Arial,sans-serif!important;text-align:right!important;
+}
+html body .catalog-tools .tools > .sort-field > select{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ min-height:44px!important;box-sizing:border-box!important;padding:10px 12px!important;
+ border:1px solid #cbd7e0!important;border-radius:9px!important;background:#fff!important;
+ color:#173247!important;-webkit-text-fill-color:#173247!important;
+ font:700 13px/1.4 Tahoma,Arial,sans-serif!important;text-align:right!important;
+}
+html body .catalog-tools .tools > .sort-field > select option{background:#fff!important;color:#173247!important}
+@media(max-width:600px){
+ html body .catalog-tools .tools{align-items:stretch!important;width:100%!important}
+ html body .catalog-tools .tools > .sort-field{margin:0!important}
+}
+</style>
+<style id="aib-shop-header-line-and-filter-visibility-fix">
+/* Keep category selectors discoverable inside the expandable filters panel. */
+html body #searchFiltersPanel .search-options.aib-category-fields{display:grid!important;visibility:visible!important;opacity:1!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
+html body #searchFiltersPanel .search-options.aib-category-fields>label,
+html body #searchFiltersPanel .search-options.aib-category-fields>label select{visibility:visible!important;opacity:1!important}
+html body #searchFiltersPanel .sort-field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body #searchFiltersPanel .sort-field select{width:100%!important;min-width:0!important;min-height:44px!important;background:#fff!important;color:#173247!important}
+/* Remove the thin silver separator under the store masthead. */
+html body .top{border-bottom:0!important;box-shadow:none!important}
+@media(max-width:600px){html body #searchFiltersPanel .search-options.aib-category-fields{grid-template-columns:1fr!important}}
+</style>
 <style id="aib-truck-parts-door-lights-image">
 /* صورة مخصصة لقسم قطع غيار الشاحنات: أبواب وكشافات أمامية وفوانيس */
 .category-zone .cats .cat[onclick="category('truck_parts',this)"]{
