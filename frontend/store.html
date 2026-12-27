@@ -879,7 +879,7 @@ body > main.wrap iframe{
   const showCard=step=>{
    if(!cards.length)return;
    active=(active+step+cards.length)%cards.length;
-   cards[active]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+   const card=cards[active];if(card){const gridRect=grid.getBoundingClientRect(),cardRect=card.getBoundingClientRect();const delta=cardRect.left-gridRect.left-(grid.clientWidth-card.clientWidth)/2;grid.scrollTo({left:grid.scrollLeft+delta,behavior:'smooth'});}
   };
   const stopAuto=()=>{if(timer){clearInterval(timer);timer=null;}};
   const startAuto=()=>{stopAuto();if(cards.length>1&&!document.hidden)timer=setInterval(()=>showCard(1),4500);};
