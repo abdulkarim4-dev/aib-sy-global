@@ -5336,6 +5336,14 @@ def public_reference_data(filename: str):
         headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
     )
 
+@app.get("/aib-store-header-preview.html", include_in_schema=False)
+def aib_store_header_preview():
+    return FileResponse(
+        FRONTEND_DIR / "aib-store-header-preview.html",
+        media_type="text/html",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache"},
+    )
+
 @app.get("/accounting", include_in_schema=False)
 def accounting_app():
     return FileResponse(
