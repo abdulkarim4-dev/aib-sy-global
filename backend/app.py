@@ -2025,11 +2025,11 @@ class InventoryProductCreate(BaseModel):
     profit_margin: float=Field(default=35,ge=0,le=1000)
     sale_currency: str="USD"
     condition: str=Field(min_length=3,max_length=16)
-    fuel_type: str=Field(min_length=1,max_length=30)
+    fuel_type: str=Field(default="other",max_length=30)
     quantity: float=Field(default=0,ge=0)
     store_family: str
     store_category: str
-    manufacturer: str=Field(min_length=1,max_length=160)
+    manufacturer: str=Field(default="",max_length=160)
     vehicle_details: Optional[dict]=None
     used_condition: Optional[str]=Field(default=None,max_length=40)
 
@@ -2039,29 +2039,34 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
     if p.condition not in {"new","used"}: raise HTTPException(400,"اختر حالة المنتج: جديد أو مستعمل")
     allowed_used_conditions={"near_new","clean_used","good_used","inspected","inspected_warranty","minor_repair","major_repair","parts_only"}
     if p.condition=="used" and p.used_condition not in allowed_used_conditions: raise HTTPException(400,"اختر الحالة التفصيلية للمنتج المستعمل")
-    allowed_fuels={"gasoline","diesel","electric","hybrid","cng","lpg","other"}
-    if p.fuel_type not in allowed_fuels: raise HTTPException(400,"اختر نوع وقود صحيحاً")
-    if u.role!="owner":
-        scopes=set(u.business_scopes or [])
-        if "fuel:"+p.fuel_type not in scopes: raise HTTPException(403,"نوع الوقود هذا غير مسموح لك بالنشر به. اطلب من المالك تفعيله في صلاحيات المستخدم.")
-        if "condition:"+p.condition not in scopes: raise HTTPException(403,"حالة القطعة أو السيارة هذه غير مسموح لك بالنشر بها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
     allowed={"car":{"cars","car_parts","car_engines","car_engine_parts"},"truck":{"trucks","truck_parts","truck_engines","truck_engine_parts"},"heavy":{"heavy","heavy_parts","heavy_engines","heavy_engine_parts"},"agri":{"agri","agri_parts","agri_engines","agri_engine_parts"},"harvester":{"harvesters","harvester_parts","harvester_engines","harvester_headers"},"motorcycle":{"motorcycles","motorcycle_parts","motorcycle_engines","motorcycle_engine_parts"},"forklift":{"forklifts","forklift_parts","forklift_engines","forklift_engine_parts"},"trailer":{"trailers","car_trailers","caravans","cargo_trailers","flatbed_trailers","equipment_trailers","tanker_trailers","dump_trailers","livestock_trailers","other_trailers"},"special":{"generators","hydraulic_compressors","water_pumps","road_equipment","special_parts","special_engines"}}
     # Treat the selected subcategory as the source of truth. This avoids rejecting a valid category when a stale or mismatched parent value is submitted by the mobile form.
     category_family=next((family for family,categories in allowed.items() if p.store_category in categories),None)
     if category_family is None: raise HTTPException(400,"اختر قسماً فرعياً صحيحاً من قائمة المتجر")
     if p.store_family != category_family: p.store_family=category_family
+    trailer_categories=set(allowed["trailer"])
+    manufacturer_optional=trailer_categories|{"generators","water_pumps","hydraulic_compressors","road_equipment"}
+    fuel_optional=trailer_categories
+    if p.store_category in fuel_optional: p.fuel_type="other"
+    allowed_fuels={"gasoline","diesel","electric","hybrid","cng","lpg","other"}
+    if p.fuel_type not in allowed_fuels: raise HTTPException(400,"اختر نوع وقود صحيحاً")
+    if u.role!="owner":
+        scopes=set(u.business_scopes or [])
+        if "condition:"+p.condition not in scopes: raise HTTPException(403,"حالة القطعة أو السيارة هذه غير مسموح لك بالنشر بها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
+        if p.store_category not in fuel_optional and "fuel:"+p.fuel_type not in scopes: raise HTTPException(403,"نوع الوقود هذا غير مسموح لك بالنشر به. اطلب من المالك تفعيله في صلاحيات المستخدم.")
     vehicle_categories={"car":"cars","truck":"trucks","heavy":"heavy","agri":"agri","harvester":"harvesters","motorcycle":"motorcycles","forklift":"forklifts"}
     is_complete_vehicle=p.store_category==vehicle_categories.get(p.store_family)
     manufacturer=p.manufacturer.strip()
     catalog_manufacturers={str(item.get("key")):str(item.get("name")) for item in json.loads((FRONTEND_DIR / "data" / "manufacturers.json").read_text(encoding="utf-8")).get("manufacturers",[]) if item.get("key") and item.get("name")}
-    manufacturer_item=next((item for item in catalog_manufacturers.values() if item.casefold()==manufacturer.casefold()),None)
-    if not manufacturer_item: raise HTTPException(400,"اختر شركة مصنّعة صحيحة من القائمة")
-    if u.role!="owner" and "manufacturer:"+next((key for key,name in catalog_manufacturers.items() if name.casefold()==manufacturer.casefold()),"") not in set(u.business_scopes or []):
+    manufacturer_item=next((item for item in catalog_manufacturers.values() if item.casefold()==manufacturer.casefold()),None) if manufacturer else None
+    if not manufacturer_item and (is_complete_vehicle or p.store_category not in manufacturer_optional): raise HTTPException(400,"اختر شركة مصنّعة صحيحة من القائمة")
+    if manufacturer and not manufacturer_item: raise HTTPException(400,"اختر شركة مصنّعة صحيحة من القائمة")
+    if manufacturer_item and u.role!="owner" and "manufacturer:"+next((key for key,name in catalog_manufacturers.items() if name.casefold()==manufacturer_item.casefold()),"") not in set(u.business_scopes or []):
         raise HTTPException(403,"هذه الشركة المصنّعة غير مسموح لك بالنشر باسمها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
     vehicle_details={str(k):str(v).strip() for k,v in (p.vehicle_details or {}).items() if k in {"manufacturer","vehicle_name","vehicle_type","vehicle_make","vehicle_model","vehicle_class","vehicle_generation","vehicle_year","vehicle_odometer","vehicle_fuel","vehicle_color","chassis"} and v not in (None,"")}
     if p.condition=="used": vehicle_details["used_condition"]=p.used_condition
-    vehicle_details["manufacturer"]=manufacturer_item
-    vehicle_details["vehicle_fuel"]={"gasoline":"بنزين","diesel":"ديزل","electric":"كهرباء","hybrid":"هجين","cng":"غاز طبيعي","lpg":"غاز بترولي","other":"أخرى"}[p.fuel_type]
+    if manufacturer_item: vehicle_details["manufacturer"]=manufacturer_item
+    if p.store_category not in fuel_optional: vehicle_details["vehicle_fuel"]={"gasoline":"بنزين","diesel":"ديزل","electric":"كهرباء","hybrid":"هجين","cng":"غاز طبيعي","lpg":"غاز بترولي","other":"أخرى"}[p.fuel_type]
     if is_complete_vehicle:
         vehicle_details["vehicle_make"]=manufacturer_item
     if is_complete_vehicle and not vehicle_details.get("vehicle_name"):
