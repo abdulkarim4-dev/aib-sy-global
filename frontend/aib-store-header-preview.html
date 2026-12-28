@@ -6,46 +6,45 @@
 <meta name="theme-color" content="#ffffff">
 <title>AIB GROUP — معاينة ترويسة المتجر</title>
 <style>
-:root{--ink:#172b38;--muted:#647783;--line:#e4eaee;--orange:#e98745;--blue:#173f55;--surface:#fff;--soft:#f5f8fa}
+:root{--ink:#172b38;--line:#e4eaee;--orange:#efa16b}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif}
 body{background:#edf1f3;color:var(--ink);padding:24px}
 .preview{width:min(980px,100%);margin:0 auto}
 .preview-note{margin:0 0 12px;color:#637580;font-size:12px}
-.aib-header{background:var(--surface);border:1px solid #e8edf0;border-radius:0 0 22px 22px;box-shadow:0 12px 35px rgba(27,48,61,.09);padding:18px 22px 16px}
-.header-main{display:grid;grid-template-columns:58px minmax(0,1fr) minmax(150px,220px);align-items:center;gap:18px;min-height:82px}
-.menu-button{width:58px;height:58px;display:grid;place-items:center;border:1px solid var(--line);border-radius:17px;background:#fff;color:#25495b;box-shadow:0 3px 12px #2037440d;cursor:pointer}
+.aib-header{position:relative;background:#fff;border:1px solid #e8edf0;border-radius:0 0 22px 22px;box-shadow:0 12px 35px rgba(27,48,61,.09);padding:18px 22px 16px}
+.header-main{direction:ltr;display:grid;grid-template-columns:58px minmax(0,1fr) 190px;align-items:center;gap:18px;min-height:82px}
+.menu-wrap{position:relative;justify-self:start}
+.menu-button{width:58px;height:58px;display:grid;place-items:center;border:1px solid #e4eaee;border-radius:17px;background:#fff;color:#25495b;box-shadow:0 3px 12px #2037440d;cursor:pointer}
 .menu-button svg{width:28px;height:28px}
-.brand{display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
-.brand-name{font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:3px;white-space:nowrap;color:#1c2930}
-.brand-logo{width:clamp(130px,19vw,190px);height:68px;object-fit:contain;display:block}
-.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.brand{direction:ltr;display:grid;grid-template-columns:1fr 190px;align-items:center;gap:12px;min-width:0}
+.brand-name{text-align:center;font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:3px;white-space:nowrap;color:#1c2930}
+.brand-logo{width:100%;height:68px;object-fit:contain;display:block}
+.header-secondary{direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:8px;padding-inline:5px}
 .action-button{min-height:54px;padding:0 17px;border:1px solid #e2e8ec;border-radius:17px;background:#fff;color:#263944;font:700 14px Tahoma,Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;box-shadow:0 3px 12px #2037440a;cursor:pointer}
 .action-button:hover,.menu-button:hover{border-color:#b9cbd5;background:#fbfdfe}
-.cart-count{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#f2a36d;color:#172b38;font-weight:900}
+.cart-count{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--orange);color:#172b38;font-weight:900}
 .action-icon{font-size:19px;line-height:1}
-.header-secondary{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:8px;padding-inline:5px}
-.header-secondary .action-button{min-height:50px}
-.brand-caption{color:#81909a;font-size:11px;letter-spacing:2px;text-align:center}
+.menu-panel{position:absolute;z-index:20;top:68px;left:0;width:230px;padding:9px;border:1px solid #e1e8ed;border-radius:15px;background:#fff;box-shadow:0 16px 38px #1c344326;direction:rtl;display:none}
+.menu-panel.open{display:block}
+.menu-panel a,.menu-panel button{display:flex;width:100%;align-items:center;gap:10px;padding:13px 12px;border:0;border-radius:10px;background:transparent;color:#263944;text-align:right;text-decoration:none;font:700 13px Tahoma,Arial,sans-serif;cursor:pointer}
+.menu-panel a:hover,.menu-panel button:hover{background:#f1f5f7}
+.menu-panel .login-link{background:#fff5ee;color:#8c4a20}
+.menu-caption{padding:7px 12px 5px;color:#82919a;font-size:10px}
 @media(max-width:640px){
  body{padding:10px}
  .aib-header{padding:12px 12px 13px;border-radius:0 0 18px 18px}
- .header-main{grid-template-columns:54px minmax(0,1fr);gap:10px;min-height:70px}
+ .header-main{grid-template-columns:54px minmax(0,1fr) minmax(86px,132px);gap:8px;min-height:70px}
  .menu-button{width:54px;height:54px;border-radius:15px}
- .brand{gap:7px;justify-content:center}
- .brand-name{font-size:clamp(17px,4.7vw,24px);letter-spacing:1.5px}
- .brand-logo{width:clamp(86px,25vw,132px);height:55px}
- .header-actions{display:none}
+ .brand{grid-template-columns:minmax(0,1fr) minmax(86px,132px);gap:5px}
+ .brand-name{font-size:clamp(16px,4.2vw,23px);letter-spacing:1px}
+ .brand-logo{height:55px}
  .header-secondary{margin-top:9px;gap:9px}
- .header-secondary .action-button{flex:1;min-width:0;min-height:48px;padding:0 9px;font-size:12px;border-radius:15px}
+ .header-secondary .action-button{min-height:48px;padding:0 12px;font-size:12px;border-radius:15px}
  .cart-count{width:31px;height:31px}
- .brand-caption{font-size:9px}
+ .menu-panel{top:63px;width:min(230px,75vw)}
 }
-@media(min-width:641px){
- .header-secondary{display:none;justify-content:flex-end}
- .header-secondary .action-button{min-width:145px}
- .brand-caption{display:none}
-}
+@media(min-width:641px){.header-secondary{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -53,23 +52,34 @@ body{background:#edf1f3;color:var(--ink);padding:24px}
 <p class="preview-note">ملف معاينة مستقل — غير مربوط بصفحة المتجر ولا يغيّر وظائفها أو ملفاتها.</p>
 <header class="aib-header" aria-label="ترويسة متجر AIB">
  <div class="header-main">
-  <button class="menu-button" type="button" aria-label="معاينة زر القائمة">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-  </button>
+  <div class="menu-wrap">
+   <button class="menu-button" id="menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+   </button>
+   <nav class="menu-panel" id="menuPanel" aria-label="قائمة المتجر">
+    <div class="menu-caption">القائمة الرئيسية</div>
+    <a href="#home">الرئيسية</a>
+    <a href="#shop">المتجر والمنتجات</a>
+    <a href="#categories">أقسام المنتجات</a>
+    <a class="login-link" href="#login">تسجيل الدخول إلى الحساب</a>
+   </nav>
+  </div>
   <div class="brand">
    <span class="brand-name">AIB GROUP</span>
    <img class="brand-logo" src="/aib-logo.png" alt="شعار AIB Trading Group" onerror="this.style.display='none'">
   </div>
-  <div class="header-actions">
-   <button class="action-button" type="button"><span class="cart-count">0</span><span>سلة التسوق</span><span class="action-icon">🛒</span></button>
-   <button class="action-button" type="button">تسجيل الدخول</button>
-  </div>
+  <span aria-hidden="true"></span>
  </div>
  <div class="header-secondary">
   <button class="action-button" type="button"><span class="cart-count">0</span><span>سلة التسوق</span><span class="action-icon">🛒</span></button>
-  <button class="action-button" type="button">تسجيل الدخول</button>
  </div>
 </header>
+<script>
+const menuToggle=document.getElementById('menuToggle');
+const menuPanel=document.getElementById('menuPanel');
+menuToggle.addEventListener('click',()=>{const open=menuPanel.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
+document.addEventListener('click',event=>{if(!event.target.closest('.menu-wrap')){menuPanel.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}});
+</script>
 </main>
 </body>
 </html>
