@@ -2045,7 +2045,7 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
     if category_family is None: raise HTTPException(400,"اختر قسماً فرعياً صحيحاً من قائمة المتجر")
     if p.store_family != category_family: p.store_family=category_family
     trailer_categories=set(allowed["trailer"])
-    manufacturer_optional=trailer_categories|{"generators","water_pumps","hydraulic_compressors","road_equipment"}
+    manufacturer_optional=trailer_categories|{"generators","water_pumps","hydraulic_compressors","road_equipment","special_engines","special_parts"}
     fuel_optional=trailer_categories
     if p.store_category in fuel_optional: p.fuel_type="other"
     allowed_fuels={"gasoline","diesel","electric","hybrid","cng","lpg","other"}
