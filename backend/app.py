@@ -2052,7 +2052,8 @@ def create_inventory_product(p:InventoryProductCreate,request:Request,s:Session=
     if p.fuel_type not in allowed_fuels: raise HTTPException(400,"اختر نوع وقود صحيحاً")
     if u.role!="owner":
         scopes=set(u.business_scopes or [])
-        if "condition:"+p.condition not in scopes: raise HTTPException(403,"حالة القطعة أو السيارة هذه غير مسموح لك بالنشر بها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
+        condition_scopes={scope for scope in scopes if scope in {"condition:new","condition:used"}}
+        if condition_scopes and "condition:"+p.condition not in condition_scopes: raise HTTPException(403,"حالة القطعة أو السيارة هذه غير مسموح لك بالنشر بها. اطلب من المالك تفعيلها في صلاحيات المستخدم.")
         if p.store_category not in fuel_optional and "fuel:"+p.fuel_type not in scopes: raise HTTPException(403,"نوع الوقود هذا غير مسموح لك بالنشر به. اطلب من المالك تفعيله في صلاحيات المستخدم.")
     vehicle_categories={"car":"cars","truck":"trucks","heavy":"heavy","agri":"agri","harvester":"harvesters","motorcycle":"motorcycles","forklift":"forklifts"}
     is_complete_vehicle=p.store_category==vehicle_categories.get(p.store_family)
