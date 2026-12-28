@@ -2466,19 +2466,17 @@ gtag('config','G-M2L5CTJSXB',{send_page_view:true});
 :root{--bg:#edf1f4;--panel:#fff;--line:#dce4e9;--blue:#1d4054;--blue2:#267fae;--silver:#d0d8df;--orange:#e87936;--muted:#75838e}
 html,body{background:#edf1f4!important;color:#26333d!important}
 body{font-family:Tahoma,Arial,sans-serif!important}
-.aib-store-header{width:min(100%,760px);margin:0 auto 18px;padding:17px 24px 15px;background:#fff;border-bottom:1px solid #e6ebef;display:grid;gap:14px;direction:rtl}
-.aib-store-header-main{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:76px}
-.aib-store-brand{display:flex;align-items:center;justify-content:flex-start;gap:22px;min-width:0}
-.aib-store-brand-name{font-size:clamp(20px,4vw,31px);font-weight:900;letter-spacing:2px;color:#202a32;white-space:nowrap}
-.aib-store-brand .brand-logo-link{width:150px;max-width:34vw}
-.aib-store-brand .brand-logo-link img{width:100%;height:auto;max-height:70px;object-fit:contain;filter:none}
+.aib-store-header{width:min(100%,760px);margin:0 auto 18px;padding:12px 22px 14px;background:#fff;border-bottom:1px solid #e6ebef;display:grid;gap:8px;direction:rtl}
+.aib-store-header-main{direction:ltr;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;min-height:82px}
+.aib-store-brand{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px;min-width:0}
+.aib-store-brand-name{font-size:clamp(21px,4vw,32px);font-weight:900;letter-spacing:2.5px;color:#202a32;white-space:nowrap;text-align:center}
+.aib-store-brand .brand-logo-link{width:150px;max-width:34vw;display:flex;align-items:center;justify-content:center}
+.aib-store-brand .brand-logo-link img{display:block;width:100%;height:72px;max-height:72px;object-fit:contain;filter:none}
 .aib-store-header .aib-menu-trigger{width:62px;height:62px;flex:0 0 62px;border:1px solid #e0e5e9;border-radius:17px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;box-shadow:0 4px 12px #2037470b}
-.aib-store-header .aib-menu-trigger span{width:31px;height:3px;border-radius:5px;background:#29495b}
-.aib-store-header-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px}
-.aib-store-header .cart-open,.aib-store-header .store-account-button{min-height:56px;padding:10px 18px;border:1px solid #dfe5e9;border-radius:18px;background:#fff;color:#26333d;font:700 15px Tahoma,Arial,sans-serif;box-shadow:0 4px 12px #2037470a;cursor:pointer}
-.aib-store-header .cart-open{display:flex;align-items:center;gap:10px}
-.aib-store-header .cart-open b{display:grid;place-items:center;min-width:38px;height:38px;padding:0 8px;border-radius:50%;background:#e99a61;color:#172b39;font-size:15px}
-.aib-store-header .store-account-button{min-width:140px}
+.aib-store-header .aib-menu-trigger span{width:31px;height:3px;border-radius:5px;background:#6c9aa4}
+.aib-store-header-actions{direction:ltr;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 2px}
+.aib-store-header .cart-open{min-height:54px;padding:8px 17px;border:1px solid #dfe5e9;border-radius:17px;background:#fff;color:#26333d;font:700 14px Tahoma,Arial,sans-serif;box-shadow:0 4px 12px #2037470a;cursor:pointer;display:flex;align-items:center;gap:10px}
+.aib-store-header .cart-open b{display:grid;place-items:center;min-width:36px;height:36px;padding:0 8px;border-radius:50%;background:#e99a61;color:#172b39;font-size:14px}
 main.wrap{width:min(100% - 32px,700px)!important;margin:0 auto!important}
 .aib-quick-service-strip{grid-template-columns:1fr!important;gap:16px!important;margin:12px 0 28px!important;padding:23px 20px!important;border-radius:22px!important;border:1px solid #e2e8ec!important;background:#fff!important;box-shadow:0 7px 22px #1e34450a!important}
 .aib-quick-service-strip>div{align-items:center!important;gap:12px!important}
@@ -2513,13 +2511,14 @@ main.wrap{width:min(100% - 32px,700px)!important;margin:0 auto!important}
 .category-section,.products-section{margin:26px 0 34px!important}
 .category-zone,.category-section .all-products-banner{border-radius:18px!important}
 @media(max-width:560px){
- .aib-store-header{padding:14px 20px 15px;gap:12px}
- .aib-store-header-main{min-height:64px}
+ .aib-store-header{padding:10px 14px 12px;gap:7px}
+ .aib-store-header-main{grid-template-columns:58px minmax(0,1fr);gap:8px;min-height:76px}
  .aib-store-header .aib-menu-trigger{width:58px;height:58px;flex-basis:58px}
- .aib-store-brand{gap:12px}
- .aib-store-brand-name{font-size:20px;letter-spacing:1px}
+ .aib-store-brand{grid-template-columns:minmax(0,1fr) 125px;gap:7px}
+ .aib-store-brand-name{font-size:clamp(18px,4.7vw,25px);letter-spacing:1.2px}
  .aib-store-brand .brand-logo-link{width:125px;max-width:36vw}
- .aib-store-header-actions .cart-open,.aib-store-header-actions .store-account-button{min-height:52px;padding:8px 13px;font-size:13px}
+ .aib-store-brand .brand-logo-link img{height:64px;max-height:64px}
+ .aib-store-header-actions .cart-open{min-height:50px;padding:7px 13px;font-size:13px}
  .aib-store-header .cart-open b{min-width:34px;height:34px}
  main.wrap{width:calc(100% - 28px)!important}
  .aib-quick-service-strip{padding:21px 17px!important;margin-bottom:27px!important}
@@ -2537,7 +2536,7 @@ main.wrap{width:min(100% - 32px,700px)!important;margin:0 auto!important}
  .catalog-tools .search-field input{height:58px!important;padding:0 13px!important;font-size:13px!important}
  .catalog-tools .search-submit{min-width:95px!important;min-height:58px!important;font-size:14px!important}
 }
-@media(max-width:390px){.aib-store-brand-name{font-size:17px}.aib-store-brand .brand-logo-link{width:105px}.aib-store-header{padding-inline:13px}.aib-store-header .cart-open span{font-size:11px}}
+@media(max-width:390px){.aib-store-header-main{grid-template-columns:52px minmax(0,1fr)}.aib-store-header .aib-menu-trigger{width:52px;height:52px}.aib-store-brand{grid-template-columns:minmax(0,1fr) 105px;gap:4px}.aib-store-brand-name{font-size:17px;letter-spacing:.8px}.aib-store-brand .brand-logo-link{width:105px}.aib-store-brand .brand-logo-link img{height:56px;max-height:56px}.aib-store-header{padding-inline:12px}.aib-store-header .cart-open span{font-size:11px}}
 </style>
 </head><body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
@@ -2547,7 +2546,6 @@ main.wrap{width:min(100% - 32px,700px)!important;margin:0 auto!important}
  </div>
  <div class="aib-store-header-actions">
   <button class="cart-open" type="button" onclick="openCart()" aria-label="فتح سلة التسوق"> <b id="cartCount">0</b><span>سلة التسوق</span> 🛒</button>
-  <button class="store-account-button" id="storeAccountButton" type="button" onclick="openStoreAuth()" aria-label="حساب العميل">تسجيل الدخول</button>
  </div>
 </header>
 
