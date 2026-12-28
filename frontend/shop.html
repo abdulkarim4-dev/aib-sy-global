@@ -6274,78 +6274,123 @@ html body main.wrap>.catalog-tools .aib-vehicle-search input{background:#111d27!
  html body main.wrap>.catalog-tools .search-field input#q::placeholder{color:#778591!important}
 }
 </style>
-<style id="aib-stable-mobile-store-header-20261229">
-/* Final mobile header: preserve the real AIB logo and prevent competing layouts. */
-@media (max-width:520px){
- html body>header.wrap.top{
+<style id="aib-stable-responsive-store-header-20261229">
+/* One responsive header system: stable geometry from first paint on phone, tablet and desktop. */
+html{ -webkit-text-size-adjust:100%; }
+html body>header.wrap.top{
+  width:min(1440px,96%)!important;max-width:1440px!important;
+  min-height:94px!important;height:94px!important;
+  margin:0 auto!important;padding:10px clamp(12px,2vw,28px)!important;
   display:grid!important;
-  grid-template-columns:38px minmax(86px,1fr) auto auto!important;
+  grid-template-columns:48px minmax(0,1fr) auto auto!important;
   grid-template-areas:"menu brand account cart"!important;
-  align-items:center!important;
-  justify-content:stretch!important;
-  gap:6px!important;
-  width:100%!important;
-  max-width:100%!important;
-  min-height:68px!important;
-  height:auto!important;
-  margin:0!important;
-  padding:7px 8px!important;
-  overflow:visible!important;
-  box-sizing:border-box!important;
- }
- html body>header.wrap.top>.aib-menu-trigger{
+  align-items:center!important;justify-content:stretch!important;
+  gap:clamp(10px,1.5vw,22px)!important;
+  box-sizing:border-box!important;overflow:visible!important;
+  border-bottom:1px solid #e5eaee!important;
+  background:#fff!important;color:#202a33!important;
+  contain:layout style!important;
+}
+html body>header.wrap.top>.aib-menu-trigger{
   grid-area:menu!important;display:flex!important;visibility:visible!important;opacity:1!important;
-  width:38px!important;min-width:38px!important;height:40px!important;margin:0!important;
-  justify-self:center!important;align-self:center!important;
- }
- html body>header.wrap.top>.brand{
+  width:44px!important;min-width:44px!important;height:44px!important;
+  margin:0!important;align-items:center!important;justify-content:center!important;
+  justify-self:start!important;align-self:center!important;flex:0 0 44px!important;
+}
+html body>header.wrap.top>.brand{
   grid-area:brand!important;display:flex!important;visibility:visible!important;opacity:1!important;
   flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
-  gap:4px!important;width:100%!important;min-width:0!important;max-width:none!important;
-  margin:0!important;padding:0!important;overflow:visible!important;
- }
- html body>header.wrap.top>.brand>.brand-logo-link{
+  gap:clamp(7px,1vw,14px)!important;width:100%!important;min-width:0!important;
+  max-width:none!important;height:68px!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;contain:layout!important;
+}
+html body>header.wrap.top>.brand>.brand-logo-link{
   display:flex!important;visibility:visible!important;opacity:1!important;
-  align-items:center!important;justify-content:center!important;flex:0 0 54px!important;
-  width:54px!important;height:42px!important;min-width:54px!important;overflow:visible!important;
- }
- html body>header.wrap.top>.brand>.brand-logo-link>img{
+  align-items:center!important;justify-content:center!important;
+  flex:0 0 82px!important;width:82px!important;min-width:82px!important;
+  height:64px!important;min-height:64px!important;overflow:hidden!important;
+}
+html body>header.wrap.top>.brand>.brand-logo-link>img{
   display:block!important;visibility:visible!important;opacity:1!important;
-  width:54px!important;height:42px!important;max-width:54px!important;max-height:42px!important;
+  width:82px!important;height:64px!important;min-width:82px!important;min-height:64px!important;
+  max-width:82px!important;max-height:64px!important;aspect-ratio:41/32!important;
   object-fit:contain!important;object-position:center!important;
+  transition:none!important;transform:none!important;
+}
+html body>header.wrap.top>.brand>div{
+  display:block!important;min-width:0!important;overflow:hidden!important;text-align:right!important;
+}
+html body>header.wrap.top>.brand b{
+  display:block!important;color:#202a33!important;font-size:clamp(13px,1.2vw,18px)!important;
+  line-height:1.25!important;letter-spacing:1px!important;white-space:nowrap!important;
+}
+html body>header.wrap.top>.brand small{
+  display:block!important;color:#687784!important;font-size:11px!important;
+  line-height:1.4!important;margin-top:3px!important;white-space:nowrap!important;
+}
+html body>header.wrap.top>#storeAccountButton,
+html body>header.wrap.top>.store-account-button{
+  grid-area:account!important;display:flex!important;visibility:visible!important;opacity:1!important;
+  justify-self:end!important;align-self:center!important;align-items:center!important;justify-content:center!important;
+  min-width:116px!important;min-height:44px!important;height:44px!important;
+  margin:0!important;padding:0 16px!important;white-space:nowrap!important;
+  background:#fff!important;color:#273744!important;border:1px solid #dce4e9!important;
+  border-radius:12px!important;box-shadow:none!important;
+}
+html body>header.wrap.top>.cart-open{
+  grid-area:cart!important;display:flex!important;visibility:visible!important;opacity:1!important;
+  justify-self:end!important;align-self:center!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;min-width:104px!important;min-height:44px!important;height:44px!important;
+  margin:0!important;padding:0 14px!important;white-space:nowrap!important;
+  background:#fff!important;color:#273744!important;border:1px solid #dce4e9!important;
+  border-radius:12px!important;box-shadow:none!important;
+}
+html body>header.wrap.top>.aib-menu-trigger,
+html body>header.wrap.top>.brand,
+html body>header.wrap.top>#storeAccountButton,
+html body>header.wrap.top>.cart-open{animation:none!important;transition:none!important;transform:none!important}
+@media(min-width:601px) and (max-width:1024px){
+ html body>header.wrap.top{width:98%!important;min-height:86px!important;height:86px!important;padding:8px 14px!important;gap:12px!important;grid-template-columns:44px minmax(0,1fr) auto auto!important}
+ html body>header.wrap.top>.brand{gap:8px!important;height:62px!important}
+ html body>header.wrap.top>.brand>.brand-logo-link,
+ html body>header.wrap.top>.brand>.brand-logo-link>img{width:70px!important;min-width:70px!important;flex-basis:70px!important;height:56px!important;min-height:56px!important;max-height:56px!important}
+ html body>header.wrap.top>.brand small{display:none!important}
+ html body>header.wrap.top>#storeAccountButton{min-width:104px!important;padding-inline:12px!important}
+ html body>header.wrap.top>.cart-open{min-width:92px!important;padding-inline:10px!important}
+}
+@media(max-width:600px){
+ html body>header.wrap.top{
+  width:100%!important;min-height:72px!important;height:72px!important;
+  padding:6px 9px!important;gap:clamp(4px,1.2vw,8px)!important;
+  grid-template-columns:38px minmax(0,1fr) auto auto!important;
  }
- html body>header.wrap.top>.brand>div{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  min-width:0!important;width:auto!important;overflow:hidden!important;text-align:right!important;
+ html body>header.wrap.top>.aib-menu-trigger{width:36px!important;min-width:36px!important;height:40px!important}
+ html body>header.wrap.top>.brand{height:56px!important;gap:4px!important}
+ html body>header.wrap.top>.brand>.brand-logo-link,
+ html body>header.wrap.top>.brand>.brand-logo-link>img{
+  width:52px!important;min-width:52px!important;flex-basis:52px!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
  }
- html body>header.wrap.top>.brand b{
-  display:block!important;visibility:visible!important;opacity:1!important;
-  color:#202a33!important;font-size:10px!important;line-height:1.2!important;
-  letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important;
- }
+ html body>header.wrap.top>.brand b{font-size:clamp(9px,2.7vw,12px)!important;letter-spacing:0!important}
  html body>header.wrap.top>.brand small{display:none!important}
  html body>header.wrap.top>#storeAccountButton{
-  grid-area:account!important;display:flex!important;visibility:visible!important;opacity:1!important;
-  align-items:center!important;justify-content:center!important;justify-self:end!important;
-  min-width:0!important;max-width:74px!important;min-height:38px!important;
-  margin:0!important;padding:6px 6px!important;font-size:9px!important;line-height:1.2!important;
-  white-space:nowrap!important;
+  min-width:0!important;max-width:78px!important;min-height:38px!important;height:38px!important;
+  padding:0 7px!important;font-size:clamp(8px,2.4vw,10px)!important;border-radius:10px!important;
  }
  html body>header.wrap.top>.cart-open{
-  grid-area:cart!important;display:flex!important;visibility:visible!important;opacity:1!important;
-  align-items:center!important;justify-content:center!important;justify-self:end!important;
-  min-width:0!important;max-width:64px!important;min-height:38px!important;
-  margin:0!important;padding:6px 6px!important;gap:3px!important;
-  font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;
+  min-width:38px!important;width:38px!important;max-width:38px!important;
+  min-height:38px!important;height:38px!important;padding:0!important;gap:0!important;border-radius:10px!important;
  }
  html body>header.wrap.top>.cart-open span{display:none!important}
+ html body>header.wrap.top>.cart-open b{font-size:11px!important}
 }
 @media(max-width:360px){
- html body>header.wrap.top{grid-template-columns:34px minmax(76px,1fr) auto auto!important;gap:4px!important;padding-inline:5px!important}
- html body>header.wrap.top>.aib-menu-trigger{width:34px!important;min-width:34px!important}
- html body>header.wrap.top>.brand>.brand-logo-link{flex-basis:48px!important;width:48px!important;min-width:48px!important}
- html body>header.wrap.top>.brand>.brand-logo-link>img{width:48px!important;max-width:48px!important}
- html body>header.wrap.top>#storeAccountButton,html body>header.wrap.top>.cart-open{padding-inline:4px!important;font-size:8px!important}
+ html body>header.wrap.top{grid-template-columns:32px minmax(0,1fr) auto 34px!important;padding-inline:5px!important;gap:3px!important}
+ html body>header.wrap.top>.aib-menu-trigger{width:32px!important;min-width:32px!important}
+ html body>header.wrap.top>.brand>.brand-logo-link,
+ html body>header.wrap.top>.brand>.brand-logo-link>img{width:44px!important;min-width:44px!important;flex-basis:44px!important}
+ html body>header.wrap.top>#storeAccountButton{max-width:68px!important;padding-inline:4px!important;font-size:8px!important}
+ html body>header.wrap.top>.cart-open{width:34px!important;min-width:34px!important;max-width:34px!important}
 }
 </style>
 </body></html>
