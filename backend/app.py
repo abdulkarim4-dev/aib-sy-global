@@ -5470,8 +5470,8 @@ def _gemini_reply(message: str, history: list[dict[str, str]], system_prompt: st
     candidates = result.get("candidates") or []
     parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
     answer = "\n".join(str(part.get("text", "")) for part in parts if part.get("text"))
-    if not answer.strip():
-        raise HTTPException(502, "لم يُرجع Gemini إجابة نصية. أعد صياغة السؤال.")
+    if not answer.strip() or answer.strip().casefold() in {"[object object]", "object object", "none"}:
+        raise HTTPException(502, "لم يُرجع Gemini إجابة نصية قابلة للقراءة. أرسل طراز السيارة وسنة الصنع وسعة المحرك.")
     return answer.strip()
 
 def _store_inventory_search(s: Session, message: str) -> list[dict]:
@@ -5796,7 +5796,7 @@ def gemini_store_chat(payload: GeminiChatPayload, s: Session = Depends(db)):
         if products:
             reply = "عثرت على نتائج في مخزون مجموعة AIB. أدرجت تفاصيل المحركات والمنتجات المتاحة أدناه. قد يتأخر الرد الذكي مؤقتاً، لكن نتائج المخزون مباشرة."
         elif exc.status_code in (429, 502, 503, 504):
-            reply = "تعذر الاتصال بمساعد Gemini مؤقتاً، ولم يعثر البحث الحالي على منتج مطابق في المخزون. جرّب رقم الطراز أو اسم المحرك مرة أخرى."
+            reply = "لم يصل رد نصي صالح من Gemini حالياً. لم أعثر على تطابق مؤكد في المخزون؛ أرسل طراز BMW (مثل 320i أو X5) وسنة الصنع وسعة المحرك لأحدد المحرك المطلوب بدقة."
         else:
             raise
     return {"reply": reply, "products": products}
