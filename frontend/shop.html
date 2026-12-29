@@ -2710,6 +2710,54 @@ html body main.wrap .cat {
   }
 }
 </style>
+<style id="aib-first-paint-layout-lock-20261229">
+/* Lock the storefront's first paint and loading state to its final geometry and palette. */
+html,body{background:#edf1f4!important;color:#26333d!important}
+html body .aib-store-header{min-height:0!important}
+html body .aib-store-header-main{min-height:82px!important}
+html body .aib-store-header-actions{min-height:50px!important;display:flex!important;align-items:center!important}
+html body .aib-store-header button,
+html body main.wrap button,
+html body main.wrap a,
+html body main.wrap .cat,
+html body main.wrap .product,
+html body main.wrap .catalog-tools,
+html body main.wrap .search-field,
+html body main.wrap .sort-field{
+ animation:none!important;transition:none!important;transform:none!important;
+}
+html body .aib-store-header button:hover,
+html body .aib-store-header button:focus-visible,
+html body main.wrap button:hover,
+html body main.wrap button:focus-visible,
+html body main.wrap a:hover,
+html body main.wrap .cat:hover,
+html body main.wrap .product:hover{
+ transform:none!important;filter:none!important;
+}
+html body .aib-menu-trigger{width:58px!important;height:58px!important;flex:0 0 58px!important}
+html body .cart-open{min-height:50px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body main.wrap .catalog-tools .tools{align-items:stretch!important}
+html body main.wrap .catalog-tools .search-field,
+html body main.wrap .catalog-tools .sort-field{min-height:54px!important;display:flex!important;align-items:center!important}
+html body main.wrap .catalog-tools .search-field input,
+html body main.wrap .catalog-tools .sort-field select{min-height:50px!important}
+html body main.wrap .category-zone .cat{min-height:98px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body main.wrap .compact-product{min-width:0!important;min-height:310px!important;display:flex!important;flex-direction:column!important}
+html body main.wrap .compact-product .product-media{height:150px!important;min-height:150px!important;flex:0 0 150px!important;overflow:hidden!important}
+html body main.wrap .compact-product .product-media img{width:100%!important;height:100%!important;object-fit:contain!important}
+html body main.wrap .compact-product button{min-height:40px!important}
+html body main.wrap img{max-width:100%;height:auto}
+html.aib-session-pending body .aib-store-header,
+html.aib-session-pending body main.wrap{visibility:visible!important}
+@media(max-width:600px){
+ html body .aib-store-header-main{min-height:76px!important}
+ html body main.wrap .catalog-tools .search-field,
+ html body main.wrap .catalog-tools .sort-field{min-height:47px!important}
+ html body main.wrap .compact-product{min-height:290px!important}
+ html body main.wrap .compact-product .product-media{height:132px!important;min-height:132px!important;flex-basis:132px!important}
+}
+</style>
 </head><body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
  <div class="aib-store-header-main">
