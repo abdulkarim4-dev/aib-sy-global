@@ -5389,6 +5389,17 @@ html body header.aib-store-header .aib-store-header-actions .cart-open{
  }
 }
 </style>
+
+<style id="aib-android-full-viewport-20261229">
+/* Use the complete Android viewport without scaling the storefront down. */
+@media (max-width: 768px) {
+  html, body { width:100% !important; max-width:100% !important; min-width:0 !important; margin:0 !important; overflow-x:clip !important; }
+  .aib-store-header { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; }
+  .aib-store-header-main, .aib-store-header-actions { width:100% !important; max-width:100% !important; min-width:0 !important; }
+  body > main.wrap, main.wrap { width:100% !important; max-width:none !important; min-width:0 !important; margin-left:0 !important; margin-right:0 !important; padding-left:12px !important; padding-right:12px !important; }
+  main.wrap > *, main.wrap section, main.wrap .grid { min-width:0 !important; max-width:100% !important; }
+}
+</style>
 </head><body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
  <div class="aib-store-header-main">
