@@ -6670,3 +6670,20 @@ document.addEventListener('keydown',function(event){
 
 
 </body></html>
+
+
+<script id="aib-gemini-open-fallback">
+/* ضمان فتح نافذة Gemini حتى لو تعطل مستمع السحب القديم */
+(function(){
+  document.addEventListener('click',function(event){
+    var target=event.target;
+    var button=target&&target.closest?target.closest('#aibGeminiStoreFab'):null;
+    if(!button)return;
+    var panel=document.getElementById('aibGeminiStorePanel');
+    if(!panel)return;
+    panel.classList.add('open');
+    var input=document.getElementById('aibGeminiStoreInput');
+    if(input){try{input.focus({preventScroll:true});}catch(_){input.focus();}}
+  },true);
+})();
+</script>
