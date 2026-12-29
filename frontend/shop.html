@@ -2657,6 +2657,59 @@ html body main.wrap section.catalog-tools div.tools div.search-field input#q:foc
   opacity: 1 !important;
 }
 </style>
+<style id="aib-stable-storefront-interactions-20261229">
+/* Stable storefront: no decorative color flicker, hover movement, scaling or shifting. */
+html body .aib-store-header,
+html body main.wrap .catalog-tools,
+html body main.wrap .aib-quick-service-strip,
+html body main.wrap .aib-policy-quick,
+html body main.wrap .category-zone,
+html body main.wrap .all-products-banner,
+html body main.wrap .product,
+html body main.wrap .cat,
+html body main.wrap button,
+html body main.wrap a,
+html body .aib-store-header button,
+html body .aib-store-header a {
+  transition: none !important;
+  animation: none !important;
+}
+html body main.wrap button:hover,
+html body main.wrap button:active,
+html body main.wrap a:hover,
+html body main.wrap .product:hover,
+html body main.wrap .cat:hover,
+html body main.wrap .all-products-banner:hover,
+html body .aib-store-header button:hover,
+html body .aib-store-header a:hover {
+  transform: none !important;
+  filter: none !important;
+}
+html body main.wrap button:hover,
+html body main.wrap button:active,
+html body main.wrap a:hover,
+html body .aib-store-header button:hover,
+html body .aib-store-header a:hover {
+  background-color: inherit;
+  color: inherit;
+}
+html body main.wrap .product:hover,
+html body main.wrap .cat:hover,
+html body main.wrap .all-products-banner:hover {
+  border-color: inherit !important;
+}
+html body main.wrap button,
+html body main.wrap a,
+html body main.wrap .product,
+html body main.wrap .cat {
+  box-sizing: border-box !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body main.wrap *, html body .aib-store-header * {
+    scroll-behavior: auto !important;
+  }
+}
+</style>
 </head><body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
  <div class="aib-store-header-main">
