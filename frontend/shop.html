@@ -5830,6 +5830,39 @@ async function startAibGoogleLink(){
 
 
 
+<style id="aib-gemini-standalone-button">
+/* زر Gemini مستقل عن أزرار التواصل */
+html body .aib-gemini-dock{
+ position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;
+ bottom:max(16px,env(safe-area-inset-bottom))!important;
+ z-index:2147483000!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-end!important;gap:0!important;padding:0!important;
+ width:auto!important;height:auto!important;pointer-events:none!important
+}
+html body .aib-gemini-dock-hide,
+html body .aib-gemini-social{display:none!important}
+html body #aibGeminiStoreFab{
+ pointer-events:auto!important;position:relative!important;inset:auto!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;min-width:0!important;min-height:54px!important;
+ padding:0 22px!important;border:1px solid rgba(255,255,255,.72)!important;
+ border-radius:18px!important;
+ background:linear-gradient(135deg,#102b42 0%,#174d70 68%,#e87535 145%)!important;
+ color:#fff!important;font:800 15px/1.3 Tahoma,Arial,sans-serif!important;
+ box-shadow:0 10px 28px rgba(8,27,43,.32),inset 0 1px 0 rgba(255,255,255,.25)!important;
+ text-shadow:0 1px 2px #071a29!important;backdrop-filter:blur(12px)!important;
+ -webkit-backdrop-filter:blur(12px)!important;cursor:pointer!important;
+ transition:box-shadow .18s ease,filter .18s ease!important
+}
+html body #aibGeminiStoreFab:hover{filter:brightness(1.09)!important;box-shadow:0 13px 32px rgba(8,27,43,.4)!important}
+html body #aibGeminiStoreFab:focus-visible{outline:3px solid #f29a58!important;outline-offset:4px!important}
+html body .aib-gemini-panel{bottom:84px!important}
+@media(max-width:520px){
+ html body .aib-gemini-dock{right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
+ html body #aibGeminiStoreFab{min-height:49px!important;padding:0 17px!important;font-size:14px!important;border-radius:16px!important}
+ html body .aib-gemini-panel{right:12px!important;bottom:72px!important;width:calc(100vw - 24px)!important}
+}
+</style>
 <button id="aibGeminiDockReveal" class="aib-gemini-edge-reveal" type="button" aria-label="إظهار مساعد AIB وأزرار التواصل" title="إظهار المساعد والتواصل">‹</button>
 <div class="aib-gemini-dock" aria-label="مساعد AIB وطرق التواصل">
  <button id="aibGeminiDockHide" class="aib-gemini-dock-hide" type="button" aria-label="إخفاء المساعد وأزرار التواصل" title="إخفاء">×</button>
