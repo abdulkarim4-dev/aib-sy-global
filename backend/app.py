@@ -5653,15 +5653,10 @@ def gemini_store_voice(payload: GeminiVoicePayload, s: Session = Depends(db)):
         "إذا وجدت منتجات فاعرضها ووجّه العميل إلى البطاقات الظاهرة أسفل الرد. اذكر السعر والكمية فقط إذا كانت متاحة. "
         "إذا لم توجد نتائج فاطلب معلومة إضافية قصيرة. لا تخترع سعراً أو كمية أو مواصفة، ولا تكشف بيانات العملاء."
     )
-    try:
-        reply = _gemini_reply(transcript, payload.history, system_prompt)
-    except HTTPException as exc:
-        if products:
-            reply = "تم التعرف على كلامك والبحث في مخزون AIB. أدرجت المنتجات المطابقة أدناه."
-        elif exc.status_code in (429, 502, 503, 504):
-            reply = "تم التعرف على كلامك، لكن تعذر رد Gemini مؤقتاً ولم تظهر نتائج مطابقة في المخزون."
-        else:
-            raise
+    if products:
+        reply = "تم تحويل كلامك إلى نص والبحث مباشرة في كتالوج AIB. تظهر أدناه المنتجات المطابقة أو الأقرب؛ افتح البطاقة لمراجعة التفاصيل."
+    else:
+        reply = "فهمت طلبك: " + transcript + ". لم أجد تطابقاً مؤكداً في المخزون. أرسل رقم القطعة أو الشركة والطراز أو وصفاً أدق لأضيّق البحث."
     return {"transcript": transcript, "language": detected["language"], "reply": reply, "products": products}
 
 
@@ -5734,21 +5729,56 @@ def gemini_store_image_search(payload: GeminiImageSearchPayload, s: Session = De
         ". نتائج البحث الفعلية من المخزون: " + context +
         ". أجب بالعربية، اشرح باختصار ما تم التعرف عليه، واعرض المنتجات المطابقة إن وجدت. لا تخترع أسعاراً أو مواصفات."
     )
-    try:
-        reply = _gemini_reply(search_terms, payload.history, prompt)
-    except HTTPException as exc:
-        if products:
-            reply = "تم تحليل الصورة والبحث في مخزون AIB. أدرجت المنتجات المطابقة أدناه."
-        elif exc.status_code in (429, 502, 503, 504):
-            reply = "تم تحليل الصورة، لكن تعذر رد Gemini مؤقتاً ولم تظهر نتائج مطابقة في المخزون."
-        else:
-            raise
+    if products:
+        reply = "حللت الصورة واستخرجت كلمات البحث، ثم بحثت مباشرة في كتالوج AIB. تظهر أدناه المنتجات المطابقة أو الأقرب."
+    else:
+        reply = "تحليل الصورة: " + description + ". لم أجد تطابقاً مؤكداً في المخزون. جرّب صورة أقرب تظهر رقم القطعة أو أرسل اسم الشركة والطراز."
     return {"description": description, "search_terms": search_terms, "reply": reply, "products": products}
 
 
 @app.post("/ai/store-chat")
+def _store_faq_answer(message: str) -> Optional[str]:
+    """Fast, grounded answers to common public-store questions; no model round-trip."""
+    q = _normalize_order_search(message)
+    groups = {
+        "payment": ("دفع","الدفع","سداد","شام كاش","البركه","البركة","بنك","تحويل","مصرف","حواله","حوالة"),
+        "order": ("كيف اشتري","كيف اطلب","طريقة الطلب","الشراء","اشتري","اطلب","سلة","السله","checkout"),
+        "shipping": ("شحن","توصيل","اجور الشحن","تكلفة الشحن","محافظات","الشحن"),
+        "contact": ("تواصل","واتساب","اتصل","رقم الهاتف","الدعم","خدمة العملاء"),
+        "account": ("حساب","تسجيل الدخول","انشاء حساب","كلمة المرور","نسيت كلمة"),
+        "fitment": ("توافق","مطابقة","يركب","رقم الهيكل","vin","part number","رقم القطعة"),
+        "condition": ("جديد","مستعمل","حالة القطعة","ضمان","مفحوص"),
+    }
+    matched = {key for key, words in groups.items() if any(_normalize_order_search(w) in q for w in words)}
+    if "payment" in matched:
+        return ("طرق الدفع المتاحة التي قد تظهر عند إتمام الطلب: بنك البركة، شام كاش، والتحويل المصرفي عبر بنك سورية والخليج، بحسب التوفر. "
+                "للطلب الإلكتروني: أضف المنتج إلى السلة، افتح إتمام الشراء، أدخل بيانات المستلم وعنوانه ورقم الهاتف، اختر وسيلة الدفع المعروضة واتبع تعليماتها. "
+                "إذا طُلب إثبات الدفع فارفع صورة واضحة للإيصال قبل إرسال الطلب. لا تحوّل قبل تأكيد بيانات المستفيد والمبلغ مع فريق AIB؛ لا أملك أرقام حسابات موثقة لأعطيك إياها هنا.")
+    if "order" in matched:
+        return ("لشراء منتج: افتح بطاقة المنتج وراجع المواصفات والسعر وحالة التوفر، ثم أضفه إلى السلة واضغط إتمام الشراء. "
+                "أدخل اسم المستلم ورقم هاتفه وعنوان التسليم، اختر وسيلة الدفع المتاحة واتبع التعليمات وارفع إثبات الدفع إذا طُلب. "
+                "يراجع فريق AIB الطلب ويؤكد حالته؛ ويمكنك متابعة الطلب من حسابك.")
+    if "shipping" in matched:
+        return ("يمكن ترتيب الشحن داخل سوريا إلى المحافظات والمناطق بحسب عنوان التسليم وتوفر شركة النقل. "
+                "السعر يشمل الشحن داخل سوريا عندما تكون هذه الملاحظة ظاهرة على بطاقة المنتج. يؤكد فريق AIB أي تكلفة أو مدة إضافية قبل اعتماد الطلب.")
+    if "contact" in matched:
+        return "للتواصل المباشر مع فريق AIB استخدم زر واتساب أو الاتصال الظاهرين في المتجر. أرسل اسم المنتج أو رقم القطعة وصورة واضحة إن وجدت لتسريع المساعدة."
+    if "account" in matched:
+        return "يمكنك إنشاء حساب أو تسجيل الدخول من قائمة المتجر. أدخل بريدك الإلكتروني واتبع خطوات التحقق. لا ترسل كلمة المرور أو رمز التحقق إلى أي شخص، بما في ذلك هذا المساعد."
+    if "fitment" in matched:
+        return "للتأكد من التوافق أرسل رقم القطعة الأصلي OEM/Part Number إن توفر، أو رقم الهيكل VIN مع الشركة والطراز وسنة الصنع وسعة المحرك. لا تعتمد على تشابه الصورة وحده."
+    if "condition" in matched:
+        return "تظهر حالة المنتج (جديد أو مستعمل) في بياناته أو عند تأكيد الطلب. للمنتج المستعمل اطلب صوراً حديثة وتفاصيل الفحص والحالة وأي ضمان مكتوب قبل الدفع؛ لا تفترض وجود ضمان ما لم يذكر صراحة."
+    return None
+
+
 def gemini_store_chat(payload: GeminiChatPayload, s: Session = Depends(db)):
+    faq = _store_faq_answer(payload.message)
+    if faq:
+        return {"reply": faq, "products": []}
     products = _store_inventory_search(s, payload.message)
+    if products:
+        return {"reply": "بحثت مباشرة في كتالوج AIB وعثرت على منتجات مطابقة أو قريبة. تظهر بطاقاتها أدناه؛ افتح البطاقة لمراجعة التفاصيل والسعر والتوفر.", "products": products}
     product_context = json.dumps(products, ensure_ascii=False)
     system_prompt = (
         "أنت مساعد خدمة العملاء لمتجر مجموعة AIB التجارية. أجب بالعربية الواضحة. "
