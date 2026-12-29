@@ -6936,7 +6936,8 @@ document.addEventListener('keydown',function(event){
     for(var key of ['reply','response','output_text','content','parts','candidates','message']){if(value[key]!=null){var extracted=replyText(value[key]);if(extracted)return extracted;}}
    }
    return '';
-  }\n  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');var answer=replyText(data.reply)||replyText(data)||'اكتملت العملية.';wait.textContent=answer;
+  }
+  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');var answer=replyText(data.reply)||replyText(data)||'اكتملت العملية.';wait.textContent=answer;
    if(Array.isArray(data.products)&&data.products.length){
     var heading=document.createElement('div');heading.className='aib-gemini-msg bot';heading.textContent='نتائج البحث من مخزون AIB — اضغط على أي بطاقة لعرض التفاصيل:';messages.appendChild(heading);
     var wrap=document.createElement('div');wrap.className='aib-gemini-products';
