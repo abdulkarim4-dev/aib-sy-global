@@ -6708,7 +6708,15 @@ document.addEventListener('keydown',function(event){
   var busy=false,history=[],recorder=null,chunks=[],stream=null;
   function say(t,kind){var n=document.createElement('div');n.className='aib-gemini-msg '+(kind||'bot');n.textContent=t;messages.appendChild(n);messages.scrollTop=messages.scrollHeight;return n;}
   function state(t){if(status)status.textContent=t||'';}
-  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');wait.textContent=data.reply||'اكتملت العملية.';history.push({role:'model',text:data.reply||''});history=history.slice(-12);return data;}
+  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');wait.textContent=data.reply||'اكتملت العملية.';
+   if(Array.isArray(data.products)&&data.products.length){
+    var heading=document.createElement('div');heading.className='aib-gemini-msg bot';heading.textContent='نتائج البحث من مخزون AIB — اضغط على أي بطاقة لعرض التفاصيل:';messages.appendChild(heading);
+    var wrap=document.createElement('div');wrap.className='aib-gemini-products';
+    var grid=document.createElement('div');grid.className='grid';grid.style.cssText='grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;width:100%;';
+    data.products.forEach(function(p){var product={...p,stock:Number(p.stock||0),images:Array.isArray(p.images)?p.images:[],category:p.category||''};var index=currentProducts.push(product)-1;var holder=document.createElement('div');holder.innerHTML=productCard(product,index);if(holder.firstElementChild)grid.appendChild(holder.firstElementChild);});
+    wrap.appendChild(grid);messages.appendChild(wrap);
+   }
+   history.push({role:'model',text:data.reply||''});history=history.slice(-12);messages.scrollTop=messages.scrollHeight;return data;}
   function lock(v){busy=v;form.querySelectorAll('button').forEach(b=>b.disabled=v);}
   document.addEventListener('click',function(e){
    var closeButton=e.target.closest&&e.target.closest('#aibGeminiStorePanel .aib-gemini-close');
