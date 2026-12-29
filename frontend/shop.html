@@ -5101,7 +5101,321 @@ html body #searchFiltersPanel[hidden]{
  visibility:hidden!important;
 }
 </style>
-</head><body>
+
+<style>body{font-family:Tahoma,Arial;padding:35px;color:#111}.checkout-invoice{position:relative;overflow:hidden}.provisional-watermark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:26px;font-weight:900;color:#a00000;opacity:.2;white-space:nowrap}.checkout-invoice table{width:100%;border-collapse:collapse}.checkout-invoice td,.checkout-invoice th{border:1px solid #aaa;padding:8px;text-align:right}</style>
+<style id="aib-gemini-standalone-button">
+/* زر Gemini مستقل وقابل للسحب والإخفاء */
+html body .aib-gemini-dock{
+ position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;
+ z-index:2147483000!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;
+ gap:0!important;padding:30px 0 0!important;width:auto!important;height:auto!important;pointer-events:auto!important;
+ touch-action:none!important
+}
+html body .aib-gemini-dock.is-hidden{display:none!important}
+html body .aib-gemini-social{display:none!important}
+html body .aib-gemini-dock-hide{
+ position:absolute!important;top:0!important;right:0!important;width:27px!important;height:27px!important;
+ display:grid!important;place-items:center!important;padding:0!important;border:1px solid #ffffff80!important;
+ border-radius:50%!important;background:#243b4dcc!important;color:#fff!important;font:20px/1 Arial!important;
+ cursor:pointer!important;pointer-events:auto!important
+}
+html body #aibGeminiStoreFab{
+ pointer-events:auto!important;position:relative!important;inset:auto!important;display:inline-flex!important;
+ align-items:center!important;justify-content:center!important;min-width:0!important;min-height:54px!important;
+ padding:0 22px!important;border:1px solid #ffffffb8!important;border-radius:18px!important;
+ background:linear-gradient(135deg,#102b42,#174d70 68%,#e87535 145%)!important;color:#fff!important;
+ font:800 15px/1.3 Tahoma,Arial,sans-serif!important;box-shadow:0 10px 28px #081b4352,inset 0 1px 0 #ffffff40!important;
+ cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important
+}
+html body #aibGeminiStoreFab:active{cursor:grabbing!important}
+html body .aib-gemini-edge-reveal.is-visible{display:grid!important;z-index:2147483001!important}
+html body .aib-gemini-panel{bottom:100px!important;z-index:2147483001!important}
+@media(max-width:520px){
+ html body .aib-gemini-dock{right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
+ html body #aibGeminiStoreFab{min-height:49px!important;padding:0 17px!important;font-size:14px!important;border-radius:16px!important}
+ html body .aib-gemini-panel{right:12px!important;bottom:92px!important;width:calc(100vw - 24px)!important}
+}
+</style>
+<style>'+
+'@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#263746;font-family:"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.55}.invoice-sheet{width:196mm;min-height:0;margin:0 auto;background:#fff;color:#263746;border:1px solid #d9e1e8;position:relative;overflow:hidden;break-inside:avoid}.invoice-sheet .accent{height:3.2mm;background:linear-gradient(90deg,#111c29 0%,#24445c 34%,#aab6bf 66%,#d9823c 84%,#172c40 100%)}.invoice-sheet .inner{padding:4.5mm 5mm 3mm;position:relative;z-index:1}.invoice-watermark{position:absolute;z-index:0;pointer-events:none;top:50%;left:50%;width:145mm;height:140mm;object-fit:contain;opacity:.115;mix-blend-mode:multiply;transform:translate(-50%,-50%);filter:grayscale(1) sepia(1) saturate(8) hue-rotate(320deg)}.head{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:4mm;align-items:stretch;border-bottom:.55mm solid #aab6bf;padding:0 0 3mm;position:relative}.head:after{content:"";position:absolute;bottom:-1mm;left:0;right:0;height:.2mm;background:linear-gradient(90deg,transparent,#d9823c 25%,#24445c 75%,transparent)}.head>.contact{direction:rtl;grid-column:1;grid-row:1}.head>.brandblock{direction:rtl;grid-column:2;grid-row:1;min-width:0;background:linear-gradient(145deg,#fbfcfd 0%,#f0f3f5 58%,#e4e9ed 100%);border:1px solid #d2dbe1;border-top:1mm solid #24445c;border-bottom:1px solid #c4cdd4;border-radius:2mm;padding:2.2mm 3mm 1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm}.brandblock:before{content:"AIB | TRADING GROUP";font:900 8px Arial,sans-serif;letter-spacing:2.2px;color:#526879}.brandblock:after{content:"مجموعة AIB التجارية";font-size:12px;font-weight:900;color:#173b5e;border-top:.3mm solid #d9823c;padding-top:1mm;margin-top:.3mm;width:82%;text-align:center}.brandline{display:flex;direction:rtl;align-items:center;justify-content:center;width:100%}.brandlogo{width:43mm;height:22mm;max-height:22mm;object-fit:contain}.tagline{margin-top:1mm;color:#68717a;font-size:9px}.contact{background:linear-gradient(145deg,#101e2b 0%,#1b3d55 58%,#28556c 100%);border-right:1.5mm solid #d9823c;border-radius:2mm;padding:3mm 3.5mm 2.7mm;color:#fff;font-size:9px;line-height:1.45}.contact-title{font-size:11px;font-weight:900;padding-bottom:1.7mm;margin-bottom:1.5mm;border-bottom:1px solid #ffffff55}.contact-line{display:flex;justify-content:space-between;gap:2mm;padding:.85mm 0;font-size:9px}.contact-line span{color:#c7d5de}.contact-line b{color:#fff}.contact-company{font-size:10px;color:#f0b47e;font-weight:900;margin-top:1.4mm}.companydata{margin-top:1.8mm;padding-top:1.5mm;border-top:1px solid #ffffff55;color:#edf3f6;font-size:8.2px;line-height:1.55}.company-address-line{margin-top:1.2mm;padding:1.2mm 1.5mm;background:#ffffff20;border-right:1.1mm solid #f0a15f;border-radius:1mm;color:#fff;font-size:10px;font-weight:900;line-height:1.7;overflow-wrap:anywhere}.dochead{display:flex;justify-content:space-between;align-items:center;margin:2.8mm 0 2.2mm;padding:2.2mm 3mm;background:linear-gradient(100deg,#101e2b 0%,#244b64 72%,#315e72 100%);border-right:1.6mm solid #d9823c;border-radius:1.5mm}.doctitle{font-size:17px;font-weight:900;color:#fff}.docno{background:linear-gradient(145deg,#f7f8f9,#dfe5e9);color:#203748;padding:2mm 3mm;border-radius:1mm;font-size:11px;font-weight:900;border:1px solid #aebbc4}.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2mm;background:#f8fafb;border:1px solid #dce5eb;padding:1mm 2mm;border-radius:1.5mm}.details div{padding:1.1mm .8mm;border-bottom:1px solid #e4eaee;font-size:10px;overflow-wrap:anywhere}.details b{color:#444d55;margin-left:1mm}table{width:100%;border-collapse:collapse;margin-top:2mm;font-size:10px;line-height:1.4}th{background:linear-gradient(100deg,#172b3b,#31566c);color:#fff;padding:2mm 1.2mm;border:1px solid #476779}td{padding:1.8mm 1.2mm;border:1px solid #d4dce2;text-align:center;color:#263746}tbody tr:nth-child(even){background:#f0f4f6}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5mm;margin-top:2mm}.grand{background:linear-gradient(145deg,#172b3b,#31566c);color:#fff;padding:2.3mm 1.5mm;border-right:1.2mm solid #d9823c;border-radius:1.5mm;font-size:12px;font-weight:bold;text-align:center}.grand small{display:block;font-size:9px;color:#d5e0e7;margin-bottom:1mm}.bottom{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:2mm;margin-top:3mm}.seal{text-align:center;color:#243b4b;font-weight:bold;border:1px solid #82919c;border-radius:1mm;padding:3mm;background:linear-gradient(145deg,#f5f7f8,#dfe5e9);font-size:10px}.signbox{text-align:center;color:#4b535a;font-size:10px}.signline{border-top:1px solid #8b949c;padding-top:1mm;max-width:48mm;margin:9mm auto 0}.footer{margin-top:2mm;padding-top:1.5mm;border-top:1px solid #b9c5cd;display:flex;justify-content:space-between;gap:1mm;flex-wrap:wrap;color:#536675;font-size:8px}.thanks{text-align:center;margin-top:2mm;color:#244b63;font-size:10px;font-weight:800}.vehicle-contract{width:202mm;min-height:289mm;box-sizing:border-box;margin:0 auto;background:#fff;color:#243746;overflow:hidden;break-before:page;page-break-before:always;break-inside:avoid;page-break-inside:avoid;font-family:Tahoma,Arial,sans-serif}.vc-inner{box-sizing:border-box;width:100%;padding:6mm 7mm;color:#263746;font-size:9px;line-height:1.35}.vc-top{display:grid;grid-template-columns:25mm 1fr 36mm;gap:4mm;align-items:center;padding:4mm;background:linear-gradient(110deg,#173b5e,#245b73);border-bottom:2mm solid #e58a42;color:#fff;border-radius:2mm}.vc-brand{font-size:21px;font-weight:900;color:#fff;letter-spacing:1px;border-left:1px solid #ffffff55;padding-left:3mm}.vc-brand span{display:block;font-size:8px;letter-spacing:3px;color:#f4b16f}.vc-kicker{font-size:9px;color:#f4b16f;font-weight:700}.vc-top h1{font-size:19px;margin:1mm 0;color:#fff}.vc-sub{font-size:8px;color:#e0eaf0}.vc-number{text-align:center;border:1px solid #ffffff65;border-radius:1.5mm;padding:2mm;font-size:8px}.vc-number b{font-size:12px;color:#ffd19b}.vc-number small{font-size:7px}.vc-intro{margin:3mm 0;padding:2mm 3mm;background:#f5f8fa;border-right:1.2mm solid #e58a42;border-radius:1mm;font-size:9px}.vc-section{margin-top:2.5mm;break-inside:avoid;page-break-inside:avoid}.vc-section h2{font-size:11px;margin:0 0 1.5mm;padding:1.5mm 2mm;background:#eaf1f5;color:#173b5e;border-right:1.2mm solid #247b91}.vc-section h2 span{display:inline-block;direction:ltr;margin-left:2mm;color:#c87532;font-weight:900}.vc-vehicle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1mm 2mm;border:1px solid #d9e3e9;padding:2mm;border-radius:1.5mm}.vc-field{display:flex;gap:1mm;min-width:0;padding:1mm;border-bottom:1px solid #e8edf0}.vc-field b{color:#456071;white-space:nowrap}.vc-field span{overflow-wrap:anywhere;font-weight:700}.vc-parties{display:grid;grid-template-columns:1fr 1fr;gap:2mm}.vc-parties section{padding:2mm;border:1px solid #d6e0e6;border-radius:1.5mm;background:#fbfcfd}.vc-parties section h3{font-size:10px;color:#173b5e;border-bottom:1px solid #e58a42;padding-bottom:1mm;margin:0 0 1mm}.vc-parties section p{font-size:8px;margin:1mm 0}.vc-money{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm}.vc-money>div{padding:2mm;text-align:center;border:1px solid #d7e1e7;border-radius:1.5mm;background:#f7fafb}.vc-money small{display:block;color:#5d7180;font-size:8px}.vc-money b{display:block;color:#173b5e;font-size:12px;margin-top:1mm}.vc-terms{margin-top:2.5mm;padding:2mm 2.5mm;background:#f8fafb;border:1px solid #dce5eb;border-right:1.2mm solid #e58a42;border-radius:1mm;font-size:8px;line-height:1.5}.vc-signatures{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3mm;break-inside:avoid;page-break-inside:avoid}.vc-sign{border:1px solid #cbd8df;border-radius:1.5mm;padding:2mm;min-height:27mm;position:relative}.vc-sign h3{margin:0 0 1.5mm;color:#173b5e;font-size:10px;border-bottom:1px solid #e58a42;padding-bottom:1mm}.vc-line{margin:1.5mm 0;font-size:8px}.vc-fingerprint{position:absolute;left:3mm;bottom:2mm;width:25mm;height:17mm;border:1px dashed #9aaab4;border-radius:1mm;text-align:center;color:#647987}.vc-fingerprint small{display:block;margin-top:1mm;font-size:7px}.vc-witness{display:flex;justify-content:space-between;gap:2mm;margin-top:2.5mm;padding:1.5mm 0;border-top:1px solid #dce5eb;font-size:8px;break-inside:avoid}.vc-foot{display:flex;justify-content:space-between;margin-top:2mm;padding-top:1.5mm;border-top:1mm solid #247b91;color:#526675;font-size:7px}@media print{html,body{background:#fff!important}body{padding:0!important}.invoice-sheet{width:196mm!important;margin:0 auto!important;border:0!important;box-shadow:none!important}.accent,.contact,.dochead,th,.grand,.vc-top,.vc-section h2,.brandblock{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.invoice-watermark{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.vehicle-contract,.vc-top,.vc-section,.vc-signatures,.vc-witness{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}@media(max-width:650px){body{padding:8px}.invoice-sheet,.vehicle-contract{width:100%}.head{grid-template-columns:1fr}.details{grid-template-columns:1fr 1fr}.vc-top{grid-template-columns:1fr}.vc-vehicle{grid-template-columns:1fr 1fr}.vc-parties{grid-template-columns:1fr}.vc-witness{flex-direction:column}}'+
+'</style>
+<style id="aib-final-load-stability-20261229">
+/* Final cascade guard: this must remain after every storefront style block. */
+html body .aib-store-header *,
+html body main.wrap *,
+html body .aib-gemini-dock *,
+html body #aibGeminiDockReveal{
+ animation:none!important;
+ transition:none!important;
+}
+html body .aib-store-header button:hover,
+html body .aib-store-header button:active,
+html body .aib-store-header a:hover,
+html body main.wrap button:hover,
+html body main.wrap button:active,
+html body main.wrap a:hover,
+html body main.wrap .cat:hover,
+html body main.wrap .cat.active,
+html body main.wrap .product:hover,
+html body main.wrap .all-products-banner:hover{
+ transform:none!important;
+ filter:none!important;
+}
+html body .aib-store-header button:hover,
+html body .aib-store-header button:active,
+html body main.wrap button:hover,
+html body main.wrap button:active{
+ color:inherit!important;
+}
+html body main.wrap .aib-loading-state{
+ animation:none!important;
+ background:#f7f9fb!important;
+ background-image:none!important;
+ color:#43515c!important;
+}
+html body main.wrap .aib-loading-spinner{animation:none!important}
+html body main.wrap .compact-product .product-media{overflow:hidden!important}
+html body main.wrap .compact-product .product-media img{display:block!important}
+</style>
+<style>'+
+   '*{box-sizing:border-box}html,body{margin:0;background:#eef1f3;color:#202a31;font-family:Tahoma,Arial,sans-serif}body{padding:18px}.sheet{width:min(210mm,100%);min-height:270mm;margin:0 auto;background:#fff;padding:14mm;box-shadow:0 8px 30px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid #e87936}.brand{display:flex;align-items:center;gap:12px}.brand img{width:68px;height:58px;object-fit:contain}.brand strong{display:block;font-size:21px;letter-spacing:1px;color:#263b49}.brand small{display:block;margin-top:5px;color:#687782;font-size:10px}.doc-title{text-align:left;color:#53636d;font-size:12px;line-height:1.8}.doc-title b{display:block;color:#263b49;font-size:16px}.product-title{margin:18px 0 5px;font-size:22px;color:#202c34;line-height:1.5}.sku{direction:ltr;text-align:right;color:#657681;font-size:11px}.price{margin:12px 0;padding:11px 14px;background:#f4f7f9;border-right:4px solid #e87936;border-radius:7px;font-size:17px;font-weight:800;color:#a95020}.section-title{margin:18px 0 9px;padding-bottom:7px;border-bottom:1px solid #dce3e7;color:#344c5b;font-size:14px}.specs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e2e7ea;border-radius:7px;background:#fbfcfd;font-size:11px}.spec span{color:#687782}.spec strong{color:#26343d;text-align:left;overflow-wrap:anywhere}.description{font-size:12px;line-height:1.9;white-space:pre-wrap;color:#34434c}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.photos figure{margin:0;padding:6px;border:1px solid #e1e6e9;border-radius:8px;break-inside:avoid}.photos img{display:block;width:100%;height:115px;object-fit:contain;background:#f5f7f8}.photos figcaption{text-align:center;color:#74818a;font-size:9px;padding-top:5px}.muted{color:#87939b;font-size:11px}.foot{margin-top:22px;padding-top:10px;border-top:1px solid #dce3e7;display:flex;justify-content:space-between;gap:10px;color:#65737d;font-size:10px;line-height:1.8}.foot a{color:#286b91;overflow-wrap:anywhere}.actions{width:min(210mm,100%);margin:12px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:11px 17px;background:#245d7d;color:white;font:700 12px Tahoma;cursor:pointer}.actions .close{background:#65737d}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;padding:0!important}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.actions{display:none}.spec,.price,.photos figure{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-title,.spec,.photos figure{break-inside:avoid}}@media(max-width:600px){body{padding:8px}.sheet{padding:18px}.specs{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,1fr)}.head{align-items:flex-start}.brand img{width:52px}}'+
+   '</style>
+<style id="aib-compact-payment-and-trust-cards">
+/* Reduce the height of the payment/shipping and trust cards without shrinking readability. */
+html body main.wrap>.aib-quick-service-strip{
+  gap:8px!important;
+  padding:12px 15px!important;
+  margin:10px 0 14px!important;
+}
+html body main.wrap>.aib-quick-service-strip>div{gap:9px!important;align-items:center!important}
+html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{
+  width:38px!important;height:38px!important;flex-basis:38px!important;
+  border-radius:12px!important;font-size:19px!important;
+}
+html body main.wrap>.aib-quick-service-strip .aib-quick-service-copy{gap:2px!important}
+html body main.wrap>.aib-quick-service-strip strong{font-size:14px!important;line-height:1.35!important}
+html body main.wrap>.aib-quick-service-strip small{font-size:12px!important;line-height:1.55!important}
+html body main.wrap>.aib-policy-quick{
+  padding:16px 18px!important;
+  margin:12px 0 22px!important;
+  gap:12px!important;
+  border-right-width:5px!important;
+}
+html body main.wrap>.aib-policy-quick>div{gap:6px!important}
+html body main.wrap>.aib-policy-quick strong{font-size:20px!important;line-height:1.4!important}
+html body main.wrap>.aib-policy-quick span{font-size:13px!important;line-height:1.65!important}
+html body main.wrap>.aib-policy-quick button{
+  min-height:50px!important;height:50px!important;
+  border-radius:14px!important;font-size:15px!important;
+}
+@media(max-width:600px){
+ html body main.wrap>.aib-quick-service-strip{padding:10px 12px!important;gap:7px!important}
+ html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{width:34px!important;height:34px!important;flex-basis:34px!important}
+ html body main.wrap>.aib-quick-service-strip small{font-size:11.5px!important;line-height:1.5!important}
+ html body main.wrap>.aib-policy-quick{padding:14px 15px!important;gap:10px!important}
+ html body main.wrap>.aib-policy-quick strong{font-size:18px!important}
+ html body main.wrap>.aib-policy-quick span{font-size:12.5px!important;line-height:1.6!important}
+ html body main.wrap>.aib-policy-quick button{height:46px!important;min-height:46px!important}
+}
+</style>
+<style id="aib-gemini-controls-recovery">
+#aibGeminiStorePanel,#aibGeminiStorePanel *{pointer-events:auto}
+#aibGeminiStorePanel{z-index:2147483646!important}
+#aibGeminiStoreForm{position:relative!important;z-index:2!important}
+#aibGeminiStoreForm button,#aibGeminiStoreForm textarea{pointer-events:auto!important;touch-action:manipulation}
+#aibGeminiStoreImageFile{display:none!important}
+</style>
+<style id="aib-slightly-shorter-payment-trust-cards">
+/* Slightly reduce both cards' vertical footprint while preserving text size. */
+html body main.wrap>.aib-quick-service-strip{
+  padding:8px 13px!important;
+  margin:8px 0 11px!important;
+  gap:7px!important;
+}
+html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{
+  width:31px!important;height:31px!important;flex-basis:31px!important;
+  border-radius:10px!important;font-size:17px!important;
+}
+html body main.wrap>.aib-quick-service-strip .aib-quick-service-copy{gap:1px!important}
+html body main.wrap>.aib-quick-service-strip small{line-height:1.4!important}
+html body main.wrap>.aib-policy-quick{
+  padding:12px 15px!important;
+  margin:10px 0 18px!important;
+  gap:9px!important;
+}
+html body main.wrap>.aib-policy-quick>div{gap:4px!important}
+html body main.wrap>.aib-policy-quick button{
+  height:42px!important;min-height:42px!important;
+  border-radius:13px!important;
+}
+@media(max-width:600px){
+ html body main.wrap>.aib-quick-service-strip{padding:7px 10px!important;gap:6px!important}
+ html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{width:29px!important;height:29px!important;flex-basis:29px!important;font-size:16px!important}
+ html body main.wrap>.aib-policy-quick{padding:11px 13px!important;gap:8px!important}
+ html body main.wrap>.aib-policy-quick button{height:40px!important;min-height:40px!important}
+}
+</style>
+<style id="aib-control-geometry-lock-20261229">
+/* Reserve final control geometry from the first rendered frame.
+   Scoped to storefront controls; product content and page scrolling remain untouched. */
+html body header.aib-store-header{
+  box-sizing:border-box!important;
+  height:88px!important;min-height:88px!important;max-height:88px!important;
+  flex:0 0 88px!important;overflow:visible!important;
+}
+html body header.aib-store-header .aib-store-header-main{
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+}
+html body header.aib-store-header .aib-menu-trigger{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;transform:none!important;transition:none!important;
+}
+html body header.aib-store-header .aib-store-header-actions{
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  transform:translateY(-50%)!important;transition:none!important;
+}
+html body header.aib-store-header .aib-store-header-actions .cart-open{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  flex:0 0 auto!important;white-space:nowrap!important;transform:none!important;transition:none!important;
+}
+html body header.aib-store-header .aib-store-brand,
+html body header.aib-store-header .brand-logo-link{
+  height:60px!important;min-height:60px!important;max-height:60px!important;
+}
+html body header.aib-store-header .brand-logo-link img{
+  width:132px!important;height:60px!important;min-height:60px!important;max-height:60px!important;
+  object-fit:contain!important;display:block!important;
+}
+html body main.wrap .catalog-head-actions,
+html body main.wrap .catalog-tools-head,
+html body main.wrap .search-field,
+html body main.wrap .search-submit,
+html body main.wrap .store-filter-toggle{
+  box-sizing:border-box!important;
+}
+html body main.wrap .store-filter-toggle{
+  min-height:76px!important;flex:0 0 auto!important;transform:none!important;transition:none!important;
+}
+html body main.wrap .search-submit{
+  min-height:62px!important;flex:0 0 auto!important;transform:none!important;transition:none!important;
+}
+html body .aib-gemini-dock{
+  position:fixed!important;right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+  left:auto!important;top:auto!important;transform:none!important;
+}
+html body #aibGeminiStoreFab{transform:none!important;transition:none!important}
+@media(max-width:600px){
+ html body header.aib-store-header{
+  height:72px!important;min-height:72px!important;max-height:72px!important;flex-basis:72px!important;
+ }
+ html body header.aib-store-header .aib-store-header-main{
+  height:56px!important;min-height:56px!important;max-height:56px!important;
+ }
+ html body header.aib-store-header .aib-menu-trigger{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions .cart-open{
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+ }
+ html body header.aib-store-header .aib-store-brand,
+ html body header.aib-store-header .brand-logo-link,
+ html body header.aib-store-header .brand-logo-link img{
+  height:45px!important;min-height:45px!important;max-height:45px!important;
+ }
+ html body header.aib-store-header .brand-logo-link img{width:92px!important}
+}
+</style>
+<style id="aib-header-menu-cart-alignment">
+/* Keep the menu at the far left, with the cart immediately beside it; preserve control sizes. */
+html body header.aib-store-header{
+  position:relative!important;
+  direction:ltr!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+}
+html body header.aib-store-header .aib-store-header-main{
+  position:relative!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-width:0!important;
+  min-height:0!important;
+  gap:0!important;
+}
+html body header.aib-store-header .aib-menu-trigger{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 44px!important;
+  width:44px!important;height:44px!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  border:1px solid #d8dfe5!important;
+  border-radius:12px!important;
+  background:#f6f8fa!important;
+  box-shadow:0 2px 7px rgba(24,38,50,.07)!important;
+}
+html body header.aib-store-header .aib-menu-trigger span{
+  width:19px!important;height:2px!important;
+  border-radius:3px!important;background:#263b4a!important;
+}
+html body header.aib-store-header .aib-store-brand{
+  margin-left:auto!important;
+  margin-right:0!important;
+}
+html body header.aib-store-header .aib-store-header-actions{
+  position:absolute!important;
+  left:74px!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  z-index:2!important;
+}
+html body header.aib-store-header .aib-store-brand{
+  padding-left:118px!important;
+}
+html body header.aib-store-header .aib-store-header-actions .cart-open{
+  min-height:34px!important;
+  height:34px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:10px!important;
+  padding:3px 7px!important;
+}
+@media(max-width:600px){
+ html body header.aib-store-header{padding:8px 11px!important}
+ html body header.aib-store-header .aib-menu-trigger{
+  flex-basis:40px!important;width:40px!important;height:40px!important;
+  border-radius:11px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions{left:59px!important}
+ html body header.aib-store-header .aib-store-brand{padding-left:104px!important}
+ html body header.aib-store-header .aib-store-header-actions .cart-open{
+  height:32px!important;min-height:32px!important;padding:3px 6px!important;
+}
+ html body header.aib-store-header .aib-store-header .cart-open b{min-width:23px!important;height:23px!important}
+}
+</style>
+</head>
+<body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
  <div class="aib-store-header-main">
   <button class="aib-menu-trigger" type="button" onclick="openAibStoreMenu()" aria-label="فتح قائمة المتجر" aria-controls="aibStoreDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -5438,7 +5752,7 @@ function readProof(file){return new Promise((resolve,reject)=>{if(!file)return r
 function selectCheckoutPayment(method){const select=document.getElementById('coPaymentMethod');if(!select||!['sham_cash','baraka_bank','syria_gulf'].includes(method))return;select.value=method;document.querySelectorAll('.checkout-payment-option').forEach(button=>{const active=button.dataset.payment===method;button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false')});updateCheckoutPaymentDetails()}
 function updateCheckoutPaymentDetails(){const method=document.getElementById('coPaymentMethod')?.value,box=document.getElementById('checkoutPaymentDetails');if(!box)return;let paymentInfo='';if(method==='baraka_bank'){paymentInfo='<h3>التحويل إلى بنك البركة</h3><strong>عبد الكريم خيرو محمد</strong><small>فرع الفرقان · رقم الحساب</small><code dir="ltr">1433022</code>'}else if(method==='syria_gulf'){paymentInfo='<h3>بنك سوريا والخليج – فرع حلب</h3><strong>عبد الكريم خيرو محمد</strong><small>اسم العميل · رقم العميل</small><code dir="ltr">203/93415/1/3010/0</code>'}else{paymentInfo='<h3>الدفع عبر شام كاش</h3><img alt="رمز QR لشام كاش" src="https://quickchart.io/qr?text=f0948590adaf306d77d5d2b73b2e4c68&size=260&margin=2"><strong>عبد الكريم خيرو محمد</strong><small>امسح الرمز من تطبيق شام كاش</small><code>f0948590adaf306d77d5d2b73b2e4c68</code>'}const totals={};let hasUnknown=false,itemCount=0;cartItems.forEach(item=>{const qty=Math.max(0,Number(item.qty)||0),price=Number(item.price)||0;itemCount+=qty;if(price<=0){hasUnknown=true;return}const currency=String(item.currency||'—');totals[currency]=(totals[currency]||0)+price*qty});const rows=Object.entries(totals).map(([currency,total])=>'<div class="checkout-order-amount-row"><span>المبلغ المطلوب تحويله · '+esc(currency)+'</span><strong>'+fmt(total)+' '+esc(currency)+'</strong></div>').join('');const amountBlock='<div class="checkout-order-amount"><h4>مبلغ المنتجات في طلبك</h4><div class="checkout-order-amount-row"><span>عدد القطع</span><strong>'+fmt(itemCount)+'</strong></div>'+(rows||'<div class="checkout-order-amount-row"><span>الإجمالي</span><strong>يُحدد بعد تأكيد الأسعار</strong></div>')+(hasUnknown?'<small>بعض المنتجات لم يُحدد سعرها بعد، ولا تدخل في المبلغ المعروض حتى يتم تأكيد سعرها.</small>':'<small>المبلغ للمنتجات فقط، ولا يشمل الشحن أو الرسوم الإضافية. عند تعدد العملات يظهر إجمالي مستقل لكل عملة.</small>')+'</div>';box.innerHTML=paymentInfo+amountBlock}
 async function submitOnlineOrder(){if(!requireStoreLogin())return;const button=document.getElementById('submitOrderButton'),status=document.getElementById('checkoutStatus');try{const first=document.getElementById('coFirst').value.trim(),last=document.getElementById('coLast').value.trim(),address=document.getElementById('coAddress').value.trim(),dial=document.getElementById('coDial').value,phone=document.getElementById('coPhone').value.trim(),paymentMethod=document.getElementById('coPaymentMethod').value,file=document.getElementById('coProof').files[0];if(!first||!last||phone.length<5)throw new Error('أدخل اسم المستلم ورقم هاتفه قبل إتمام الشراء');if(!isStoreAddressComplete(storeCustomer?.shipping_address_data)){closeCheckout();openStoreAddressModal(false);throw new Error('أدخل عنوان الشحن كاملاً قبل تأكيد طلب الشراء')}if(address.length<5)throw new Error('أدخل عنوان الشحن كاملاً قبل تأكيد طلب الشراء');let contractIdentity=null;if(cartHasFullVehicle()){const fields=['first_name','last_name','father_name','mother_name','national_no','birth_place_date','id_type','id_no','id_issuer','registry','residence','address'],ids=['coBuyerFirst','coBuyerLast','coBuyerFather','coBuyerMother','coBuyerNational','coBuyerBirth','coBuyerDocType','coBuyerDocNo','coBuyerIssuer','coBuyerRegistry','coBuyerResidence','coBuyerAddress'];contractIdentity={};fields.forEach((key,i)=>contractIdentity[key]=document.getElementById(ids[i]).value.trim());const missing=ids.some((id,i)=>!contractIdentity[fields[i]]);if(missing)throw new Error('لا يمكن إرسال طلب شراء مركبة كاملة قبل إكمال جميع معلومات عقد البيع وهوية العميل')}button.disabled=true;button.dataset.sending='1';button.textContent='جارٍ إرسال الطلب…';const proof=await readProof(file);const data=await storeApi('/store/orders',{method:'POST',body:JSON.stringify({first_name:first,last_name:last,shipping_address:address,phone_country_code:dial,phone_number:phone,payment_method:paymentMethod,contract_identity:contractIdentity,payment_proof:proof,proof_type:file.type,items:cartItems.map(x=>({product_id:Number(x.id),quantity:Number(x.qty)}))})});cartItems=[];await storeApi('/store/cart',{method:'PUT',body:JSON.stringify({items:[]})});updateCartCount();renderCart();document.getElementById('checkoutFormWrap').hidden=true;const done=document.getElementById('checkoutDone');done.hidden=false;done.innerHTML='<div class="checkout-invoice"><div class="provisional-watermark">لم يتم التحقق من الدفع من قبل المسؤول</div><h3>فاتورة طلب شراء مبدئية · AIB</h3><p>رقم الطلب: <b>#'+data.order_id+'</b></p><p>العميل: '+esc(first+' '+last)+'</p><p>عنوان الشحن: '+esc(address)+'</p><p>الهاتف: '+esc(dial+' '+phone)+'</p><table><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr></thead><tbody>'+data.items.map(x=>'<tr><td>'+esc(x.description)+' · '+esc(x.sku)+'</td><td>'+fmt(x.quantity)+'</td><td>'+fmt(x.price*x.quantity)+' '+esc(data.currency)+'</td></tr>').join('')+'</tbody></table><p><b>الإجمالي: '+fmt(data.total)+' '+esc(data.currency)+'</b></p><p>وسيلة الدفع: '+esc(({sham_cash:'شام كاش',baraka_bank:'بنك البركة',syria_gulf:'بنك سوريا والخليج – فرع حلب'})[paymentMethod]||paymentMethod)+'</p><p>الحالة: بانتظار مراجعة إثبات الدفع من المسؤول.</p></div><button class="cart-checkout" type="button" onclick="downloadProvisionalInvoice()">تحميل فاتورة الطلب</button><button class="store-auth-switch" type="button" onclick="closeCheckout()">إغلاق</button>';window.aibProvisionalInvoice=done.querySelector('.checkout-invoice').outerHTML;showCartNotice('تم إرسال طلبك بنجاح وهو بانتظار التحقق من الدفع')}catch(err){status.hidden=false;status.textContent=err.message;showCartNotice(err.message,'warning')}finally{delete button.dataset.sending;button.textContent='إرسال طلب الشراء';updateVehicleIdentityPurchaseGate()}}
-function downloadProvisionalInvoice(){const w=window.open('','_blank');if(!w){showCartNotice('اسمح بفتح النوافذ المنبثقة لتحميل الفاتورة','warning');return}w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة طلب AIB</title><style>body{font-family:Tahoma,Arial;padding:35px;color:#111}.checkout-invoice{position:relative;overflow:hidden}.provisional-watermark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:26px;font-weight:900;color:#a00000;opacity:.2;white-space:nowrap}.checkout-invoice table{width:100%;border-collapse:collapse}.checkout-invoice td,.checkout-invoice th{border:1px solid #aaa;padding:8px;text-align:right}</style>'+window.aibProvisionalInvoice+'</html>');w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function downloadProvisionalInvoice(){const w=window.open('','_blank');if(!w){showCartNotice('اسمح بفتح النوافذ المنبثقة لتحميل الفاتورة','warning');return}w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة طلب AIB</title>'+window.aibProvisionalInvoice+'</html>');w.document.close();w.focus();setTimeout(()=>w.print(),300)}
 let selected='';let allProductsMode=false;
 const AIB_VEHICLE_SEARCH_SUBCATEGORIES=new Set(['cars','trucks','heavy','agri','harvesters','motorcycles','forklifts']);function isAibVehicleSearchSubcategory(value){return AIB_VEHICLE_SEARCH_SUBCATEGORIES.has(String(value||''))}function setVehicleSearchVisibility(visible){const panel=document.getElementById('aibQuickSearchPanel');if(panel)panel.hidden=!visible;}
 function category(c,b,fromHistory=false){
@@ -5830,39 +6144,7 @@ async function startAibGoogleLink(){
 
 
 
-<style id="aib-gemini-standalone-button">
-/* زر Gemini مستقل وقابل للسحب والإخفاء */
-html body .aib-gemini-dock{
- position:fixed!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(16px,env(safe-area-inset-bottom))!important;
- z-index:2147483000!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;
- gap:0!important;padding:30px 0 0!important;width:auto!important;height:auto!important;pointer-events:auto!important;
- touch-action:none!important
-}
-html body .aib-gemini-dock.is-hidden{display:none!important}
-html body .aib-gemini-social{display:none!important}
-html body .aib-gemini-dock-hide{
- position:absolute!important;top:0!important;right:0!important;width:27px!important;height:27px!important;
- display:grid!important;place-items:center!important;padding:0!important;border:1px solid #ffffff80!important;
- border-radius:50%!important;background:#243b4dcc!important;color:#fff!important;font:20px/1 Arial!important;
- cursor:pointer!important;pointer-events:auto!important
-}
-html body #aibGeminiStoreFab{
- pointer-events:auto!important;position:relative!important;inset:auto!important;display:inline-flex!important;
- align-items:center!important;justify-content:center!important;min-width:0!important;min-height:54px!important;
- padding:0 22px!important;border:1px solid #ffffffb8!important;border-radius:18px!important;
- background:linear-gradient(135deg,#102b42,#174d70 68%,#e87535 145%)!important;color:#fff!important;
- font:800 15px/1.3 Tahoma,Arial,sans-serif!important;box-shadow:0 10px 28px #081b4352,inset 0 1px 0 #ffffff40!important;
- cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important
-}
-html body #aibGeminiStoreFab:active{cursor:grabbing!important}
-html body .aib-gemini-edge-reveal.is-visible{display:grid!important;z-index:2147483001!important}
-html body .aib-gemini-panel{bottom:100px!important;z-index:2147483001!important}
-@media(max-width:520px){
- html body .aib-gemini-dock{right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
- html body #aibGeminiStoreFab{min-height:49px!important;padding:0 17px!important;font-size:14px!important;border-radius:16px!important}
- html body .aib-gemini-panel{right:12px!important;bottom:92px!important;width:calc(100vw - 24px)!important}
-}
-</style>
+
 <button id="aibGeminiDockReveal" class="aib-gemini-edge-reveal" type="button" aria-label="إظهار مساعد AIB وأزرار التواصل" title="إظهار المساعد والتواصل">‹</button>
 <div class="aib-gemini-dock" aria-label="مساعد AIB وطرق التواصل">
  <button id="aibGeminiDockHide" class="aib-gemini-dock-hide" type="button" aria-label="إخفاء المساعد وأزرار التواصل" title="إخفاء">×</button>
@@ -5914,46 +6196,7 @@ async function cancelCustomerOrder(orderId){if(!requireStoreLogin())return;if(!a
 function closePublicStoreReviews(){const p=document.getElementById('publicStoreReviewsPage');if(p){p.classList.remove('open');p.setAttribute('aria-hidden','true')}document.body.classList.remove('customer-orders-page-open')}
 async function openPublicStoreReviews(){const p=document.getElementById('publicStoreReviewsPage');if(!p)return;p.classList.add('open');p.setAttribute('aria-hidden','false');document.body.classList.add('customer-orders-page-open');const list=document.getElementById('publicStoreReviewsList');list.innerHTML='<div class="customer-orders-empty">جارٍ تحميل التقييمات…</div>';try{const rows=await storeApi('/store/reviews');if(!rows.length){list.innerHTML='<div class="customer-orders-empty">لا توجد تقييمات منشورة بعد. كن أول من يشارك تجربته بعد استلام طلبه.</div>';return}list.innerHTML=rows.map(r=>'<article class="aib-review-card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(r.customer_name||'عميل AIB')+'</strong><span class="aib-review-stars">'+('★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating)))+'</span></div><div class="aib-review-meta">طلب رقم #'+Number(r.order_id)+' · '+new Date(r.created_at).toLocaleDateString('ar')+'</div>'+(r.items?.length?'<div class="aib-review-meta" style="margin-top:7px">المنتجات: '+esc(r.items.join('، '))+'</div>':'')+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+(r.has_image?'<img loading="lazy" src="/store/reviews/'+Number(r.id)+'/image" alt="صورة مرفقة بتقييم العميل">':'')+'</article>').join('')}catch(e){list.innerHTML='<div class="customer-orders-empty">'+esc(e.message)+'</div>'}}
 function openOrderReview(orderId){if(!requireStoreLogin())return;document.getElementById('aibOrderReviewModal')?.remove();const wrap=document.createElement('div');wrap.id='aibOrderReviewModal';wrap.className='aib-review-modal';wrap.innerHTML='<form class="aib-review-form"><h3>قيّم طلبك رقم #'+Number(orderId)+'</h3><label for="aibReviewRating">تقييمك</label><select id="aibReviewRating" required><option value="5">★★★★★ ممتاز</option><option value="4">★★★★☆ جيد جداً</option><option value="3">★★★☆☆ جيد</option><option value="2">★★☆☆☆ مقبول</option><option value="1">★☆☆☆☆ غير راضٍ</option></select><label for="aibReviewComment">اكتب تجربتك (اختياري)</label><textarea id="aibReviewComment" maxlength="1200" placeholder="شاركنا رأيك في الطلب والخدمة…"></textarea><label for="aibReviewImage">إضافة صورة (اختياري)</label><input id="aibReviewImage" type="file" accept="image/jpeg,image/png,image/webp"><small style="display:block;color:#788691;margin-top:6px">صورة واحدة بصيغة JPG أو PNG أو WEBP، حتى 3 ميغابايت.</small><div class="aib-review-actions"><button type="button" class="aib-review-cancel">إلغاء</button><button type="submit" class="aib-review-submit">نشر التقييم</button></div></form>';wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.closest('.aib-review-cancel'))wrap.remove()});wrap.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const btn=wrap.querySelector('.aib-review-submit');btn.disabled=true;btn.textContent='جارٍ نشر التقييم…';try{let image_data=null;const file=document.getElementById('aibReviewImage').files[0];if(file){if(file.size>3*1024*1024)throw new Error('حجم الصورة يتجاوز 3 ميغابايت');image_data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة'));reader.readAsDataURL(file)})}await storeApi('/store/orders/'+Number(orderId)+'/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:Number(document.getElementById('aibReviewRating').value),comment:document.getElementById('aibReviewComment').value,image_data})});wrap.remove();showCartNotice('شكراً لك، تم نشر تقييمك');await loadCustomerOrders()}catch(err){showCartNotice(err.message,'warning');btn.disabled=false;btn.textContent='نشر التقييم'}});document.body.appendChild(wrap)}
-function storeDocumentStyles(){return '<style>'+
-'@page{size:A4 portrait;margin:4mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#263746;font-family:"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.55}.invoice-sheet{width:196mm;min-height:0;margin:0 auto;background:#fff;color:#263746;border:1px solid #d9e1e8;position:relative;overflow:hidden;break-inside:avoid}.invoice-sheet .accent{height:3.2mm;background:linear-gradient(90deg,#111c29 0%,#24445c 34%,#aab6bf 66%,#d9823c 84%,#172c40 100%)}.invoice-sheet .inner{padding:4.5mm 5mm 3mm;position:relative;z-index:1}.invoice-watermark{position:absolute;z-index:0;pointer-events:none;top:50%;left:50%;width:145mm;height:140mm;object-fit:contain;opacity:.115;mix-blend-mode:multiply;transform:translate(-50%,-50%);filter:grayscale(1) sepia(1) saturate(8) hue-rotate(320deg)}.head{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:4mm;align-items:stretch;border-bottom:.55mm solid #aab6bf;padding:0 0 3mm;position:relative}.head:after{content:"";position:absolute;bottom:-1mm;left:0;right:0;height:.2mm;background:linear-gradient(90deg,transparent,#d9823c 25%,#24445c 75%,transparent)}.head>.contact{direction:rtl;grid-column:1;grid-row:1}.head>.brandblock{direction:rtl;grid-column:2;grid-row:1;min-width:0;background:linear-gradient(145deg,#fbfcfd 0%,#f0f3f5 58%,#e4e9ed 100%);border:1px solid #d2dbe1;border-top:1mm solid #24445c;border-bottom:1px solid #c4cdd4;border-radius:2mm;padding:2.2mm 3mm 1.8mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm}.brandblock:before{content:"AIB | TRADING GROUP";font:900 8px Arial,sans-serif;letter-spacing:2.2px;color:#526879}.brandblock:after{content:"مجموعة AIB التجارية";font-size:12px;font-weight:900;color:#173b5e;border-top:.3mm solid #d9823c;padding-top:1mm;margin-top:.3mm;width:82%;text-align:center}.brandline{display:flex;direction:rtl;align-items:center;justify-content:center;width:100%}.brandlogo{width:43mm;height:22mm;max-height:22mm;object-fit:contain}.tagline{margin-top:1mm;color:#68717a;font-size:9px}.contact{background:linear-gradient(145deg,#101e2b 0%,#1b3d55 58%,#28556c 100%);border-right:1.5mm solid #d9823c;border-radius:2mm;padding:3mm 3.5mm 2.7mm;color:#fff;font-size:9px;line-height:1.45}.contact-title{font-size:11px;font-weight:900;padding-bottom:1.7mm;margin-bottom:1.5mm;border-bottom:1px solid #ffffff55}.contact-line{display:flex;justify-content:space-between;gap:2mm;padding:.85mm 0;font-size:9px}.contact-line span{color:#c7d5de}.contact-line b{color:#fff}.contact-company{font-size:10px;color:#f0b47e;font-weight:900;margin-top:1.4mm}.companydata{margin-top:1.8mm;padding-top:1.5mm;border-top:1px solid #ffffff55;color:#edf3f6;font-size:8.2px;line-height:1.55}.company-address-line{margin-top:1.2mm;padding:1.2mm 1.5mm;background:#ffffff20;border-right:1.1mm solid #f0a15f;border-radius:1mm;color:#fff;font-size:10px;font-weight:900;line-height:1.7;overflow-wrap:anywhere}.dochead{display:flex;justify-content:space-between;align-items:center;margin:2.8mm 0 2.2mm;padding:2.2mm 3mm;background:linear-gradient(100deg,#101e2b 0%,#244b64 72%,#315e72 100%);border-right:1.6mm solid #d9823c;border-radius:1.5mm}.doctitle{font-size:17px;font-weight:900;color:#fff}.docno{background:linear-gradient(145deg,#f7f8f9,#dfe5e9);color:#203748;padding:2mm 3mm;border-radius:1mm;font-size:11px;font-weight:900;border:1px solid #aebbc4}.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2mm;background:#f8fafb;border:1px solid #dce5eb;padding:1mm 2mm;border-radius:1.5mm}.details div{padding:1.1mm .8mm;border-bottom:1px solid #e4eaee;font-size:10px;overflow-wrap:anywhere}.details b{color:#444d55;margin-left:1mm}table{width:100%;border-collapse:collapse;margin-top:2mm;font-size:10px;line-height:1.4}th{background:linear-gradient(100deg,#172b3b,#31566c);color:#fff;padding:2mm 1.2mm;border:1px solid #476779}td{padding:1.8mm 1.2mm;border:1px solid #d4dce2;text-align:center;color:#263746}tbody tr:nth-child(even){background:#f0f4f6}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5mm;margin-top:2mm}.grand{background:linear-gradient(145deg,#172b3b,#31566c);color:#fff;padding:2.3mm 1.5mm;border-right:1.2mm solid #d9823c;border-radius:1.5mm;font-size:12px;font-weight:bold;text-align:center}.grand small{display:block;font-size:9px;color:#d5e0e7;margin-bottom:1mm}.bottom{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:2mm;margin-top:3mm}.seal{text-align:center;color:#243b4b;font-weight:bold;border:1px solid #82919c;border-radius:1mm;padding:3mm;background:linear-gradient(145deg,#f5f7f8,#dfe5e9);font-size:10px}.signbox{text-align:center;color:#4b535a;font-size:10px}.signline{border-top:1px solid #8b949c;padding-top:1mm;max-width:48mm;margin:9mm auto 0}.footer{margin-top:2mm;padding-top:1.5mm;border-top:1px solid #b9c5cd;display:flex;justify-content:space-between;gap:1mm;flex-wrap:wrap;color:#536675;font-size:8px}.thanks{text-align:center;margin-top:2mm;color:#244b63;font-size:10px;font-weight:800}.vehicle-contract{width:202mm;min-height:289mm;box-sizing:border-box;margin:0 auto;background:#fff;color:#243746;overflow:hidden;break-before:page;page-break-before:always;break-inside:avoid;page-break-inside:avoid;font-family:Tahoma,Arial,sans-serif}.vc-inner{box-sizing:border-box;width:100%;padding:6mm 7mm;color:#263746;font-size:9px;line-height:1.35}.vc-top{display:grid;grid-template-columns:25mm 1fr 36mm;gap:4mm;align-items:center;padding:4mm;background:linear-gradient(110deg,#173b5e,#245b73);border-bottom:2mm solid #e58a42;color:#fff;border-radius:2mm}.vc-brand{font-size:21px;font-weight:900;color:#fff;letter-spacing:1px;border-left:1px solid #ffffff55;padding-left:3mm}.vc-brand span{display:block;font-size:8px;letter-spacing:3px;color:#f4b16f}.vc-kicker{font-size:9px;color:#f4b16f;font-weight:700}.vc-top h1{font-size:19px;margin:1mm 0;color:#fff}.vc-sub{font-size:8px;color:#e0eaf0}.vc-number{text-align:center;border:1px solid #ffffff65;border-radius:1.5mm;padding:2mm;font-size:8px}.vc-number b{font-size:12px;color:#ffd19b}.vc-number small{font-size:7px}.vc-intro{margin:3mm 0;padding:2mm 3mm;background:#f5f8fa;border-right:1.2mm solid #e58a42;border-radius:1mm;font-size:9px}.vc-section{margin-top:2.5mm;break-inside:avoid;page-break-inside:avoid}.vc-section h2{font-size:11px;margin:0 0 1.5mm;padding:1.5mm 2mm;background:#eaf1f5;color:#173b5e;border-right:1.2mm solid #247b91}.vc-section h2 span{display:inline-block;direction:ltr;margin-left:2mm;color:#c87532;font-weight:900}.vc-vehicle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1mm 2mm;border:1px solid #d9e3e9;padding:2mm;border-radius:1.5mm}.vc-field{display:flex;gap:1mm;min-width:0;padding:1mm;border-bottom:1px solid #e8edf0}.vc-field b{color:#456071;white-space:nowrap}.vc-field span{overflow-wrap:anywhere;font-weight:700}.vc-parties{display:grid;grid-template-columns:1fr 1fr;gap:2mm}.vc-parties section{padding:2mm;border:1px solid #d6e0e6;border-radius:1.5mm;background:#fbfcfd}.vc-parties section h3{font-size:10px;color:#173b5e;border-bottom:1px solid #e58a42;padding-bottom:1mm;margin:0 0 1mm}.vc-parties section p{font-size:8px;margin:1mm 0}.vc-money{display:grid;grid-template-columns:repeat(3,1fr);gap:2mm}.vc-money>div{padding:2mm;text-align:center;border:1px solid #d7e1e7;border-radius:1.5mm;background:#f7fafb}.vc-money small{display:block;color:#5d7180;font-size:8px}.vc-money b{display:block;color:#173b5e;font-size:12px;margin-top:1mm}.vc-terms{margin-top:2.5mm;padding:2mm 2.5mm;background:#f8fafb;border:1px solid #dce5eb;border-right:1.2mm solid #e58a42;border-radius:1mm;font-size:8px;line-height:1.5}.vc-signatures{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3mm;break-inside:avoid;page-break-inside:avoid}.vc-sign{border:1px solid #cbd8df;border-radius:1.5mm;padding:2mm;min-height:27mm;position:relative}.vc-sign h3{margin:0 0 1.5mm;color:#173b5e;font-size:10px;border-bottom:1px solid #e58a42;padding-bottom:1mm}.vc-line{margin:1.5mm 0;font-size:8px}.vc-fingerprint{position:absolute;left:3mm;bottom:2mm;width:25mm;height:17mm;border:1px dashed #9aaab4;border-radius:1mm;text-align:center;color:#647987}.vc-fingerprint small{display:block;margin-top:1mm;font-size:7px}.vc-witness{display:flex;justify-content:space-between;gap:2mm;margin-top:2.5mm;padding:1.5mm 0;border-top:1px solid #dce5eb;font-size:8px;break-inside:avoid}.vc-foot{display:flex;justify-content:space-between;margin-top:2mm;padding-top:1.5mm;border-top:1mm solid #247b91;color:#526675;font-size:7px}@media print{html,body{background:#fff!important}body{padding:0!important}.invoice-sheet{width:196mm!important;margin:0 auto!important;border:0!important;box-shadow:none!important}.accent,.contact,.dochead,th,.grand,.vc-top,.vc-section h2,.brandblock{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.invoice-watermark{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.vehicle-contract,.vc-top,.vc-section,.vc-signatures,.vc-witness{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}@media(max-width:650px){body{padding:8px}.invoice-sheet,.vehicle-contract{width:100%}.head{grid-template-columns:1fr}.details{grid-template-columns:1fr 1fr}.vc-top{grid-template-columns:1fr}.vc-vehicle{grid-template-columns:1fr 1fr}.vc-parties{grid-template-columns:1fr}.vc-witness{flex-direction:column}}'+
-'</style>'}function openStoreDocumentWindow(w,html,title){w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+storeDocumentStyles()+'</head><body>'+html+'<style id="aib-final-load-stability-20261229">
-/* Final cascade guard: this must remain after every storefront style block. */
-html body .aib-store-header *,
-html body main.wrap *,
-html body .aib-gemini-dock *,
-html body #aibGeminiDockReveal{
- animation:none!important;
- transition:none!important;
-}
-html body .aib-store-header button:hover,
-html body .aib-store-header button:active,
-html body .aib-store-header a:hover,
-html body main.wrap button:hover,
-html body main.wrap button:active,
-html body main.wrap a:hover,
-html body main.wrap .cat:hover,
-html body main.wrap .cat.active,
-html body main.wrap .product:hover,
-html body main.wrap .all-products-banner:hover{
- transform:none!important;
- filter:none!important;
-}
-html body .aib-store-header button:hover,
-html body .aib-store-header button:active,
-html body main.wrap button:hover,
-html body main.wrap button:active{
- color:inherit!important;
-}
-html body main.wrap .aib-loading-state{
- animation:none!important;
- background:#f7f9fb!important;
- background-image:none!important;
- color:#43515c!important;
-}
-html body main.wrap .aib-loading-spinner{animation:none!important}
-html body main.wrap .compact-product .product-media{overflow:hidden!important}
-html body main.wrap .compact-product .product-media img{display:block!important}
-</style>
+function storeDocumentStyles(){return ''}function openStoreDocumentWindow(w,html,title){w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'+storeDocumentStyles()+'</head><body>'+html+'
 <script id="aib-filter-panel-start-closed">
 (function(){
  'use strict';
@@ -6071,9 +6314,7 @@ html body main.wrap .compact-product .product-media img{display:block!important}
   const url=productLink(p);
   const title=clean(p.name)||'منتج من متجر AIB';
   const logo=window.location.origin+'/aib-logo.png';
-  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تفاصيل المنتج - '+esc(title)+'</title><style>'+
-   '*{box-sizing:border-box}html,body{margin:0;background:#eef1f3;color:#202a31;font-family:Tahoma,Arial,sans-serif}body{padding:18px}.sheet{width:min(210mm,100%);min-height:270mm;margin:0 auto;background:#fff;padding:14mm;box-shadow:0 8px 30px #0002}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:3px solid #e87936}.brand{display:flex;align-items:center;gap:12px}.brand img{width:68px;height:58px;object-fit:contain}.brand strong{display:block;font-size:21px;letter-spacing:1px;color:#263b49}.brand small{display:block;margin-top:5px;color:#687782;font-size:10px}.doc-title{text-align:left;color:#53636d;font-size:12px;line-height:1.8}.doc-title b{display:block;color:#263b49;font-size:16px}.product-title{margin:18px 0 5px;font-size:22px;color:#202c34;line-height:1.5}.sku{direction:ltr;text-align:right;color:#657681;font-size:11px}.price{margin:12px 0;padding:11px 14px;background:#f4f7f9;border-right:4px solid #e87936;border-radius:7px;font-size:17px;font-weight:800;color:#a95020}.section-title{margin:18px 0 9px;padding-bottom:7px;border-bottom:1px solid #dce3e7;color:#344c5b;font-size:14px}.specs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #e2e7ea;border-radius:7px;background:#fbfcfd;font-size:11px}.spec span{color:#687782}.spec strong{color:#26343d;text-align:left;overflow-wrap:anywhere}.description{font-size:12px;line-height:1.9;white-space:pre-wrap;color:#34434c}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.photos figure{margin:0;padding:6px;border:1px solid #e1e6e9;border-radius:8px;break-inside:avoid}.photos img{display:block;width:100%;height:115px;object-fit:contain;background:#f5f7f8}.photos figcaption{text-align:center;color:#74818a;font-size:9px;padding-top:5px}.muted{color:#87939b;font-size:11px}.foot{margin-top:22px;padding-top:10px;border-top:1px solid #dce3e7;display:flex;justify-content:space-between;gap:10px;color:#65737d;font-size:10px;line-height:1.8}.foot a{color:#286b91;overflow-wrap:anywhere}.actions{width:min(210mm,100%);margin:12px auto;display:flex;justify-content:flex-end;gap:8px}.actions button{border:0;border-radius:8px;padding:11px 17px;background:#245d7d;color:white;font:700 12px Tahoma;cursor:pointer}.actions .close{background:#65737d}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;padding:0!important}.sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.actions{display:none}.spec,.price,.photos figure{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-title,.spec,.photos figure{break-inside:avoid}}@media(max-width:600px){body{padding:8px}.sheet{padding:18px}.specs{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,1fr)}.head{align-items:flex-start}.brand img{width:52px}}'+
-   '</style></head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div></body></html>';
+  return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تفاصيل المنتج - '+esc(title)+'</title></head><body><main class="sheet"><header class="head"><div class="brand"><img src="'+esc(logo)+'" alt="AIB"><div><strong>AIB TRADING GROUP</strong><small>مجموعة AIB التجارية · متجر المعدات والمحركات وقطع الغيار</small></div></div><div class="doc-title"><b>بطاقة بيانات منتج</b>نسخة للعرض الفني والمالي<br>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-CA'))+'</div></header><h1 class="product-title">'+esc(title)+'</h1><div class="sku">SKU: '+esc(clean(p.sku)||'غير محدد')+'</div><div class="price">السعر: '+esc(formatPrice(p))+'</div><h2 class="section-title">المواصفات والبيانات</h2><div class="specs">'+(rows.length?rows.join(''):'<p class="muted">لا توجد مواصفات إضافية مسجلة.</p>')+'</div><h2 class="section-title">الوصف الفني</h2><div class="description">'+esc(description)+'</div><h2 class="section-title">صور المنتج</h2>'+photos+'<footer class="foot"><span>للاستفسار والتنسيق: +963 997 439 627<br>aibtradinggroup.com</span><span>رابط بطاقة المنتج:<br><a href="'+esc(url)+'">'+esc(url)+'</a></span></footer></main><div class="actions"><button type="button" onclick="window.print()">طباعة / حفظ PDF</button><button type="button" class="close" onclick="window.close()">إغلاق</button></div></body></html>';
  }
  function printCurrentProduct(){
   const index=Number(modal&&modal.dataset.index);
@@ -6662,55 +6903,6 @@ document.addEventListener('keydown',function(event){
  window.aibOpenCompare=openPanel;
 })();
 </script>
-
-
-
-
-
-
-
-
-<style id="aib-compact-payment-and-trust-cards">
-/* Reduce the height of the payment/shipping and trust cards without shrinking readability. */
-html body main.wrap>.aib-quick-service-strip{
-  gap:8px!important;
-  padding:12px 15px!important;
-  margin:10px 0 14px!important;
-}
-html body main.wrap>.aib-quick-service-strip>div{gap:9px!important;align-items:center!important}
-html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{
-  width:38px!important;height:38px!important;flex-basis:38px!important;
-  border-radius:12px!important;font-size:19px!important;
-}
-html body main.wrap>.aib-quick-service-strip .aib-quick-service-copy{gap:2px!important}
-html body main.wrap>.aib-quick-service-strip strong{font-size:14px!important;line-height:1.35!important}
-html body main.wrap>.aib-quick-service-strip small{font-size:12px!important;line-height:1.55!important}
-html body main.wrap>.aib-policy-quick{
-  padding:16px 18px!important;
-  margin:12px 0 22px!important;
-  gap:12px!important;
-  border-right-width:5px!important;
-}
-html body main.wrap>.aib-policy-quick>div{gap:6px!important}
-html body main.wrap>.aib-policy-quick strong{font-size:20px!important;line-height:1.4!important}
-html body main.wrap>.aib-policy-quick span{font-size:13px!important;line-height:1.65!important}
-html body main.wrap>.aib-policy-quick button{
-  min-height:50px!important;height:50px!important;
-  border-radius:14px!important;font-size:15px!important;
-}
-@media(max-width:600px){
- html body main.wrap>.aib-quick-service-strip{padding:10px 12px!important;gap:7px!important}
- html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{width:34px!important;height:34px!important;flex-basis:34px!important}
- html body main.wrap>.aib-quick-service-strip small{font-size:11.5px!important;line-height:1.5!important}
- html body main.wrap>.aib-policy-quick{padding:14px 15px!important;gap:10px!important}
- html body main.wrap>.aib-policy-quick strong{font-size:18px!important}
- html body main.wrap>.aib-policy-quick span{font-size:12.5px!important;line-height:1.6!important}
- html body main.wrap>.aib-policy-quick button{height:46px!important;min-height:46px!important}
-}
-</style>
-</body></html>
-
-
 <script id="aib-gemini-open-fallback">
 /* ضمان فتح نافذة Gemini حتى لو تعطل مستمع السحب القديم */
 (function(){
@@ -6726,14 +6918,6 @@ html body main.wrap>.aib-policy-quick button{
   },true);
 })();
 </script>
-
-<style id="aib-gemini-controls-recovery">
-#aibGeminiStorePanel,#aibGeminiStorePanel *{pointer-events:auto}
-#aibGeminiStorePanel{z-index:2147483646!important}
-#aibGeminiStoreForm{position:relative!important;z-index:2!important}
-#aibGeminiStoreForm button,#aibGeminiStoreForm textarea{pointer-events:auto!important;touch-action:manipulation}
-#aibGeminiStoreImageFile{display:none!important}
-</style>
 <script id="aib-gemini-controls-recovery-js">
 (function(){
  if(window.__aibGeminiControlsRecovery)return;
@@ -6803,197 +6987,5 @@ html body main.wrap>.aib-policy-quick button{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
-
-
-<style id="aib-slightly-shorter-payment-trust-cards">
-/* Slightly reduce both cards' vertical footprint while preserving text size. */
-html body main.wrap>.aib-quick-service-strip{
-  padding:8px 13px!important;
-  margin:8px 0 11px!important;
-  gap:7px!important;
-}
-html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{
-  width:31px!important;height:31px!important;flex-basis:31px!important;
-  border-radius:10px!important;font-size:17px!important;
-}
-html body main.wrap>.aib-quick-service-strip .aib-quick-service-copy{gap:1px!important}
-html body main.wrap>.aib-quick-service-strip small{line-height:1.4!important}
-html body main.wrap>.aib-policy-quick{
-  padding:12px 15px!important;
-  margin:10px 0 18px!important;
-  gap:9px!important;
-}
-html body main.wrap>.aib-policy-quick>div{gap:4px!important}
-html body main.wrap>.aib-policy-quick button{
-  height:42px!important;min-height:42px!important;
-  border-radius:13px!important;
-}
-@media(max-width:600px){
- html body main.wrap>.aib-quick-service-strip{padding:7px 10px!important;gap:6px!important}
- html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{width:29px!important;height:29px!important;flex-basis:29px!important;font-size:16px!important}
- html body main.wrap>.aib-policy-quick{padding:11px 13px!important;gap:8px!important}
- html body main.wrap>.aib-policy-quick button{height:40px!important;min-height:40px!important}
-}
-</style>
-
-
-
-<style id="aib-control-geometry-lock-20261229">
-/* Reserve final control geometry from the first rendered frame.
-   Scoped to storefront controls; product content and page scrolling remain untouched. */
-html body header.aib-store-header{
-  box-sizing:border-box!important;
-  height:88px!important;min-height:88px!important;max-height:88px!important;
-  flex:0 0 88px!important;overflow:visible!important;
-}
-html body header.aib-store-header .aib-store-header-main{
-  height:64px!important;min-height:64px!important;max-height:64px!important;
-}
-html body header.aib-store-header .aib-menu-trigger{
-  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
-  flex:0 0 44px!important;transform:none!important;transition:none!important;
-}
-html body header.aib-store-header .aib-store-header-actions{
-  height:38px!important;min-height:38px!important;max-height:38px!important;
-  transform:translateY(-50%)!important;transition:none!important;
-}
-html body header.aib-store-header .aib-store-header-actions .cart-open{
-  height:34px!important;min-height:34px!important;max-height:34px!important;
-  flex:0 0 auto!important;white-space:nowrap!important;transform:none!important;transition:none!important;
-}
-html body header.aib-store-header .aib-store-brand,
-html body header.aib-store-header .brand-logo-link{
-  height:60px!important;min-height:60px!important;max-height:60px!important;
-}
-html body header.aib-store-header .brand-logo-link img{
-  width:132px!important;height:60px!important;min-height:60px!important;max-height:60px!important;
-  object-fit:contain!important;display:block!important;
-}
-html body main.wrap .catalog-head-actions,
-html body main.wrap .catalog-tools-head,
-html body main.wrap .search-field,
-html body main.wrap .search-submit,
-html body main.wrap .store-filter-toggle{
-  box-sizing:border-box!important;
-}
-html body main.wrap .store-filter-toggle{
-  min-height:76px!important;flex:0 0 auto!important;transform:none!important;transition:none!important;
-}
-html body main.wrap .search-submit{
-  min-height:62px!important;flex:0 0 auto!important;transform:none!important;transition:none!important;
-}
-html body .aib-gemini-dock{
-  position:fixed!important;right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
-  left:auto!important;top:auto!important;transform:none!important;
-}
-html body #aibGeminiStoreFab{transform:none!important;transition:none!important}
-@media(max-width:600px){
- html body header.aib-store-header{
-  height:72px!important;min-height:72px!important;max-height:72px!important;flex-basis:72px!important;
- }
- html body header.aib-store-header .aib-store-header-main{
-  height:56px!important;min-height:56px!important;max-height:56px!important;
- }
- html body header.aib-store-header .aib-menu-trigger{
-  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important;
- }
- html body header.aib-store-header .aib-store-header-actions{
-  height:34px!important;min-height:34px!important;max-height:34px!important;
- }
- html body header.aib-store-header .aib-store-header-actions .cart-open{
-  height:32px!important;min-height:32px!important;max-height:32px!important;
- }
- html body header.aib-store-header .aib-store-brand,
- html body header.aib-store-header .brand-logo-link,
- html body header.aib-store-header .brand-logo-link img{
-  height:45px!important;min-height:45px!important;max-height:45px!important;
- }
- html body header.aib-store-header .brand-logo-link img{width:92px!important}
-}
-</style>
-<style id="aib-header-menu-cart-alignment">
-/* Keep the menu at the far left, with the cart immediately beside it; preserve control sizes. */
-html body header.aib-store-header{
-  position:relative!important;
-  direction:ltr!important;
-  display:flex!important;
-  flex-direction:row!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  gap:0!important;
-}
-html body header.aib-store-header .aib-store-header-main{
-  position:relative!important;
-  display:flex!important;
-  flex:1 1 auto!important;
-  width:100%!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  min-width:0!important;
-  min-height:0!important;
-  gap:0!important;
-}
-html body header.aib-store-header .aib-menu-trigger{
-  position:relative!important;
-  inset:auto!important;
-  transform:none!important;
-  flex:0 0 44px!important;
-  width:44px!important;height:44px!important;
-  margin:0!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:5px!important;
-  border:1px solid #d8dfe5!important;
-  border-radius:12px!important;
-  background:#f6f8fa!important;
-  box-shadow:0 2px 7px rgba(24,38,50,.07)!important;
-}
-html body header.aib-store-header .aib-menu-trigger span{
-  width:19px!important;height:2px!important;
-  border-radius:3px!important;background:#263b4a!important;
-}
-html body header.aib-store-header .aib-store-brand{
-  margin-left:auto!important;
-  margin-right:0!important;
-}
-html body header.aib-store-header .aib-store-header-actions{
-  position:absolute!important;
-  left:74px!important;
-  right:auto!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  min-height:0!important;
-  padding:0!important;
-  margin:0!important;
-  z-index:2!important;
-}
-html body header.aib-store-header .aib-store-brand{
-  padding-left:118px!important;
-}
-html body header.aib-store-header .aib-store-header-actions .cart-open{
-  min-height:34px!important;
-  height:34px!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  border-radius:10px!important;
-  padding:3px 7px!important;
-}
-@media(max-width:600px){
- html body header.aib-store-header{padding:8px 11px!important}
- html body header.aib-store-header .aib-menu-trigger{
-  flex-basis:40px!important;width:40px!important;height:40px!important;
-  border-radius:11px!important;
- }
- html body header.aib-store-header .aib-store-header-actions{left:59px!important}
- html body header.aib-store-header .aib-store-brand{padding-left:104px!important}
- html body header.aib-store-header .aib-store-header-actions .cart-open{
-  height:32px!important;min-height:32px!important;padding:3px 6px!important;
-}
- html body header.aib-store-header .aib-store-header .cart-open b{min-width:23px!important;height:23px!important}
-}
-</style>
+</body>
+</html>
