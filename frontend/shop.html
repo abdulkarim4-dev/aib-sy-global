@@ -6837,6 +6837,80 @@ html body main.wrap>.aib-policy-quick button{
 </style>
 
 
+
+<style id="aib-control-geometry-lock-20261229">
+/* Reserve final control geometry from the first rendered frame.
+   Scoped to storefront controls; product content and page scrolling remain untouched. */
+html body header.aib-store-header{
+  box-sizing:border-box!important;
+  height:88px!important;min-height:88px!important;max-height:88px!important;
+  flex:0 0 88px!important;overflow:visible!important;
+}
+html body header.aib-store-header .aib-store-header-main{
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+}
+html body header.aib-store-header .aib-menu-trigger{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;transform:none!important;transition:none!important;
+}
+html body header.aib-store-header .aib-store-header-actions{
+  height:38px!important;min-height:38px!important;max-height:38px!important;
+  transform:translateY(-50%)!important;transition:none!important;
+}
+html body header.aib-store-header .aib-store-header-actions .cart-open{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  flex:0 0 auto!important;white-space:nowrap!important;transform:none!important;transition:none!important;
+}
+html body header.aib-store-header .aib-store-brand,
+html body header.aib-store-header .brand-logo-link{
+  height:60px!important;min-height:60px!important;max-height:60px!important;
+}
+html body header.aib-store-header .brand-logo-link img{
+  width:132px!important;height:60px!important;min-height:60px!important;max-height:60px!important;
+  object-fit:contain!important;display:block!important;
+}
+html body main.wrap .catalog-head-actions,
+html body main.wrap .catalog-tools-head,
+html body main.wrap .search-field,
+html body main.wrap .search-submit,
+html body main.wrap .store-filter-toggle{
+  box-sizing:border-box!important;
+}
+html body main.wrap .store-filter-toggle{
+  min-height:76px!important;flex:0 0 auto!important;transform:none!important;transition:none!important;
+}
+html body main.wrap .search-submit{
+  min-height:62px!important;flex:0 0 auto!important;transform:none!important;transition:none!important;
+}
+html body .aib-gemini-dock{
+  position:fixed!important;right:12px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+  left:auto!important;top:auto!important;transform:none!important;
+}
+html body #aibGeminiStoreFab{transform:none!important;transition:none!important}
+@media(max-width:600px){
+ html body header.aib-store-header{
+  height:72px!important;min-height:72px!important;max-height:72px!important;flex-basis:72px!important;
+ }
+ html body header.aib-store-header .aib-store-header-main{
+  height:56px!important;min-height:56px!important;max-height:56px!important;
+ }
+ html body header.aib-store-header .aib-menu-trigger{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions .cart-open{
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+ }
+ html body header.aib-store-header .aib-store-brand,
+ html body header.aib-store-header .brand-logo-link,
+ html body header.aib-store-header .brand-logo-link img{
+  height:45px!important;min-height:45px!important;max-height:45px!important;
+ }
+ html body header.aib-store-header .brand-logo-link img{width:92px!important}
+}
+</style>
 <style id="aib-header-menu-cart-alignment">
 /* Keep the menu at the far left, with the cart immediately beside it; preserve control sizes. */
 html body header.aib-store-header{
