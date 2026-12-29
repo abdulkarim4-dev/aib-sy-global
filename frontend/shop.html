@@ -6803,3 +6803,35 @@ html body main.wrap>.aib-policy-quick button{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+
+
+<style id="aib-slightly-shorter-payment-trust-cards">
+/* Slightly reduce both cards' vertical footprint while preserving text size. */
+html body main.wrap>.aib-quick-service-strip{
+  padding:8px 13px!important;
+  margin:8px 0 11px!important;
+  gap:7px!important;
+}
+html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{
+  width:31px!important;height:31px!important;flex-basis:31px!important;
+  border-radius:10px!important;font-size:17px!important;
+}
+html body main.wrap>.aib-quick-service-strip .aib-quick-service-copy{gap:1px!important}
+html body main.wrap>.aib-quick-service-strip small{line-height:1.4!important}
+html body main.wrap>.aib-policy-quick{
+  padding:12px 15px!important;
+  margin:10px 0 18px!important;
+  gap:9px!important;
+}
+html body main.wrap>.aib-policy-quick>div{gap:4px!important}
+html body main.wrap>.aib-policy-quick button{
+  height:42px!important;min-height:42px!important;
+  border-radius:13px!important;
+}
+@media(max-width:600px){
+ html body main.wrap>.aib-quick-service-strip{padding:7px 10px!important;gap:6px!important}
+ html body main.wrap>.aib-quick-service-strip .aib-quick-service-icon{width:29px!important;height:29px!important;flex-basis:29px!important;font-size:16px!important}
+ html body main.wrap>.aib-policy-quick{padding:11px 13px!important;gap:8px!important}
+ html body main.wrap>.aib-policy-quick button{height:40px!important;min-height:40px!important}
+}
+</style>
