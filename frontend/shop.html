@@ -6927,7 +6927,16 @@ document.addEventListener('keydown',function(event){
   var busy=false,history=[],recorder=null,chunks=[],stream=null;
   function say(t,kind){var n=document.createElement('div');n.className='aib-gemini-msg '+(kind||'bot');n.textContent=t;messages.appendChild(n);messages.scrollTop=messages.scrollHeight;return n;}
   function state(t){if(status)status.textContent=t||'';}
-  function replyText(value){\n   if(typeof value==='string')return value;\n   if(value==null)return '';\n   if(Array.isArray(value))return value.map(replyText).filter(Boolean).join('\\n');\n   if(typeof value==='object'){\n    if(typeof value.text==='string')return value.text;\n    for(var key of ['reply','response','output_text','content','parts','candidates','message']){if(value[key]!=null){var extracted=replyText(value[key]);if(extracted)return extracted;}}\n   }\n   return '';\n  }\n  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');var answer=replyText(data.reply)||replyText(data)||'اكتملت العملية.';wait.textContent=answer;
+  function replyText(value){
+   if(typeof value==='string')return value;
+   if(value==null)return '';
+   if(Array.isArray(value))return value.map(replyText).filter(Boolean).join('\\n');
+   if(typeof value==='object'){
+    if(typeof value.text==='string')return value.text;
+    for(var key of ['reply','response','output_text','content','parts','candidates','message']){if(value[key]!=null){var extracted=replyText(value[key]);if(extracted)return extracted;}}
+   }
+   return '';
+  }\n  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');var answer=replyText(data.reply)||replyText(data)||'اكتملت العملية.';wait.textContent=answer;
    if(Array.isArray(data.products)&&data.products.length){
     var heading=document.createElement('div');heading.className='aib-gemini-msg bot';heading.textContent='نتائج البحث من مخزون AIB — اضغط على أي بطاقة لعرض التفاصيل:';messages.appendChild(heading);
     var wrap=document.createElement('div');wrap.className='aib-gemini-products';
