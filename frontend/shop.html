@@ -6711,6 +6711,8 @@ document.addEventListener('keydown',function(event){
   async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');wait.textContent=data.reply||'اكتملت العملية.';history.push({role:'model',text:data.reply||''});history=history.slice(-12);return data;}
   function lock(v){busy=v;form.querySelectorAll('button').forEach(b=>b.disabled=v);}
   document.addEventListener('click',function(e){
+   var closeButton=e.target.closest&&e.target.closest('#aibGeminiStorePanel .aib-gemini-close');
+   if(closeButton){e.preventDefault();e.stopImmediatePropagation();var panel=document.getElementById('aibGeminiStorePanel');if(panel){panel.classList.remove('open');panel.setAttribute('aria-hidden','true');}return;}
    if(e.target.closest&&e.target.closest('#aibGeminiStoreImageButton')){e.preventDefault();e.stopImmediatePropagation();if(!busy)imageFile.click();}
    else if(e.target.closest&&e.target.closest('#aibGeminiStoreMic')){e.preventDefault();e.stopImmediatePropagation();if(busy)return;if(recorder&&recorder.state==='recording'){recorder.stop();return;}startVoice();}
   },true);
