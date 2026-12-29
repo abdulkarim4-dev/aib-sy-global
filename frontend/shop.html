@@ -5907,6 +5907,35 @@ html body main.wrap .aib-loading-spinner{animation:none!important}
 html body main.wrap .compact-product .product-media{overflow:hidden!important}
 html body main.wrap .compact-product .product-media img{display:block!important}
 </style>
+<script id="aib-filter-panel-start-closed">
+(function(){
+ 'use strict';
+ function closeOnInitialDisplay(){
+  const panel=document.getElementById('searchFiltersPanel');
+  if(!panel)return;
+  panel.hidden=true;
+  panel.setAttribute('aria-hidden','true');
+  document.querySelectorAll('.store-filter-toggle,.search-page-filter-toggle').forEach(function(button){
+   button.setAttribute('aria-expanded','false');
+  });
+ }
+ closeOnInitialDisplay();
+ window.addEventListener('pageshow',closeOnInitialDisplay);
+ window.addEventListener('load',closeOnInitialDisplay);
+ document.addEventListener('click',function(event){
+  const button=event.target instanceof Element?event.target.closest('.store-filter-toggle,.search-page-filter-toggle'):null;
+  if(!button)return;
+  setTimeout(function(){
+   const panel=document.getElementById('searchFiltersPanel');
+   if(!panel)return;
+   panel.setAttribute('aria-hidden',String(panel.hidden));
+   document.querySelectorAll('.store-filter-toggle,.search-page-filter-toggle').forEach(function(item){
+    item.setAttribute('aria-expanded',String(!panel.hidden));
+   });
+  },0);
+ },true);
+})();
+</script>
 </body></html>');w.document.close();w.document.title=title;}
 </script>
 
