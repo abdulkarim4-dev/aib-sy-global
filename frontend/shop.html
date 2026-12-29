@@ -6835,3 +6835,73 @@ html body main.wrap>.aib-policy-quick button{
  html body main.wrap>.aib-policy-quick button{height:40px!important;min-height:40px!important}
 }
 </style>
+
+
+<style id="aib-header-menu-cart-alignment">
+/* Keep the hamburger in the header's normal row and align it with the cart. */
+html body header.aib-store-header{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+}
+html body header.aib-store-header .aib-store-header-main{
+  position:relative!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  min-width:0!important;
+  min-height:0!important;
+  gap:clamp(9px,1.5vw,18px)!important;
+}
+html body header.aib-store-header .aib-menu-trigger{
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 44px!important;
+  width:44px!important;height:44px!important;
+  margin:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  border:1px solid #d8dfe5!important;
+  border-radius:12px!important;
+  background:#f6f8fa!important;
+  box-shadow:0 2px 7px rgba(24,38,50,.07)!important;
+}
+html body header.aib-store-header .aib-menu-trigger span{
+  width:19px!important;height:2px!important;
+  border-radius:3px!important;background:#263b4a!important;
+}
+html body header.aib-store-header .aib-store-header-actions{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  min-height:0!important;
+  padding:0!important;
+}
+html body header.aib-store-header .aib-store-header-actions .cart-open{
+  min-height:44px!important;
+  height:44px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:12px!important;
+  padding:6px 12px!important;
+}
+@media(max-width:600px){
+ html body header.aib-store-header{gap:8px!important;padding:8px 11px!important}
+ html body header.aib-store-header .aib-store-header-main{gap:8px!important}
+ html body header.aib-store-header .aib-menu-trigger{
+  flex-basis:40px!important;width:40px!important;height:40px!important;
+  border-radius:11px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions .cart-open{
+  height:40px!important;min-height:40px!important;padding:5px 8px!important;
+ }
+ html body header.aib-store-header .aib-store-header .cart-open b{min-width:26px!important;height:26px!important}
+}
+</style>
