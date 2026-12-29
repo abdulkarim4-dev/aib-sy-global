@@ -6838,22 +6838,26 @@ html body main.wrap>.aib-policy-quick button{
 
 
 <style id="aib-header-menu-cart-alignment">
-/* Keep the hamburger in the header's normal row and align it with the cart. */
+/* Keep the menu at the far left, with the cart immediately beside it; preserve control sizes. */
 html body header.aib-store-header{
+  position:relative!important;
+  direction:ltr!important;
   display:flex!important;
   flex-direction:row!important;
   align-items:center!important;
-  justify-content:space-between!important;
-  gap:14px!important;
+  justify-content:flex-start!important;
+  gap:0!important;
 }
 html body header.aib-store-header .aib-store-header-main{
   position:relative!important;
   display:flex!important;
   flex:1 1 auto!important;
+  width:100%!important;
   align-items:center!important;
+  justify-content:flex-start!important;
   min-width:0!important;
   min-height:0!important;
-  gap:clamp(9px,1.5vw,18px)!important;
+  gap:0!important;
 }
 html body header.aib-store-header .aib-menu-trigger{
   position:relative!important;
@@ -6875,13 +6879,22 @@ html body header.aib-store-header .aib-menu-trigger span{
   width:19px!important;height:2px!important;
   border-radius:3px!important;background:#263b4a!important;
 }
+html body header.aib-store-header .aib-store-brand{
+  margin-left:auto!important;
+  margin-right:0!important;
+}
 html body header.aib-store-header .aib-store-header-actions{
-  flex:0 0 auto!important;
+  position:absolute!important;
+  left:54px!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
   display:flex!important;
   align-items:center!important;
-  justify-content:flex-end!important;
+  justify-content:flex-start!important;
   min-height:0!important;
   padding:0!important;
+  margin:0!important;
 }
 html body header.aib-store-header .aib-store-header-actions .cart-open{
   min-height:44px!important;
@@ -6893,12 +6906,12 @@ html body header.aib-store-header .aib-store-header-actions .cart-open{
   padding:6px 12px!important;
 }
 @media(max-width:600px){
- html body header.aib-store-header{gap:8px!important;padding:8px 11px!important}
- html body header.aib-store-header .aib-store-header-main{gap:8px!important}
+ html body header.aib-store-header{padding:8px 11px!important}
  html body header.aib-store-header .aib-menu-trigger{
   flex-basis:40px!important;width:40px!important;height:40px!important;
   border-radius:11px!important;
  }
+ html body header.aib-store-header .aib-store-header-actions{left:48px!important}
  html body header.aib-store-header .aib-store-header-actions .cart-open{
   height:40px!important;min-height:40px!important;padding:5px 8px!important;
  }
