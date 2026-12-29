@@ -5340,6 +5340,55 @@ html body header.aib-store-header .aib-store-header-actions .cart-open{
  html body header.aib-store-header .aib-store-header .cart-open b{min-width:23px!important;height:23px!important}
 }
 </style>
+<style id="aib-mobile-header-fit-fix-20261229">
+/* Keep the mobile header inside the viewport without scaling or clipping. */
+@media (max-width:600px){
+ html,body{max-width:100%;overflow-x:hidden}
+ html body header.aib-store-header{
+  width:100%!important;max-width:760px!important;min-width:0!important;
+  box-sizing:border-box!important;padding:8px 10px!important;
+  display:grid!important;grid-template-columns:40px max-content minmax(0,1fr)!important;
+  align-items:center!important;column-gap:6px!important;overflow:hidden!important;
+ }
+ html body header.aib-store-header .aib-store-header-main{display:contents!important}
+ html body header.aib-store-header .aib-menu-trigger{
+  grid-column:1!important;grid-row:1!important;
+  width:40px!important;height:40px!important;min-width:40px!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions{
+  position:static!important;inset:auto!important;transform:none!important;
+  grid-column:2!important;grid-row:1!important;
+  width:max-content!important;max-width:100%!important;min-width:0!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions .cart-open{
+  width:auto!important;max-width:100%!important;min-width:0!important;
+  height:32px!important;min-height:32px!important;padding:3px 6px!important;
+  gap:5px!important;font-size:11px!important;white-space:nowrap!important;
+ }
+ html body header.aib-store-header .aib-store-header-actions .cart-open b{
+  min-width:23px!important;height:23px!important;padding:0 5px!important;
+ }
+ html body header.aib-store-header .aib-store-brand{
+  grid-column:3!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:0!important;padding:0!important;gap:4px!important;
+  grid-template-columns:minmax(0,1fr) clamp(58px,19vw,82px)!important;
+  align-items:center!important;
+ }
+ html body header.aib-store-header .aib-store-brand-name{
+  min-width:0!important;max-width:100%!important;
+  font-size:clamp(11px,3.2vw,15px)!important;letter-spacing:1px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+ }
+ html body header.aib-store-header .aib-store-brand .brand-logo-link{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+ }
+ html body header.aib-store-header .aib-store-brand .brand-logo-link img{
+  width:100%!important;height:42px!important;max-height:42px!important;object-fit:contain!important;
+ }
+}
+</style>
 </head><body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
  <div class="aib-store-header-main">
