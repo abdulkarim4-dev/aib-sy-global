@@ -5088,6 +5088,19 @@ html body main.wrap>.catalog-tools,.aib-quick-service-strip,.aib-policy-quick{an
  html body main.wrap>.catalog-tools .search-options,html body main.wrap>.catalog-tools .aib-vehicle-search{grid-template-columns:1fr!important}
 }
 </style>
+<style id="aib-hide-filter-sources-before-first-paint">
+/* Hide advanced filter controls at their original HTML locations.
+   They become visible only after JavaScript moves them into the opened filter panel. */
+html body .catalog-tools > .search-options,
+html body .catalog-tools > .aib-vehicle-search:not(.aib-vehicle-identity),
+html body .catalog-tools .tools > .sort-field{
+ display:none!important;
+}
+html body #searchFiltersPanel[hidden]{
+ display:none!important;
+ visibility:hidden!important;
+}
+</style>
 </head><body>
 <header class="aib-store-header" aria-label="رأس متجر AIB">
  <div class="aib-store-header-main">
