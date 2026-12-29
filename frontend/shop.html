@@ -6687,3 +6687,70 @@ document.addEventListener('keydown',function(event){
   },true);
 })();
 </script>
+
+<style id="aib-gemini-controls-recovery">
+#aibGeminiStorePanel,#aibGeminiStorePanel *{pointer-events:auto}
+#aibGeminiStorePanel{z-index:2147483646!important}
+#aibGeminiStoreForm{position:relative!important;z-index:2!important}
+#aibGeminiStoreForm button,#aibGeminiStoreForm textarea{pointer-events:auto!important;touch-action:manipulation}
+#aibGeminiStoreImageFile{display:none!important}
+</style>
+<script id="aib-gemini-controls-recovery-js">
+(function(){
+ if(window.__aibGeminiControlsRecovery)return;
+ window.__aibGeminiControlsRecovery=true;
+ function init(){
+  var form=document.getElementById('aibGeminiStoreForm'),input=document.getElementById('aibGeminiStoreInput'),
+   imageButton=document.getElementById('aibGeminiStoreImageButton'),imageFile=document.getElementById('aibGeminiStoreImageFile'),
+   mic=document.getElementById('aibGeminiStoreMic'),messages=document.getElementById('aibGeminiStoreMessages'),
+   status=document.getElementById('aibGeminiVoiceStatus');
+  if(!form||!input||!imageButton||!imageFile||!mic||!messages)return;
+  var busy=false,history=[],recorder=null,chunks=[],stream=null;
+  function say(t,kind){var n=document.createElement('div');n.className='aib-gemini-msg '+(kind||'bot');n.textContent=t;messages.appendChild(n);messages.scrollTop=messages.scrollHeight;return n;}
+  function state(t){if(status)status.textContent=t||'';}
+  async function post(url,payload,wait){var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data;try{data=await res.json()}catch(_){throw new Error('استجابة غير مفهومة من خادم المساعد')}if(!res.ok)throw new Error(data.detail||data.message||'تعذر الاتصال بمساعد Gemini');wait.textContent=data.reply||'اكتملت العملية.';history.push({role:'model',text:data.reply||''});history=history.slice(-12);return data;}
+  function lock(v){busy=v;form.querySelectorAll('button').forEach(b=>b.disabled=v);}
+  document.addEventListener('click',function(e){
+   if(e.target.closest&&e.target.closest('#aibGeminiStoreImageButton')){e.preventDefault();e.stopImmediatePropagation();if(!busy)imageFile.click();}
+   else if(e.target.closest&&e.target.closest('#aibGeminiStoreMic')){e.preventDefault();e.stopImmediatePropagation();if(busy)return;if(recorder&&recorder.state==='recording'){recorder.stop();return;}startVoice();}
+  },true);
+  imageFile.addEventListener('change',async function(e){
+   e.stopImmediatePropagation();var file=imageFile.files&&imageFile.files[0];imageFile.value='';if(!file||busy)return;
+   if(file.size>8*1024*1024){state('حجم الصورة يجب ألا يتجاوز 8 ميغابايت.');return;}
+   lock(true);say('📷 أرسلت صورة للبحث','user');var wait=say('Gemini يحلل الصورة ويبحث في مخزون AIB…');state('جارٍ تحليل الصورة…');
+   try{var base64=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result||'').split(',')[1]||'')};reader.onerror=function(){reject(new Error('تعذرت قراءة الصورة'))};reader.readAsDataURL(file)});
+    var data=await post('/ai/store-image-search',{image_base64:base64,mime_type:file.type||'image/jpeg',history:history},wait);
+    if(Array.isArray(data.products)&&data.products.length){say('عُثر على '+data.products.length+' منتجاً مطابقاً. افتح نتائج المتجر لمراجعتها.');}
+    history.push({role:'user',text:'بحث بصورة: '+(data.search_terms||data.description||'صورة')});history=history.slice(-12);state('اكتمل البحث بالصورة.');
+   }catch(err){wait.textContent=err.message;state(err.message)}finally{lock(false);}
+  },true);
+  form.addEventListener('submit',async function(e){
+   e.preventDefault();e.stopImmediatePropagation();var message=input.value.trim();if(!message||busy)return;
+   lock(true);input.value='';say(message,'user');history.push({role:'user',text:message});history=history.slice(-12);
+   var wait=say('يفكر Gemini ويبحث في مخزون AIB…');state('جارٍ إرسال السؤال إلى Gemini…');
+   try{var data=await post('/ai/store-chat',{message:message,history:history.slice(0,-1)},wait);
+    if(Array.isArray(data.products)&&data.products.length)say('وجدت '+data.products.length+' نتيجة في مخزون AIB.');state('وصل رد Gemini.');
+   }catch(err){wait.textContent=err.message;state(err.message)}finally{lock(false);input.focus();}
+  },true);
+  async function startVoice(){
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){state('التسجيل الصوتي غير مدعوم. اسمح بالميكروفون أو اكتب سؤالك.');return;}
+   try{stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];var type=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(function(t){return MediaRecorder.isTypeSupported(t)});
+    recorder=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
+    recorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)chunks.push(ev.data)};
+    recorder.onstart=function(){mic.textContent='⏹️';state('أستمع إليك… اضغط إيقاف عند الانتهاء.')};
+    recorder.onerror=function(){state('حدث خطأ أثناء التسجيل.');finish()};
+    recorder.onstop=async function(){finish();var blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(!blob.size){state('لم يتم تسجيل صوت. حاول مجدداً.');return;}if(blob.size>8*1024*1024){state('التسجيل طويل جداً؛ اختصره ثم أعد المحاولة.');return;}
+     lock(true);var wait=say('Gemini يحول كلامك إلى نص ويبحث في المخزون…');
+     try{var dataUrl=await new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(String(reader.result||''))};reader.onerror=function(){reject(new Error('تعذرت قراءة التسجيل'))};reader.readAsDataURL(blob)});
+      var data=await post('/ai/store-voice',{audio_base64:dataUrl.split(',')[1]||'',mime_type:(blob.type||recorder.mimeType||'audio/webm').split(';')[0],history:history},wait);
+      if(data.transcript){say('النص الذي تم التعرف عليه: '+data.transcript,'user');history.push({role:'user',text:data.transcript});history=history.slice(-12);}
+      state('اكتمل البحث الصوتي.');
+     }catch(err){wait.textContent=err.message;state(err.message)}finally{lock(false);}
+    };recorder.start();
+   }catch(err){state(err.name==='NotAllowedError'?'يرجى السماح باستخدام الميكروفون من إعدادات المتصفح.':'تعذر تشغيل الميكروفون: '+err.message);}
+  }
+  function finish(){if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;mic.textContent='🎙️';}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
