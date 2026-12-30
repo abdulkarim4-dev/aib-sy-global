@@ -42,7 +42,6 @@ class Settings(BaseSettings):
     brevo_sender_email: str = ""
     brevo_sender_name: str = "مجموعة AIB التجارية"
     google_client_id: str = ""
-    google_client_secret: str = ""
     class Config: env_file = ".env"
 settings = Settings()
 
