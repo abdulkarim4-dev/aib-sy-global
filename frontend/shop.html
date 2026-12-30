@@ -6028,7 +6028,7 @@ async function load(){const requestId=++shopLoadSequence;const loadStarted=perfo
 const initialParams=new URLSearchParams(window.location.search);const initialCategory=initialParams.get('category')||'';searchPageMode=initialParams.get('search')==='1';ensureSearchFiltersPanel();if(initialParams.has('q'))document.getElementById('q').value=normalizeStoreSearchQuery(initialParams.get('q'));if(initialParams.has('group'))document.getElementById('searchGroup').value=initialParams.get('group');updateSearchSubcategories();populateAibYearOptions();updateAibCatalogOptions();loadAibReferenceCatalog();if(initialParams.has('sub'))document.getElementById('searchSubcategory').value=initialParams.get('sub');updateAibVehicleIdentityFields();if(initialCategory)category(initialCategory,null,true);else load();
 loadAibFieldActivityPhotos();
 refreshStoreSession().finally(()=>{updateStoreAccountButton();renderCart();document.documentElement.classList.remove('aib-session-pending')});window.addEventListener('pageshow',(event)=>{if(event.persisted)refreshStoreSession()});confirmAibStorePasswordChangeLink();
-checkStoreGoogleLoginConfig();
+initStoreGoogleSignIn();
 
 function toggleStorePassword(inputId,button){const field=document.getElementById(inputId);if(!field)return;const show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'إخفاء':'إظهار';button.setAttribute('aria-label',show?'إخفاء كلمة المرور':'إظهار كلمة المرور');button.setAttribute('aria-pressed',String(show));}
 
@@ -6099,7 +6099,7 @@ async function handleStoreGoogleCredential(result){
   let data={};try{data=await response.json()}catch(e){}
   if(!response.ok)throw new Error(data.detail||'تعذر تسجيل الدخول باستخدام Google');
   storeCustomer=await storeApi('/store/auth/me');
-  storeToken='google-session';updateStoreAccountButton();updateAibDrawerAccount();
+  storeToken=true;updateStoreAccountButton();updateAibDrawerAccount();
   closeStoreAuth();showCartNotice('تم تسجيل الدخول إلى حساب AIB بنجاح');
   const modal=document.getElementById('storeLoggedPanel');if(modal)modal.hidden=false;
  }catch(err){showCartNotice(err.message,'warning');initStoreGoogleSignIn()}
