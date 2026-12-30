@@ -4175,24 +4175,10 @@ def store_google_callback(request:Request, code:str="", state:str="", error:str=
         return response
     except Exception as exc:
         s.rollback()
-        # Log actionable OAuth failure details without ever logging authorization codes,
-        # access/ID tokens, client secrets, or nonce values.
-        if isinstance(exc, HTTPError):
-            try:
-                error_body=exc.read(4096).decode("utf-8","replace")
-                error_json=json.loads(error_body) if error_body else {}
-                if not isinstance(error_json,dict): error_json={}
-                google_error=str(error_json.get("error") or "http_error")[:80]
-                google_description=str(error_json.get("error_description") or "")[:180]
-                safe_detail=f"HTTP {exc.code}: {google_error}: {google_description}"
-            except Exception:
-                safe_detail=f"HTTP {exc.code}: unable to parse Google error response"
-        else:
-            safe_detail=str(exc).replace(code,"[redacted]")[:240] if code else str(exc)[:240]
+        safe_detail=str(exc).replace(code,"[redacted]")[:240] if code else str(exc)[:240]
         print("Google OAuth failed: "+type(exc).__name__+": "+safe_detail,flush=True)
         response=RedirectResponse(fail_url,303)
         response.delete_cookie("aib_google_auth_nonce",path="/store/auth/google")
-        response.delete_cookie("aib_google_link_nonce",path="/store/auth/google")
         return response
 
 @app.get("/store/auth/me")
