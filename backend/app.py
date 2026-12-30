@@ -2195,7 +2195,7 @@ def edit_inventory_product(product_id:int,p:InventoryProductUpdate,request:Reque
         product.profit_margin=p.profit_margin
     _,latest_purchase=latest_store_catalog_data(s)
     purchase=latest_purchase.get(product.sku)
-    if purchase and float(purchase.get("purchase_price") or 0)>0:
+    if product.owner_user_id is None and purchase and float(purchase.get("purchase_price") or 0)>0:
         product.sale_price=round(float(purchase["purchase_price"])*(1+float(product.profit_margin)/100),2)
         product.sale_currency=purchase.get("currency") or p.sale_currency
     product.sale_currency=product.sale_currency or p.sale_currency
