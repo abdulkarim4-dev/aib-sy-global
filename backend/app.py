@@ -43,7 +43,6 @@ class Settings(BaseSettings):
     brevo_sender_name: str = "مجموعة AIB التجارية"
     google_client_id: str = ""
     google_client_secret: str = ""
-    google_redirect_uri: str = "https://aib-sy-global.onrender.com/store/auth/google/callback"
     class Config: env_file = ".env"
 settings = Settings()
 
@@ -4063,123 +4062,81 @@ def confirm_store_password_reset(p:StorePasswordResetConfirmPayload, request:Req
     notify_account_change(customer.email,"تم تغيير كلمة المرور الخاصة بحساب المتجر")
     return {"ok":True,"message":"تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن."}
 
+class StoreGoogleSessionPayload(BaseModel):
+    credential: str = Field(min_length=20, max_length=12000)
+    nonce: str = Field(min_length=20, max_length=256)
+
 @app.get("/store/auth/google/config")
-def store_google_config():
-    return {"configured":bool(settings.google_client_id and settings.google_client_secret and settings.google_redirect_uri)}
-
-@app.get("/store/auth/google/start")
-def store_google_start(customer:StoreCustomer=Depends(current_store_customer)):
-    if not settings.google_client_id or not settings.google_client_secret:
-        raise HTTPException(503,"ربط Google غير مهيأ بعد. أضف بيانات OAuth في إعدادات Render")
+def store_google_config(response:Response):
+    if not settings.google_client_id:
+        return {"configured":False}
     nonce=secrets.token_urlsafe(32)
-    state=jwt.encode({"sub":str(customer.id),"typ":"store_google_link","nonce":nonce,"exp":datetime.now(timezone.utc)+timedelta(minutes=10)},settings.jwt_secret,algorithm="HS256")
-    params={"client_id":settings.google_client_id,"redirect_uri":settings.google_redirect_uri,"response_type":"code","scope":"openid email profile","state":state,"prompt":"select_account"}
-    response=Response(content=json.dumps({"authorization_url":"https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params)}),media_type="application/json")
-    response.set_cookie("aib_google_link_nonce",nonce,max_age=600,httponly=True,secure=True,samesite="lax",path="/store/auth/google")
-    return response
+    response.set_cookie("aib_google_gis_nonce",nonce,max_age=300,httponly=True,secure=True,samesite="lax",path="/store/auth/google/session")
+    response.headers["Cache-Control"]="no-store"
+    return {"configured":True,"client_id":settings.google_client_id,"nonce":nonce}
 
-@app.get("/store/auth/google/login/start")
-def store_google_login_start():
-    if not settings.google_client_id or not settings.google_client_secret or not settings.google_redirect_uri:
-        raise HTTPException(503,"تسجيل Google غير مهيأ بعد. تحقق من إعدادات OAuth في Render")
-    nonce=secrets.token_urlsafe(32)
-    state=jwt.encode({"typ":"store_google_auth","nonce":nonce,"exp":datetime.now(timezone.utc)+timedelta(minutes=10)},settings.jwt_secret,algorithm="HS256")
-    params={"client_id":settings.google_client_id,"redirect_uri":settings.google_redirect_uri,"response_type":"code","scope":"openid email profile","state":state,"prompt":"select_account"}
-    response=Response(content=json.dumps({"authorization_url":"https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params)}),media_type="application/json")
-    response.set_cookie("aib_google_auth_nonce",nonce,max_age=600,httponly=True,secure=True,samesite="lax",path="/store/auth/google")
-    return response
-
-@app.get("/store/auth/google/login/redirect")
-def store_google_login_redirect(next: str = "/shop"):
-    if not settings.google_client_id or not settings.google_client_secret or not settings.google_redirect_uri:
-        raise HTTPException(503,"تسجيل Google غير مهيأ بعد. تحقق من إعدادات OAuth في Render")
-    # Keep the post-login destination on this site; reject external or malformed redirects.
-    next_path=str(next or "/shop").strip()
-    if not next_path.startswith("/") or next_path.startswith("//") or chr(92) in next_path or chr(10) in next_path or chr(13) in next_path:
-        next_path="/shop"
-    nonce=secrets.token_urlsafe(32)
-    state=jwt.encode({"typ":"store_google_auth","nonce":nonce,"next":next_path,"exp":datetime.now(timezone.utc)+timedelta(minutes=10)},settings.jwt_secret,algorithm="HS256")
-    params={"client_id":settings.google_client_id,"redirect_uri":settings.google_redirect_uri,"response_type":"code","scope":"openid email profile","state":state,"prompt":"select_account"}
-    response=RedirectResponse("https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params),303)
-    response.set_cookie("aib_google_auth_nonce",nonce,max_age=600,httponly=True,secure=True,samesite="lax",path="/store/auth/google")
-    return response
-
-@app.get("/store/auth/google/callback")
-def store_google_callback(request:Request, code:str="", state:str="", error:str="", s:Session=Depends(db)):
-    fail_url="/shop?google=error"
-    if error or not code or not state:
-        return RedirectResponse(fail_url,303)
+@app.post("/store/auth/google/session")
+def store_google_session(payload:StoreGoogleSessionPayload,request:Request,s:Session=Depends(db)):
+    cookie_nonce=request.cookies.get("aib_google_gis_nonce","")
+    if not cookie_nonce or not secrets.compare_digest(cookie_nonce,payload.nonce):
+        raise HTTPException(400,"انتهت صلاحية جلسة Google. أعد المحاولة.")
     try:
-        payload=jwt.decode(state,settings.jwt_secret,algorithms=["HS256"])
-        flow=payload.get("typ")
-        return_path=str(payload.get("next") or "/shop") if flow=="store_google_auth" else "/shop"
-        if not return_path.startswith("/") or return_path.startswith("//") or chr(92) in return_path:
-            return_path="/shop"
-        if flow=="store_google_auth":
-            nonce_cookie=request.cookies.get("aib_google_auth_nonce","")
-        elif flow=="store_google_link":
-            nonce_cookie=request.cookies.get("aib_google_link_nonce","")
-        else:
-            raise ValueError("invalid oauth flow")
-        if not secrets.compare_digest(str(payload.get("nonce","")),nonce_cookie):
-            raise ValueError("invalid oauth state")
-        token_data={"code":code,"client_id":settings.google_client_id,"client_secret":settings.google_client_secret,"redirect_uri":settings.google_redirect_uri,"grant_type":"authorization_code"}
-        req=UrlRequest("https://oauth2.googleapis.com/token",data=urlencode(token_data).encode(),headers={"Content-Type":"application/x-www-form-urlencoded"},method="POST")
-        with urlopen(req,timeout=20) as resp: token_response=json.loads(resp.read().decode())
-        id_token=token_response.get("id_token")
-        if not id_token: raise ValueError("Google did not return an ID token")
-        verify_req=UrlRequest("https://oauth2.googleapis.com/tokeninfo?id_token="+id_token,headers={"Accept":"application/json"})
-        with urlopen(verify_req,timeout=20) as resp: identity=json.loads(resp.read().decode())
-        if identity.get("aud")!=settings.google_client_id or identity.get("iss") not in ("accounts.google.com","https://accounts.google.com") or identity.get("email_verified") not in (True,"true"):
-            raise ValueError("Google identity verification failed")
+        verify_req=UrlRequest("https://oauth2.googleapis.com/tokeninfo?id_token="+payload.credential,headers={"Accept":"application/json"})
+        with urlopen(verify_req,timeout=15) as resp:
+            identity=json.loads(resp.read().decode("utf-8"))
+        if identity.get("aud")!=settings.google_client_id:
+            raise ValueError("Google client ID mismatch")
+        if identity.get("iss") not in ("accounts.google.com","https://accounts.google.com"):
+            raise ValueError("Invalid Google token issuer")
+        if identity.get("email_verified") not in (True,"true"):
+            raise ValueError("Google email is not verified")
+        if identity.get("nonce")!=payload.nonce:
+            raise ValueError("Google nonce mismatch")
         google_sub=str(identity.get("sub") or "")
         email=str(identity.get("email") or "").strip().lower()
-        if not google_sub or not email: raise ValueError("Google identity is incomplete")
-        linked=s.scalar(select(StoreCustomer).where(StoreCustomer.google_sub==google_sub))
-        if flow=="store_google_link":
-            customer=s.get(StoreCustomer,int(payload["sub"]))
-            if not customer or not customer.active: raise ValueError("customer unavailable")
-            if linked and linked.id!=customer.id: raise ValueError("حساب Google مرتبط بحساب متجر آخر")
+        if not google_sub or not email:
+            raise ValueError("Google identity is incomplete")
+    except (HTTPError,URLError,ValueError,KeyError,json.JSONDecodeError) as exc:
+        raise HTTPException(401,"تعذر التحقق من هوية Google. أعد المحاولة.") from exc
+
+    # If a customer is already signed in, attach Google to that customer only.
+    customer=None
+    session_cookie=request.cookies.get("aib_store_session","")
+    if session_cookie:
+        try:
+            session_data=jwt.decode(session_cookie,settings.jwt_secret,algorithms=["HS256"])
+            if session_data.get("typ")=="store_customer":
+                customer=s.get(StoreCustomer,int(session_data["sub"]))
+                if customer and not customer.active: customer=None
+        except Exception:
+            customer=None
+    linked=s.scalar(select(StoreCustomer).where(StoreCustomer.google_sub==google_sub))
+    if customer:
+        if linked and linked.id!=customer.id:
+            raise HTTPException(409,"حساب Google مرتبط بحساب متجر آخر.")
+        if customer.email.lower()!=email:
+            raise HTTPException(409,"بريد Google لا يطابق بريد حساب المتجر الحالي.")
+        customer.google_sub=google_sub
+    else:
+        customer=linked or s.scalar(select(StoreCustomer).where(func.lower(StoreCustomer.email)==email))
+        if customer:
+            if customer.google_sub and customer.google_sub!=google_sub:
+                raise HTTPException(409,"هذا البريد مرتبط بهوية Google مختلفة.")
             customer.google_sub=google_sub
-            s.commit()
-            return RedirectResponse("/shop?google=success",303)
-        if linked:
-            customer=linked
+            customer.active=True
         else:
-            customer=s.scalar(select(StoreCustomer).where(StoreCustomer.email==email))
-            if customer:
-                if customer.google_sub and customer.google_sub!=google_sub:
-                    raise ValueError("هذا البريد مرتبط بحساب Google مختلف")
-                customer.google_sub=google_sub
-                customer.active=True
-                s.query(StoreEmailVerification).filter(StoreEmailVerification.customer_id==customer.id).delete(synchronize_session=False)
-            else:
-                full_name=str(identity.get("name") or email.split("@",1)[0]).strip()[:160] or email.split("@",1)[0]
-                customer=StoreCustomer(email=email,full_name=full_name,password_hash=password_hash.hash(secrets.token_urlsafe(48)),cart=[],active=True,google_sub=google_sub)
-                s.add(customer)
-                s.flush()
-        customer.failed_logins=0
-        customer.locked_until=None
-        s.commit()
-        from urllib.parse import urlsplit, urlunsplit, parse_qsl
-        parts=urlsplit(return_path)
-        query=dict(parse_qsl(parts.query,keep_blank_values=True))
-        query["google"]="success"
-        return_path=urlunsplit((parts.scheme,parts.netloc,parts.path,urlencode(query),parts.fragment))
-        response=RedirectResponse(return_path,303)
-        set_store_session(response,customer)
-        response.headers["Cache-Control"]="no-store, no-cache, must-revalidate, max-age=0"
-        response.headers["Pragma"]="no-cache"
-        response.delete_cookie("aib_google_auth_nonce",path="/store/auth/google")
-        print("Google OAuth success: customer_id="+str(customer.id)+" session_cookie_set=true",flush=True)
-        return response
-    except Exception as exc:
-        s.rollback()
-        safe_detail=str(exc).replace(code,"[redacted]")[:240] if code else str(exc)[:240]
-        print("Google OAuth failed: "+type(exc).__name__+": "+safe_detail,flush=True)
-        response=RedirectResponse(fail_url,303)
-        response.delete_cookie("aib_google_auth_nonce",path="/store/auth/google")
-        return response
+            full_name=str(identity.get("name") or email.split("@",1)[0]).strip()[:160]
+            customer=StoreCustomer(email=email,full_name=full_name,password_hash=password_hash.hash(secrets.token_urlsafe(48)),cart=[],active=True,google_sub=google_sub)
+            s.add(customer)
+            s.flush()
+    customer.failed_logins=0
+    customer.locked_until=None
+    s.commit()
+    response=Response(content=json.dumps({"ok":True,"customer":{"id":customer.id,"email":customer.email,"full_name":customer.full_name}},ensure_ascii=False),media_type="application/json")
+    set_store_session(response,customer)
+    response.delete_cookie("aib_google_gis_nonce",path="/store/auth/google/session",secure=True,httponly=True,samesite="lax")
+    response.headers["Cache-Control"]="no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 @app.get("/store/auth/me")
 def store_me(customer:StoreCustomer=Depends(current_store_customer)):
