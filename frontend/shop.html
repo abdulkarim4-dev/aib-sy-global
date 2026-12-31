@@ -6021,7 +6021,7 @@ async function load(){const requestId=++shopLoadSequence;const loadStarted=perfo
 const initialParams=new URLSearchParams(window.location.search);const initialCategory=initialParams.get('category')||'';searchPageMode=initialParams.get('search')==='1';ensureSearchFiltersPanel();if(initialParams.has('q'))document.getElementById('q').value=normalizeStoreSearchQuery(initialParams.get('q'));if(initialParams.has('group'))document.getElementById('searchGroup').value=initialParams.get('group');updateSearchSubcategories();populateAibYearOptions();updateAibCatalogOptions();loadAibReferenceCatalog();if(initialParams.has('sub'))document.getElementById('searchSubcategory').value=initialParams.get('sub');updateAibVehicleIdentityFields();if(initialCategory)category(initialCategory,null,true);else load();
 loadAibFieldActivityPhotos();
 refreshStoreSession().finally(()=>{updateStoreAccountButton();renderCart();document.documentElement.classList.remove('aib-session-pending')});window.addEventListener('pageshow',(event)=>{if(event.persisted)refreshStoreSession()});confirmAibStorePasswordChangeLink();
-initStoreGoogleSignIn();
+// Google sign-in is bootstrapped by the isolated recovery script below.
 
 function toggleStorePassword(inputId,button){const field=document.getElementById(inputId);if(!field)return;const show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'إخفاء':'إظهار';button.setAttribute('aria-label',show?'إخفاء كلمة المرور':'إظهار كلمة المرور');button.setAttribute('aria-pressed',String(show));}
 
@@ -6999,6 +6999,55 @@ document.addEventListener('keydown',function(event){
   function finish(){if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;mic.textContent='🎙️';}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+</script>
+<script>
+(function(){
+ const host=document.getElementById('storeGoogleLoginButton');
+ if(!host||host.dataset.aibGoogleBootstrap==='1')return;
+ host.dataset.aibGoogleBootstrap='1';
+ let running=false;
+ function status(message,canRetry){
+  host.innerHTML='';
+  const box=document.createElement('div');box.style.cssText='display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;flex-wrap:wrap';
+  const label=document.createElement('span');label.textContent=message;box.appendChild(label);
+  if(canRetry){const button=document.createElement('button');button.type='button';button.className='store-auth-google';button.textContent='إعادة المحاولة';button.addEventListener('click',boot);box.appendChild(button)}
+  host.appendChild(box);
+ }
+ function withTimeout(promise,ms,label){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))])}
+ async function loadGIS(){
+  if(window.google&&window.google.accounts&&window.google.accounts.id)return;
+  let script=document.querySelector('script[data-aib-google-gis]');
+  if(!script){script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;script.dataset.aibGoogleGis='1';document.head.appendChild(script)}
+  await withTimeout(new Promise((resolve,reject)=>{script.addEventListener('load',resolve,{once:true});script.addEventListener('error',()=>reject(new Error('تعذر تحميل مكتبة Google. تحقق من الاتصال ثم أعد المحاولة.')),{once:true});if(window.google&&window.google.accounts&&window.google.accounts.id)resolve()}),15000,'تأخر تحميل Google. اضغط إعادة المحاولة.');
+  if(!window.google?.accounts?.id)throw new Error('لم تكتمل تهيئة Google. أعد المحاولة.');
+ }
+ async function boot(){
+  if(running)return;running=true;status('جارٍ الاتصال بخدمة Google…',false);
+  try{
+   const cfgResponse=await withTimeout(fetch('/store/auth/google/config',{credentials:'same-origin',cache:'no-store'}),12000,'تأخر رد خادم AIB. اضغط إعادة المحاولة.');
+   const cfg=await cfgResponse.json();
+   if(!cfgResponse.ok||!cfg.configured||!cfg.client_id||!cfg.nonce)throw new Error('إعداد تسجيل Google غير مكتمل على الخادم.');
+   await loadGIS();
+   window.google.accounts.id.initialize({client_id:cfg.client_id,nonce:cfg.nonce,auto_select:false,callback:async function(result){
+    if(!result||!result.credential){status('لم نستلم بيانات حساب Google. أعد المحاولة.',true);return}
+    status('جارٍ التحقق من حساب Google…',false);
+    try{
+     const response=await withTimeout(fetch('/store/auth/google/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:result.credential,nonce:cfg.nonce})}),20000,'تأخر التحقق من حساب Google. أعد المحاولة.');
+     let data={};try{data=await response.json()}catch(e){}
+     if(!response.ok)throw new Error(data.detail||'تعذر تسجيل الدخول باستخدام Google.');
+     window.location.reload();
+    }catch(error){status(error.message||'تعذر تسجيل الدخول. أعد المحاولة.',true)}
+   }});
+   host.innerHTML='';
+   const buttonHost=document.createElement('div');buttonHost.style.cssText='display:flex;justify-content:center;width:100%;min-height:44px';host.appendChild(buttonHost);
+   window.google.accounts.id.renderButton(buttonHost,{type:'standard',theme:'outline',size:'large',text:'signin_with',shape:'rectangular',width:280,locale:'ar'});
+   host.removeAttribute('title');
+  }catch(error){status(error.message||'تعذر تجهيز تسجيل Google. أعد المحاولة.',true)}
+  finally{running=false}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script>
 </body>
