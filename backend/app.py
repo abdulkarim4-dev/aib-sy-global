@@ -572,19 +572,27 @@ def require_store_same_origin(request:Request):
 
 def current_store_customer(request:Request, s:Session=Depends(db)):
     require_store_same_origin(request)
-    # Store sessions are accepted only from the HttpOnly cookie, never from browser-readable bearer storage.
-    # Accept host-only and parent-domain cookies under separate names to avoid ambiguity.
-    token=request.cookies.get("aib_store_session","") or request.cookies.get("aib_store_session_shared","")
+    # Safe diagnostics only: never log cookie values, tokens, or customer data.
+    primary=request.cookies.get("aib_store_session","")
+    shared=request.cookies.get("aib_store_session_shared","")
+    token=primary or shared
+    host=request.headers.get("x-forwarded-host",request.url.netloc).split(",")[0].strip()
+    cookie_source="primary" if primary else ("shared" if shared else "none")
     if not token:
+        logging.warning("store_session_check result=missing host=%s cookie_source=%s",host,cookie_source)
         raise HTTPException(401,"يرجى تسجيل الدخول إلى حساب المتجر")
     try:
         payload=jwt.decode(token,settings.jwt_secret,algorithms=["HS256"])
         if payload.get("typ")!="store_customer": raise ValueError("wrong token type")
         cid=int(payload["sub"])
-    except Exception:
+    except Exception as exc:
+        logging.warning("store_session_check result=invalid host=%s cookie_source=%s error=%s",host,cookie_source,type(exc).__name__)
         raise HTTPException(401,"يرجى تسجيل الدخول إلى حساب المتجر")
     customer=s.get(StoreCustomer,cid)
-    if not customer or not customer.active: raise HTTPException(401,"حساب المتجر غير فعال")
+    if not customer or not customer.active:
+        logging.warning("store_session_check result=inactive host=%s cookie_source=%s",host,cookie_source)
+        raise HTTPException(401,"حساب المتجر غير فعال")
+    logging.info("store_session_check result=valid host=%s cookie_source=%s",host,cookie_source)
     return customer
 
 def manager(u:User=Depends(current_user)):
