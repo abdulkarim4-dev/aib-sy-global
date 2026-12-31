@@ -4065,6 +4065,81 @@ class StoreGoogleSessionPayload(BaseModel):
     credential: str = Field(min_length=20, max_length=12000)
     nonce: str = Field(min_length=20, max_length=256)
 
+@app.get("/store/auth/google/start")
+def store_google_oauth_start():
+    client_id=(settings.google_client_id or os.getenv("GOOGLE_CLIENT_ID","")).strip()
+    redirect_uri=(os.getenv("GOOGLE_REDIRECT_URI") or "https://aibtradinggroup.com/store/auth/google/callback").strip()
+    if not client_id or not os.getenv("GOOGLE_CLIENT_SECRET","").strip():
+        raise HTTPException(503,"إعدادات تسجيل Google غير مكتملة على الخادم")
+    state=secrets.token_urlsafe(32)
+    params={"client_id":client_id,"redirect_uri":redirect_uri,"response_type":"code","scope":"openid email profile","state":state,"prompt":"select_account"}
+    response=RedirectResponse("https://accounts.google.com/o/oauth2/v2/auth?"+urlencode(params),status_code=302)
+    response.set_cookie("aib_google_oauth_state",state,max_age=600,httponly=True,secure=True,samesite="lax",path="/store/auth/google/callback")
+    response.headers["Cache-Control"]="no-store"
+    return response
+
+@app.get("/store/auth/google/callback")
+def store_google_oauth_callback(request:Request,code:str="",state:str="",error:str="",s:Session=Depends(db)):
+    if error:
+        return RedirectResponse("/shop?google_login=cancelled",status_code=303)
+    expected=request.cookies.get("aib_google_oauth_state","")
+    if not code or not state or not expected or not secrets.compare_digest(state,expected):
+        raise HTTPException(400,"انتهت صلاحية طلب تسجيل Google. أعد المحاولة.")
+    client_id=(settings.google_client_id or os.getenv("GOOGLE_CLIENT_ID","")).strip()
+    client_secret=os.getenv("GOOGLE_CLIENT_SECRET","").strip()
+    redirect_uri=(os.getenv("GOOGLE_REDIRECT_URI") or "https://aibtradinggroup.com/store/auth/google/callback").strip()
+    try:
+        token_req=UrlRequest("https://oauth2.googleapis.com/token",data=urlencode({"code":code,"client_id":client_id,"client_secret":client_secret,"redirect_uri":redirect_uri,"grant_type":"authorization_code"}).encode(),headers={"Content-Type":"application/x-www-form-urlencoded","Accept":"application/json"},method="POST")
+        with urlopen(token_req,timeout=20) as resp:
+            token_data=json.loads(resp.read().decode("utf-8"))
+        id_token=str(token_data.get("id_token") or "")
+        if not id_token: raise ValueError("Google did not return an ID token")
+        verify_req=UrlRequest("https://oauth2.googleapis.com/tokeninfo?id_token="+id_token,headers={"Accept":"application/json"})
+        with urlopen(verify_req,timeout=15) as resp:
+            identity=json.loads(resp.read().decode("utf-8"))
+        if identity.get("aud")!=client_id or identity.get("iss") not in ("accounts.google.com","https://accounts.google.com") or identity.get("email_verified") not in (True,"true"):
+            raise ValueError("Google identity verification failed")
+        google_sub=str(identity.get("sub") or "")
+        email=str(identity.get("email") or "").strip().lower()
+        if not google_sub or not email: raise ValueError("Google identity is incomplete")
+    except (HTTPError,URLError,ValueError,KeyError,json.JSONDecodeError) as exc:
+        logging.exception("Google OAuth callback verification failed")
+        raise HTTPException(401,"تعذر التحقق من حساب Google. أعد المحاولة.") from exc
+    customer=None
+    session_cookie=request.cookies.get("aib_store_session","")
+    if session_cookie:
+        try:
+            session_data=jwt.decode(session_cookie,settings.jwt_secret,algorithms=["HS256"])
+            if session_data.get("typ")=="store_customer":
+                customer=s.get(StoreCustomer,int(session_data["sub"]))
+                if customer and not customer.active: customer=None
+        except Exception:
+            customer=None
+    linked=s.scalar(select(StoreCustomer).where(StoreCustomer.google_sub==google_sub))
+    if customer:
+        if linked and linked.id!=customer.id: raise HTTPException(409,"حساب Google مرتبط بحساب متجر آخر.")
+        if customer.email.lower()!=email: raise HTTPException(409,"بريد Google لا يطابق بريد حساب المتجر الحالي.")
+        customer.google_sub=google_sub
+    else:
+        customer=linked or s.scalar(select(StoreCustomer).where(func.lower(StoreCustomer.email)==email))
+        if customer:
+            if customer.google_sub and customer.google_sub!=google_sub: raise HTTPException(409,"هذا البريد مرتبط بهوية Google مختلفة.")
+            customer.google_sub=google_sub
+            customer.active=True
+        else:
+            full_name=str(identity.get("name") or email.split("@",1)[0]).strip()[:160]
+            customer=StoreCustomer(email=email,full_name=full_name,password_hash=password_hash.hash(secrets.token_urlsafe(48)),cart=[],active=True,google_sub=google_sub)
+            s.add(customer)
+            s.flush()
+    customer.failed_logins=0
+    customer.locked_until=None
+    s.commit()
+    response=RedirectResponse("/shop?google_login=success",status_code=303)
+    set_store_session(response,customer)
+    response.delete_cookie("aib_google_oauth_state",path="/store/auth/google/callback",secure=True,httponly=True,samesite="lax")
+    response.headers["Cache-Control"]="no-store, no-cache, must-revalidate, max-age=0"
+    return response
+
 @app.get("/store/auth/google/config")
 def store_google_config(response:Response):
     if not settings.google_client_id:
