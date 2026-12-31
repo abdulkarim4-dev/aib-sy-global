@@ -6021,7 +6021,7 @@ async function load(){const requestId=++shopLoadSequence;const loadStarted=perfo
 const initialParams=new URLSearchParams(window.location.search);const initialCategory=initialParams.get('category')||'';searchPageMode=initialParams.get('search')==='1';ensureSearchFiltersPanel();if(initialParams.has('q'))document.getElementById('q').value=normalizeStoreSearchQuery(initialParams.get('q'));if(initialParams.has('group'))document.getElementById('searchGroup').value=initialParams.get('group');updateSearchSubcategories();populateAibYearOptions();updateAibCatalogOptions();loadAibReferenceCatalog();if(initialParams.has('sub'))document.getElementById('searchSubcategory').value=initialParams.get('sub');updateAibVehicleIdentityFields();if(initialCategory)category(initialCategory,null,true);else load();
 loadAibFieldActivityPhotos();
 refreshStoreSession().finally(()=>{updateStoreAccountButton();renderCart();document.documentElement.classList.remove('aib-session-pending')});window.addEventListener('pageshow',(event)=>{if(event.persisted)refreshStoreSession()});confirmAibStorePasswordChangeLink();
-initStoreGoogleSignIn();
+// Google Identity Services is initialized once by AIB_GOOGLE_GIS_BOOTSTRAP.
 
 function toggleStorePassword(inputId,button){const field=document.getElementById(inputId);if(!field)return;const show=field.type==='password';field.type=show?'text':'password';button.textContent=show?'إخفاء':'إظهار';button.setAttribute('aria-label',show?'إخفاء كلمة المرور':'إظهار كلمة المرور');button.setAttribute('aria-pressed',String(show));}
 
@@ -7042,7 +7042,11 @@ document.addEventListener('keydown',function(event){
           });
           let data={};try{data=await login.json()}catch(e){}
           if(!login.ok)throw new Error(data.detail||'تعذر تسجيل الدخول باستخدام Google');
+          // Google login has just issued the persistent HttpOnly store cookie.
+          // Re-enable the session bootstrap before asking /me to restore it.
+          storeToken=true;
           if(typeof refreshStoreSession==='function')await refreshStoreSession();
+          if(!storeCustomer)throw new Error('تم قبول Google لكن تعذر استعادة جلسة المتجر. أعد المحاولة.');
           if(typeof closeStoreAuth==='function')closeStoreAuth();
           if(typeof showCartNotice==='function')showCartNotice('تم تسجيل الدخول إلى حساب AIB بنجاح');
         }
