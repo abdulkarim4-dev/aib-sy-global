@@ -4168,7 +4168,7 @@ def store_google_config(response:Response):
     return {"configured":True,"client_id":settings.google_client_id,"nonce":nonce}
 
 @app.post("/store/auth/google/session")
-def store_google_session(payload:StoreGoogleSessionPayload,request:Request,s:Session=Depends(db)):
+def store_google_session(payload:StoreGoogleSessionPayload,request:Request,response:Response,s:Session=Depends(db)):
     cookie_nonce=request.cookies.get("aib_google_gis_nonce","")
     if not cookie_nonce or not secrets.compare_digest(cookie_nonce,payload.nonce):
         raise HTTPException(400,"انتهت صلاحية جلسة Google. أعد المحاولة.")
@@ -4224,11 +4224,12 @@ def store_google_session(payload:StoreGoogleSessionPayload,request:Request,s:Ses
     customer.failed_logins=0
     customer.locked_until=None
     s.commit()
-    response=Response(content=json.dumps({"ok":True,"customer":{"id":customer.id,"email":customer.email,"full_name":customer.full_name}},ensure_ascii=False),media_type="application/json")
+    # Use FastAPI's injected response, matching the password-login session flow.
+    # This ensures persistent HttpOnly session cookies are attached to the actual response.
     set_store_session(response,customer)
     response.delete_cookie("aib_google_gis_nonce",path="/store/auth/google/session",secure=True,httponly=True,samesite="lax")
     response.headers["Cache-Control"]="no-store, no-cache, must-revalidate, max-age=0"
-    return response
+    return {"ok":True,"customer":{"id":customer.id,"email":customer.email,"full_name":customer.full_name}}
 
 @app.get("/store/auth/me")
 def store_me(customer:StoreCustomer=Depends(current_store_customer)):
