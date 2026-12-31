@@ -573,7 +573,8 @@ def require_store_same_origin(request:Request):
 def current_store_customer(request:Request, s:Session=Depends(db)):
     require_store_same_origin(request)
     # Store sessions are accepted only from the HttpOnly cookie, never from browser-readable bearer storage.
-    token=request.cookies.get("aib_store_session","")
+    # Accept host-only and parent-domain cookies under separate names to avoid ambiguity.
+    token=request.cookies.get("aib_store_session","") or request.cookies.get("aib_store_session_shared","")
     if not token:
         raise HTTPException(401,"يرجى تسجيل الدخول إلى حساب المتجر")
     try:
@@ -3860,15 +3861,19 @@ def store_customer_token(customer:StoreCustomer):
     return jwt.encode({"sub":str(customer.id),"typ":"store_customer","iat":now,"exp":now+timedelta(days=365)},settings.jwt_secret,algorithm="HS256")
 
 def set_store_session(response:Response, customer:StoreCustomer):
-    # Remove any legacy host-only cookie before issuing the shared parent-domain cookie.
-    # Browsers can otherwise send two cookies with the same name and the server may read the stale one.
+    token=store_customer_token(customer)
+    # Host-only primary cookie plus a differently named parent-domain fallback.
+    # Separate names prevent duplicate-cookie ambiguity across www and apex.
     response.delete_cookie("aib_store_session",path="/",secure=True,httponly=True,samesite="lax")
     response.delete_cookie("aib_store_session",path="/",secure=True,httponly=True,samesite="lax",domain=".aibtradinggroup.com")
-    response.set_cookie(key="aib_store_session",value=store_customer_token(customer),max_age=365*24*60*60,httponly=True,secure=True,samesite="lax",path="/",domain=".aibtradinggroup.com")
+    response.delete_cookie("aib_store_session_shared",path="/",secure=True,httponly=True,samesite="lax",domain=".aibtradinggroup.com")
+    response.set_cookie(key="aib_store_session",value=token,max_age=365*24*60*60,httponly=True,secure=True,samesite="lax",path="/")
+    response.set_cookie(key="aib_store_session_shared",value=token,max_age=365*24*60*60,httponly=True,secure=True,samesite="lax",path="/",domain=".aibtradinggroup.com")
 
 def clear_store_session(response:Response):
     response.delete_cookie("aib_store_session",path="/",secure=True,httponly=True,samesite="lax")
     response.delete_cookie("aib_store_session",path="/",secure=True,httponly=True,samesite="lax",domain=".aibtradinggroup.com")
+    response.delete_cookie("aib_store_session_shared",path="/",secure=True,httponly=True,samesite="lax",domain=".aibtradinggroup.com")
 
 @app.post("/store/auth/logout")
 def logout_store_customer(request:Request, response:Response):
