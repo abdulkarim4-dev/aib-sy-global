@@ -6063,42 +6063,27 @@ async function changeAibStorePassword(e){e.preventDefault();const new_password=d
 async function confirmAibStorePasswordChangeLink(){const queryParams=new URLSearchParams(window.location.search),hashParams=new URLSearchParams(window.location.hash.replace(/^#/,'') ),token=hashParams.get('password_change_token')||queryParams.get('password_change_token');if(!token)return;hashParams.delete('password_change_token');queryParams.delete('password_change_token');history.replaceState({},document.title,window.location.pathname+(queryParams.toString()?'?'+queryParams.toString():'')+(hashParams.toString()?'#'+hashParams.toString():''));try{const response=await fetch('/store/auth/change-password/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});let data={};try{data=await response.json()}catch(e){}if(!response.ok)throw new Error(data.detail||'رابط التأكيد غير صالح');showCartNotice(data.message||'تم تأكيد تغيير كلمة المرور')}catch(err){showCartNotice(err.message,'warning')}}
 
 
-let storeGoogleConfig=null,storeGoogleScriptPromise=null,storeGoogleInitPromise=null;
-function storeGoogleWithTimeout(promise,label,ms=12000){
- return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
-}
+let storeGoogleConfig=null,storeGoogleScriptPromise=null;
 function loadGoogleIdentityScript(){
  if(window.google?.accounts?.id)return Promise.resolve();
  if(storeGoogleScriptPromise)return storeGoogleScriptPromise;
  storeGoogleScriptPromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;
-  const timer=setTimeout(()=>{script.remove();reject(new Error('انتهت مهلة الاتصال بخدمة Google. اضغط لإعادة المحاولة.'));},12000);
-  script.onload=()=>{clearTimeout(timer);window.google?.accounts?.id?resolve():reject(new Error('تعذر تحميل مكتبة Google'))};
-  script.onerror=()=>{clearTimeout(timer);reject(new Error('تعذر تحميل خدمة تسجيل Google. تحقق من الاتصال ثم أعد المحاولة.'))};
+  script.onload=()=>window.google?.accounts?.id?resolve():reject(new Error('تعذر تحميل مكتبة Google'));
+  script.onerror=()=>reject(new Error('تعذر تحميل خدمة تسجيل Google'));
   document.head.appendChild(script);
- }).catch(err=>{storeGoogleScriptPromise=null;throw err});
+ });
  return storeGoogleScriptPromise;
 }
 async function initStoreGoogleSignIn(){
  const host=document.getElementById('storeGoogleLoginButton');if(!host)return;
- if(storeGoogleInitPromise)return storeGoogleInitPromise;
- storeGoogleInitPromise=(async()=>{
-  try{
-   const cfg=await storeGoogleWithTimeout(storeApi('/store/auth/google/config'),'تأخر رد خادم تسجيل Google. اضغط لإعادة المحاولة.');
-   if(!cfg.configured||!cfg.client_id||!cfg.nonce)throw new Error('تسجيل Google غير مهيأ على الخادم');
-   storeGoogleConfig=cfg;await storeGoogleWithTimeout(loadGoogleIdentityScript(),'تعذر الاتصال بخدمة Google. اضغط لإعادة المحاولة.');
-   window.google.accounts.id.initialize({client_id:cfg.client_id,nonce:cfg.nonce,auto_select:false,callback:handleStoreGoogleCredential});
-   host.innerHTML='<div id="storeGoogleIdentityButton"></div>';
-   window.google.accounts.id.renderButton(document.getElementById('storeGoogleIdentityButton'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:280,locale:'ar'});
-   host.removeAttribute('title');
-  }catch(err){
-   host.innerHTML='<button type="button" class="store-auth-google" id="storeGoogleRetryButton"><span class="store-google-mark">G</span><span>إعادة المحاولة لتسجيل Google</span></button>';
-   host.setAttribute('title',err.message||'تعذر تهيئة تسجيل Google');
-   const retry=document.getElementById('storeGoogleRetryButton');
-   if(retry)retry.addEventListener('click',()=>{storeGoogleInitPromise=null;retry.textContent='جارٍ إعادة الاتصال بـ Google…';initStoreGoogleSignIn()},{once:true});
-  }finally{storeGoogleInitPromise=null;}
- })();
- return storeGoogleInitPromise;
+ try{
+  const cfg=await storeApi('/store/auth/google/config');if(!cfg.configured||!cfg.client_id||!cfg.nonce)throw new Error('تسجيل Google غير مهيأ');
+  storeGoogleConfig=cfg;await loadGoogleIdentityScript();
+  window.google.accounts.id.initialize({client_id:cfg.client_id,nonce:cfg.nonce,auto_select:false,callback:handleStoreGoogleCredential});
+  host.innerHTML='<div id="storeGoogleIdentityButton"></div>';
+  window.google.accounts.id.renderButton(document.getElementById('storeGoogleIdentityButton'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:280,locale:'ar'});
+ }catch(err){host.innerHTML='<span class="store-google-mark">G</span><span>تسجيل Google غير متاح حالياً</span>';host.setAttribute('title',err.message||'تعذر تهيئة تسجيل Google');}
 }
 async function handleStoreGoogleCredential(result){
  if(!result?.credential||!storeGoogleConfig?.nonce){showCartNotice('تعذر استلام بيانات Google. أعد المحاولة','warning');return}
